@@ -14,7 +14,7 @@
 - [ ] Texture avec transparence
 - [ ] Sprites
 - [ ] Environment map
-- [ ] Skybox
+- [X] Skybox
 - [ ] specular maps
 - [ ] normal maps
 - [ ] Interaction par GUI

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {dat} from './../lib/dat.gui.min.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 
 var camera, renderer;
 var windowScale;
@@ -20,6 +21,7 @@ function drawApple() {
     // Charger les textures
     var baseColorTexture = textureLoader.load("assets/lambert2SG_baseColor.png");
     var normalTexture = textureLoader.load("assets/lambert2SG_normal.png");
+    
     
     // Créer la material avec les textures
     var material = new THREE.MeshLambertMaterial({
@@ -48,6 +50,41 @@ function drawTable(){
     //todo
 }
 
+function drawClouds(){
+	// Charger les 3 textures une seule fois
+	var textureLoader = new THREE.TextureLoader();
+	var cloudTextures = [
+		textureLoader.load('assets/clouds/clouds1.png'),
+		textureLoader.load('assets/clouds/clouds2.png'),
+		textureLoader.load('assets/clouds/clouds3.png')
+	];
+	
+	// Couleurs disponibles pour les nuages
+	var colors = ['#a7bbc0', '#debf97', '#e3ddc7'];
+	
+	for ( var i = 0; i < 2000; i ++ ) {
+		// Sélectionner aléatoirement une texture pré-chargée pour ce sprite
+		var randomCloudIndex = Math.floor(Math.random() * cloudTextures.length);
+		
+		// Sélectionner aléatoirement une couleur pour ce sprite
+		var randomColorIndex = Math.floor(Math.random() * colors.length);
+		var material = new THREE.SpriteMaterial( { map: cloudTextures[randomCloudIndex]} );
+		material.color.setStyle( colors[randomColorIndex] );
+		
+		var particles = new THREE.Sprite( material ); 
+		var vertex = new THREE.Vector3();
+		
+		vertex.x = 2000 * Math.random() - 1000;
+		vertex.y = 2000 * Math.random() - 1000;
+		vertex.z = 2000 * Math.random() - 1000;
+		
+		particles.scale.set(35, 35, 35);
+		particles.position.x=vertex.x;
+		particles.position.y=vertex.y;
+		particles.position.z=vertex.z;
+		window.scene.add( particles);
+	}
+}
 function fillScene() {
     // LIGHTS
 	window.scene.add( new THREE.AmbientLight( 0x333333 ) );
@@ -62,32 +99,21 @@ function fillScene() {
 
 	window.scene.add( light );
 
-    // load a cube texture and apply it as scene background; add a fallback and logging
+    // Skybox dans assets/skybox/ avec les 6 faces du cube
     var cubeLoader = new THREE.CubeTextureLoader().setPath('assets/skybox/');
     cubeLoader.load(
-        ['sky.jpg','sky.jpg','sky.jpg','sky.jpg','sky.jpg','sky.jpg'],
+        ["interstellar_ft.png", "interstellar_bk.png", "interstellar_up.png", "interstellar_dn.png", "interstellar_rt.png", "interstellar_lf.png"],
         function(cubeTex){
             window.scene.background = cubeTex;
             console.log('Cube skybox loaded');
-        },
-        undefined,
-        function(err){
-            console.warn('CubeTextureLoader failed:', err);
-            // fallback: load single texture and use equirectangular mapping
-            var texLoader = new THREE.TextureLoader();
-            texLoader.load('assets/skybox/sky.jpg', function(tex){
-                tex.mapping = THREE.EquirectangularReflectionMapping;
-                window.scene.background = tex;
-                console.log('Fallback single texture sky loaded');
-            }, undefined, function(){
-                console.error('Fallback sky texture failed to load. Check asset path and server.');
-            });
         }
+
     );
     
 
     drawApple();
     drawTable();
+    drawClouds();
 }
 
 function init() {
