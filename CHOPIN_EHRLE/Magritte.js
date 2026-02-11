@@ -12,13 +12,25 @@ import {Coordinates} from './../lib/Coordinates.js';
 var cameraControls;
 var clock = new THREE.Clock();
 
-//charger l'item 3D green_apple.glb
+//charger l'item 3D green_apple.obj
 function drawApple() {
     var loader = new OBJLoader();
+    var textureLoader = new THREE.TextureLoader();
+    
+    // Charger les textures
+    var baseColorTexture = textureLoader.load("assets/lambert2SG_baseColor.png");
+    var normalTexture = textureLoader.load("assets/lambert2SG_normal.png");
+    
+    // Créer la material avec les textures
+    var material = new THREE.MeshLambertMaterial({
+        map: baseColorTexture,
+        normalMap: normalTexture
+    });
+    
     loader.load( 'assets/green_apple.obj', function ( object ) {
         object.traverse( function ( child ) {
             if ( child instanceof THREE.Mesh ) {
-                child.material.color.setHex(0x00ff00);
+                child.material = material;
             }
         } );
         object.scale.set(10, 10, 10);
@@ -33,7 +45,10 @@ function init() {
     var canvasHeight = 494;
     var canvasRatio = canvasWidth / canvasHeight;
     // LIGHTS
-     window.scene.add( new THREE.AmbientLight( 0x222222 ) );
+     window.scene.add( new THREE.AmbientLight( 0xffffff, 0.8 ) );
+     var directionalLight = new THREE.DirectionalLight( 0xffffff, 1 );
+     directionalLight.position.set( 100, 200, 100 );
+     window.scene.add( directionalLight );
 
     // RENDERER
 
