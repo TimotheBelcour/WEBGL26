@@ -48,6 +48,48 @@ function drawTable(){
     //todo
 }
 
+function fillScene() {
+    // LIGHTS
+	window.scene.add( new THREE.AmbientLight( 0x333333 ) );
+
+	var light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
+	light.position.set( -1300, 700, 1240 );
+
+	window.scene.add( light );
+
+	light = new THREE.DirectionalLight( 0xFFFFFF, 0.7 );
+	light.position.set( 1000, -500, -1200 );
+
+	window.scene.add( light );
+
+    // load a cube texture and apply it as scene background; add a fallback and logging
+    var cubeLoader = new THREE.CubeTextureLoader().setPath('assets/skybox/');
+    cubeLoader.load(
+        ['sky.jpg','sky.jpg','sky.jpg','sky.jpg','sky.jpg','sky.jpg'],
+        function(cubeTex){
+            window.scene.background = cubeTex;
+            console.log('Cube skybox loaded');
+        },
+        undefined,
+        function(err){
+            console.warn('CubeTextureLoader failed:', err);
+            // fallback: load single texture and use equirectangular mapping
+            var texLoader = new THREE.TextureLoader();
+            texLoader.load('assets/skybox/sky.jpg', function(tex){
+                tex.mapping = THREE.EquirectangularReflectionMapping;
+                window.scene.background = tex;
+                console.log('Fallback single texture sky loaded');
+            }, undefined, function(){
+                console.error('Fallback sky texture failed to load. Check asset path and server.');
+            });
+        }
+    );
+    
+
+    drawApple();
+    drawTable();
+}
+
 function init() {
     var canvasWidth = 846;
     var canvasHeight = 494;
@@ -59,7 +101,6 @@ function init() {
      window.scene.add( directionalLight );
 
     // RENDERER
-
     renderer = new THREE.WebGLRenderer( { antialias: true } );
     renderer.gammaInput = true;
     renderer.gammaOutput = true;
@@ -74,9 +115,6 @@ function init() {
     // CONTROLS
     cameraControls = new OrbitControls( camera, renderer.domElement );
     cameraControls.target.set(0,0,0);
-
-    drawApple();
-    drawTable();
 }
 
 function animate() {
@@ -98,6 +136,7 @@ function addToDOM() {
 
 
 init();
+fillScene();
 animate();
 addToDOM()
 
