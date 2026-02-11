@@ -25,6 +25,7 @@ function drawApple() {
     var material = new THREE.MeshLambertMaterial({
         map: baseColorTexture,
         normalMap: normalTexture
+        
     });
     
     loader.load( 'assets/green_apple.obj', function ( object ) {
@@ -35,9 +36,16 @@ function drawApple() {
         } );
         object.scale.set(10, 10, 10);
         object.position.set(0, 0, 0);
+        object.receiveShadow = true;
+        object.castShadow = true;
         window.scene.add( object );
     } );
 
+}
+
+//construire une table pour la poser sur la pomme
+function drawTable(){
+    //todo
 }
 
 function init() {
@@ -68,6 +76,7 @@ function init() {
     cameraControls.target.set(0,0,0);
 
     drawApple();
+    drawTable();
 }
 
 function animate() {
