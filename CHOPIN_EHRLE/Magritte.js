@@ -12,12 +12,19 @@ import {Coordinates} from './../lib/Coordinates.js';
 var cameraControls;
 var clock = new THREE.Clock();
 
-function drawSphere() {
-
-    const geometry = new THREE.SphereGeometry( 15, 32, 16 ); 
-    const material = new THREE.MeshBasicMaterial( { color: 0xffff00 } ); 
-    const sphere = new THREE.Mesh( geometry, material );
-    window.scene.add( sphere) ;
+//charger l'item 3D green_apple.glb
+function drawApple() {
+    var loader = new OBJLoader();
+    loader.load( 'assets/green_apple.obj', function ( object ) {
+        object.traverse( function ( child ) {
+            if ( child instanceof THREE.Mesh ) {
+                child.material.color.setHex(0x00ff00);
+            }
+        } );
+        object.scale.set(10, 10, 10);
+        object.position.set(0, 0, 0);
+        window.scene.add( object );
+    } );
 
 }
 
@@ -45,12 +52,7 @@ function init() {
     cameraControls = new OrbitControls( camera, renderer.domElement );
     cameraControls.target.set(0,0,0);
 
-    // draw the coordinate grid
-
-    
-    Coordinates.drawGrid({size:1000,scale:0.01});
-    Coordinates.drawGrid({size:1000,scale:0.01, orientation:"y"});
-    Coordinates.drawGrid({size:1000,scale:0.01, orientation:"z"});
+    drawApple();
 }
 
 function animate() {
@@ -72,7 +74,6 @@ function addToDOM() {
 
 
 init();
-drawSphere();
 animate();
 addToDOM()
 
