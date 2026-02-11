@@ -8,28 +8,29 @@
         h1 {
             text-align: center;
         }
-        
+
         body {
             margin: auto 0;
         }
-        
+
         img {
             width: 50px;
             width: 50px
         }
-        
+
         @import "compass/css3";
         @import url(https://fonts.googleapis.com/css?family=Patua+One|Open+Sans);
+
         * {
             -moz-box-sizing: border-box;
             -webkit-box-sizing: border-box;
             box-sizing: border-box;
         }
-        
+
         body {
             background: #353a40;
         }
-        
+
         table {
             border-collapse: separate;
             background: #fff;
@@ -37,7 +38,7 @@
             margin: 50px auto;
             @include box-shadow(0px 0px 5px rgba(0, 0, 0, 0.3));
         }
-        
+
         tbody tr td {
             font-family: 'Open Sans', sans-serif;
             font-weight: 400;
@@ -46,25 +47,27 @@
             padding: 5px 5px 5px 5px;
             border-bottom: 1px solid #e0e0e0;
         }
-        
+
         tbody tr:nth-child(2n) {
             background: #f0f3f5;
         }
-        
+
         tbody tr:last-child td {
             border-bottom: none;
+
             &:first-child {
                 @include border-bottom-left-radius(5px);
             }
+
             &:last-child {
                 @include border-bottom-right-radius(5px);
             }
         }
-        
+
         tbody:hover>tr td {
             @include opacity(0.5);
         }
-        
+
         tbody:hover>tr:hover td {
             @include text-shadow(none);
             color: #2d2d2d;
@@ -78,13 +81,34 @@
 
     <table>
         <tbody>
-<tr><th>Groupe</th><th>Lien</a></th><th>peinture</th></tr>
+            <tr>
+                <th>Groupe</th>
+                <th>Lien</a></th>
+                <th>peinture</th>
+            </tr>
 
-<tr><td>Toto tutu</td><td><a href="exemple">projet WebGL</a></td><td><img src="exemple/img.png"></td></tr>
+            <tr>
+                <td>Toto tutu</td>
+                <td><a href="exemple">projet WebGL</a></td>
+                <td><img src="exemple/img.png"></td>
+            </tr>
 
-<tr><td>Charpentier & Errebache</td><td><a href="Lucas_Charpentier&Ahmed_Errebache">projet WebGL</a></td><td><img src="Lucas_Charpentier&Ahmed_Errebache/img.png"></td></tr>
-<tr><td>CHOPIN EHRLE</td><td><a href="CHOPIN_EHRLE">projet WebGL</a></td><td><img src="CHOPIN_EHRLE/img.jpg"></td></tr>
-        </tbody>
+            <tr>
+                <td>Charpentier & Errebache</td>
+                <td><a href="Lucas_Charpentier&Ahmed_Errebache">projet WebGL</a></td>
+                <td><img src="Lucas_Charpentier&Ahmed_Errebache/img.png"></td>
+            </tr>
+            <tr>
+                <td>CHOPIN EHRLE</td>
+                <td><a href="CHOPIN_EHRLE">projet WebGL</a></td>
+                <td><img src="CHOPIN_EHRLE/img.jpg"></td>
+            </tr>
+            <tr>
+                <td> A.Razakanirina & D.Guesmi</td>
+                <td><a href="razakanirina_guesmi/index.html">projet WebGL</a></td>
+                <td><img src="razakanirina_guesmi/Klimt_Nuda_Veritas_1899.jpeg"></td>
+            </tr>
+   </tbody>
     </table>
 </body>
 
