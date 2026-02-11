@@ -50,6 +50,41 @@ function drawTable(){
     //todo
 }
 
+function drawClouds(){
+	// Charger les 3 textures une seule fois
+	var textureLoader = new THREE.TextureLoader();
+	var cloudTextures = [
+		textureLoader.load('assets/clouds/clouds1.png'),
+		textureLoader.load('assets/clouds/clouds2.png'),
+		textureLoader.load('assets/clouds/clouds3.png')
+	];
+	
+	// Couleurs disponibles pour les nuages
+	var colors = ['#a7bbc0', '#debf97', '#e3ddc7'];
+	
+	for ( var i = 0; i < 2000; i ++ ) {
+		// Sélectionner aléatoirement une texture pré-chargée pour ce sprite
+		var randomCloudIndex = Math.floor(Math.random() * cloudTextures.length);
+		
+		// Sélectionner aléatoirement une couleur pour ce sprite
+		var randomColorIndex = Math.floor(Math.random() * colors.length);
+		var material = new THREE.SpriteMaterial( { map: cloudTextures[randomCloudIndex]} );
+		material.color.setStyle( colors[randomColorIndex] );
+		
+		var particles = new THREE.Sprite( material ); 
+		var vertex = new THREE.Vector3();
+		
+		vertex.x = 2000 * Math.random() - 1000;
+		vertex.y = 2000 * Math.random() - 1000;
+		vertex.z = 2000 * Math.random() - 1000;
+		
+		particles.scale.set(35, 35, 35);
+		particles.position.x=vertex.x;
+		particles.position.y=vertex.y;
+		particles.position.z=vertex.z;
+		window.scene.add( particles);
+	}
+}
 function fillScene() {
     // LIGHTS
 	window.scene.add( new THREE.AmbientLight( 0x333333 ) );
@@ -78,6 +113,7 @@ function fillScene() {
 
     drawApple();
     drawTable();
+    drawClouds();
 }
 
 function init() {
