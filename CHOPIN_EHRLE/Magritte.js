@@ -21,6 +21,7 @@ function drawApple() {
     var baseColorTexture = textureLoader.load("assets/lambert2SG_baseColor.png");
     var normalTexture = textureLoader.load("assets/lambert2SG_normal.png");
     
+    
     // Créer la material avec les textures
     var material = new THREE.MeshLambertMaterial({
         map: baseColorTexture,
@@ -62,27 +63,15 @@ function fillScene() {
 
 	window.scene.add( light );
 
-    // load a cube texture and apply it as scene background; add a fallback and logging
+    // Skybox dans assets/skybox/ avec les 6 faces du cube
     var cubeLoader = new THREE.CubeTextureLoader().setPath('assets/skybox/');
     cubeLoader.load(
-        ['sky.jpg','sky.jpg','sky.jpg','sky.jpg','sky.jpg','sky.jpg'],
+        ["interstellar_ft.png", "interstellar_bk.png", "interstellar_up.png", "interstellar_dn.png", "interstellar_rt.png", "interstellar_lf.png"],
         function(cubeTex){
             window.scene.background = cubeTex;
             console.log('Cube skybox loaded');
-        },
-        undefined,
-        function(err){
-            console.warn('CubeTextureLoader failed:', err);
-            // fallback: load single texture and use equirectangular mapping
-            var texLoader = new THREE.TextureLoader();
-            texLoader.load('assets/skybox/sky.jpg', function(tex){
-                tex.mapping = THREE.EquirectangularReflectionMapping;
-                window.scene.background = tex;
-                console.log('Fallback single texture sky loaded');
-            }, undefined, function(){
-                console.error('Fallback sky texture failed to load. Check asset path and server.');
-            });
         }
+
     );
     
 
