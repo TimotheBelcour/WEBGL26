@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Groupe : HOJA Valentin & HOFF Raphaël</title>
+		<style>
+			body { margin: 0; }
+			canvas { width: 100%; height: 100% }
+			.centre{text-align: center;}
+		</style>
+		<link rel="stylesheet" href="style.css">
+	</head>
+
+	<body>
+		<!-- API importé du site de Three.js -->
+		<script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+		<script type="importmap">
+			{
+				"imports": {
+					"three": "https://threejs.org/build/three.module.js",
+					"three/addons/": "https://threejs.org/examples/jsm/"
+				}
+			}
+		</script>
+
+		<!-- Un titre centré -->
+		<h1 class="centre"> DeChirico</h1>
+
+		<img src="deChirico.jpg" alt="Image de DeChirico" class="centre">
+
+		<p></p>
+
+		<!-- Pour mettre le rendu Web GL centré -->
+		<div id="webGL" class="centre"></div>
+
+		<!-- Mon script avec un chemin relatif -->
+		<script  type='module' src="dechirico.js"></script>
+
+	</body>
+</html>
