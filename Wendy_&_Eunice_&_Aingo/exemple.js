@@ -12,12 +12,12 @@ import * as THREE from 'three';
 
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import {dat} from './../lib/dat.gui.min.js';
+import {dat} from '../lib/dat.gui.min.js';
 
 var camera, renderer;
 var windowScale;
 window.scene = new THREE.Scene();
-import {Coordinates} from './../lib/Coordinates.js';
+import {Coordinates} from '../lib/Coordinates.js';
 
 var cameraControls;
 var clock = new THREE.Clock();
