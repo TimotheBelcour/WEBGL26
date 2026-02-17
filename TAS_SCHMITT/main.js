@@ -185,6 +185,15 @@ function createWindow (bwindow) {
 	cylinder.position.z = 500;
 	cylinder.rotation.z = 90 * Math.PI / 180.0;
 	bwindow.add( cylinder );
+
+	//CYLINDRE VERTICAL
+	cylinder = new THREE.Mesh(
+		new THREE.CylinderGeometry( 5, 5, 600, 50 ), windowMaterial );
+	cylinder.position.x = 250;
+	cylinder.position.y = 600;
+	cylinder.position.z = 500;
+	cylinder.rotation.y = 90 * Math.PI / 180.0;
+	bwindow.add( cylinder );
 }
 
 function createPlafond () {}
