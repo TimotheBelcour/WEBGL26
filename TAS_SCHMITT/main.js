@@ -10,7 +10,7 @@ import Stats from 'three/addons/libs/stats.module.js';
 var stats;
 
 
-var camera, renderer;
+var camera, light, ambientLight, renderer;
 
 window.scene = new THREE.Scene();
 import {Coordinates} from '../lib/Coordinates.js';
@@ -21,7 +21,48 @@ var gridY = false;
 var gridZ = false;
 var axes = false;
 var ground = true;
-var cylindre, cube;
+var cylinder, cube;
+
+function fillScene() {
+
+    //window.scene.fog = new THREE.Fog( 0x0, 2000, 4000 );
+
+	// LIGHTS
+	ambientLight = new THREE.AmbientLight( 0x222222 ); 
+    window.scene.add( ambientLight );
+    window.scene.background = new THREE.Color(0xdddddd);
+
+	light = new THREE.SpotLight(0xFFFFFF, 1.5);
+    
+    light.position.set(0, 1000, 0);
+    light.angle = Math.PI / 4; 
+    light.penumbra = 0.05; 
+    light.decay = 2; 
+    light.distance = 0; 
+	light.intensity = 1e7;
+
+    light.castShadow = true;
+    light.shadow.mapSize.width = 2048; 
+    light.shadow.mapSize.height = 2048;
+    light.shadow.camera.near = 10;
+    light.shadow.camera.far = 5000;
+    light.shadow.bias = -0.0001;
+
+    window.scene.add( light );
+
+	light.target.position.set(0, 0, 0);
+    window.scene.add(light.target);
+
+	var maison = new THREE.Object3D();
+	createMaison( maison );
+	window.scene.add( maison );
+	
+	//Create a helper for the shadow camera (optional)
+	var helper = new THREE.CameraHelper( light.shadow.camera );
+	scene.add( helper );
+
+}
+
 
 function init() {
 	var canvasWidth = 846;
@@ -35,7 +76,11 @@ function init() {
 	renderer.setSize(canvasWidth, canvasHeight);
 	renderer.setClearColor( 0x0, 1.0 );
 	renderer.shadowMap.enabled = true;
+	renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
+    // CAMERA
+	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 20000 );
+	camera.position.set( 1100, 2000, -1000);
 
     	// STATS
 	stats = new Stats();
@@ -45,13 +90,11 @@ function init() {
 	stats.domElement.style.zIndex = 100;
 
 
-        // CAMERA
-	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 20000 );
-	camera.position.set( 200, 600, -600);
-
        // CONTROLS
 	cameraControls = new OrbitControls(camera, renderer.domElement);
     cameraControls.target.set(220,220,400);
+
+
 
     DrawChest();
 
@@ -67,7 +110,9 @@ function createSol(bsol) {
 	cube.position.x = 0;	
 	cube.position.y = 0;	
 	cube.position.z = 0;	
+	cube.receiveShadow = true;
 	bsol.add( cube );
+	cube.receiveShadow = true;
 }
 
 function createMur (bmur) {
@@ -80,6 +125,7 @@ function createMur (bmur) {
 	cube.position.y = 500;	
 	cube.position.z = 0;	
 	bmur.add( cube );
+	cube.recieveShadow = true; 
 
 	cube = new THREE.Mesh(
 	new THREE.BoxGeometry( 20, 1000, 1000  ), murMaterial );
@@ -87,6 +133,7 @@ function createMur (bmur) {
 	cube.position.y = 500;	
 	cube.position.z = 0;	
 	bmur.add( cube );
+	cube.recieveShadow = true; 
 
 
 	// MUR A GAUCHE DE LA FENETRE
@@ -96,6 +143,7 @@ function createMur (bmur) {
 	cube.position.y = 500;	
 	cube.position.z = 500;	
 	bmur.add( cube );
+	cube.recieveShadow = true; 
 	
 	// MUR A DROITE DE LA FENETRE
 	cube = new THREE.Mesh(
@@ -104,6 +152,7 @@ function createMur (bmur) {
 	cube.position.y = 500;	
 	cube.position.z = 500;	
 	bmur.add( cube );
+	cube.recieveShadow = true; 
 
 	//MUR AU DESSUS DE LA FENETRE
 	cube = new THREE.Mesh(
@@ -112,6 +161,7 @@ function createMur (bmur) {
 	cube.position.y = 950;	
 	cube.position.z = 500;	
 	bmur.add( cube );
+	cube.recieveShadow = true; 
 
 		//MUR EN DESSOUS DE LA FENETRE
 	cube = new THREE.Mesh(
@@ -120,6 +170,7 @@ function createMur (bmur) {
 	cube.position.y = 0;	
 	cube.position.z = 500;	
 	bmur.add( cube );
+	cube.recieveShadow = true; 
 
 	/*
 	
@@ -136,6 +187,9 @@ function createWindow (bwindow) {
 	var windowMaterial = new THREE.MeshPhongMaterial( { color: 0x5b3c11, shininess: 30 } );
 	windowMaterial.specular.setRGB( 0.5, 0.5, 0.5 );
 
+	var glassMaterial = new THREE.MeshPhongMaterial( { color: 0x0, specular: 0xFFFFFF, shininess: 100, opacity: 0.1, transparent: true } );
+	
+
 	//CADRE DE LA FENETRE
 	//BAS
 	cube = new THREE.Mesh(
@@ -144,6 +198,7 @@ function createWindow (bwindow) {
 	cube.position.y = 270;	
 	cube.position.z = 500;	
 	bwindow.add( cube );
+	cube.recieveShadow = true; 
 
 	//HAUT
 	cube = new THREE.Mesh(
@@ -152,6 +207,7 @@ function createWindow (bwindow) {
 	cube.position.y = 875;	
 	cube.position.z = 500;	
 	bwindow.add( cube );
+	cube.recieveShadow = true; 
 
 	//GAUCHE
 	cube = new THREE.Mesh(
@@ -160,6 +216,7 @@ function createWindow (bwindow) {
 	cube.position.y = 550;	
 	cube.position.z = 500;	
 	bwindow.add( cube );
+	cube.recieveShadow = true; 
 
 	//DROITE
 	cube = new THREE.Mesh(
@@ -168,6 +225,91 @@ function createWindow (bwindow) {
 	cube.position.y = 550;	
 	cube.position.z = 500;	
 	bwindow.add( cube );
+	cube.recieveShadow = true; 
+
+	//CYLINDRE HORIZONTAL EN BAS
+	cylinder = new THREE.Mesh(
+		new THREE.CylinderGeometry( 5, 5, 300, 50 ), windowMaterial );
+	cylinder.position.x = 250;
+	cylinder.position.y = 475;
+	cylinder.position.z = 500;
+	cylinder.rotation.z = 90 * Math.PI / 180.0;
+	bwindow.add( cylinder );
+	cube.castShadow = true; 
+
+	//CYLINDRE HORIZONTAL EN HAUT
+	cylinder = new THREE.Mesh(
+		new THREE.CylinderGeometry( 5, 5, 300, 50 ), windowMaterial );
+	cylinder.position.x = 250;
+	cylinder.position.y = 675;
+	cylinder.position.z = 500;
+	cylinder.rotation.z = 90 * Math.PI / 180.0;
+	bwindow.add( cylinder );
+	cube.castShadow = true; 
+
+	//CYLINDRE VERTICAL
+	cylinder = new THREE.Mesh(
+		new THREE.CylinderGeometry( 5, 5, 600, 50 ), windowMaterial );
+	cylinder.position.x = 250;
+	cylinder.position.y = 590;
+	cylinder.position.z = 500;
+	cylinder.rotation.y = 90 * Math.PI / 180.0;
+	bwindow.add( cylinder );
+	cube.castShadow = true; 
+
+	//CARREAU MILIEU GAUCHE
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 315;
+	cube.position.y = 575;
+	cube.position.z = 500;
+	bwindow.add( cube );
+	cube.castShadow = true; 
+
+	//CARREAU MILIEU DROIT
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 180;
+	cube.position.y = 575;
+	cube.position.z = 500;
+	bwindow.add( cube );
+	cube.castShadow = true; 
+
+	//CARREAU HAUT GAUCHE
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 315;
+	cube.position.y = 775;
+	cube.position.z = 500;
+	bwindow.add( cube );
+	cube.castShadow = true; 
+
+	//CARREAU HAUT DROIT
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 180;
+	cube.position.y = 775;
+	cube.position.z = 500;
+	bwindow.add( cube );
+	cube.castShadow = true; 
+
+	//CARREAU BAS GAUCHE
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 315;
+	cube.position.y = 375;
+	cube.position.z = 500;
+	bwindow.add( cube );
+	cube.castShadow = true; 
+
+	//CARREAU BAS DROIT
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 180;
+	cube.position.y = 375;
+	cube.position.z = 500;
+	bwindow.add( cube );
+	cube.castShadow = true; 
 }
 
 function createPlafond () {}
@@ -222,6 +364,8 @@ function DrawChest() {
     chest.position.x = 220;	
 	chest.position.y = 125;	
 	chest.position.z = 360;
+	chest.castShadow = true; 
+    chest.receiveShadow = true;
     window.scene.add( chest );
     
     var ironMaterial = new THREE.MeshPhongMaterial( { color: 0xaaaaaa, specular: 0x111111, shininess: 100 } );
@@ -270,20 +414,41 @@ function animate() {
 }
 
 function render() {
-	var delta = clock.getDelta();
-	cameraControls.update(delta);
+    var delta = clock.getDelta();
+    cameraControls.update(delta);
 
     if ( effectController.newGridX !== gridX || effectController.newGridY !== gridY || effectController.newGridZ !== gridZ || effectController.newGround !== ground || effectController.newAxes !== axes)
-	{
-		gridX = effectController.newGridX;
-		gridY = effectController.newGridY;
-		gridZ = effectController.newGridZ;
-		ground = effectController.newGround;
-		axes = effectController.newAxes;
+    {
+        gridX = effectController.newGridX;
+        gridY = effectController.newGridY;
+        gridZ = effectController.newGridZ;
+        ground = effectController.newGround;
+        axes = effectController.newAxes;
+        
+        drawHelpers(); 
+    }
 
-		fillScene();
-		drawHelpers();
-	}
+    if (light && ambientLight) {
+        if (effectController.enableSpot) {
+            light.visible = true;          
+            ambientLight.intensity = 1;   
+            
+            var distance = 4000; 
+            var azimuthRad = effectController.azimuth * Math.PI / 180;
+            var altitudeRad = effectController.altitude * Math.PI / 180;
+    
+            var x = distance * Math.cos(altitudeRad) * Math.sin(azimuthRad);
+            var y = distance * Math.sin(altitudeRad);
+            var z = distance * Math.cos(altitudeRad) * Math.cos(azimuthRad);
+    
+            light.position.set(x, y, z);
+        } 
+        else {
+            light.visible = false;          
+            ambientLight.intensity = 5;    
+        }
+    }
+
     renderer.render(window.scene, camera);
 }
 
@@ -295,15 +460,22 @@ function setupGui() {
 		newGridY: gridY,
 		newGridZ: gridZ,
 		newGround: ground,
-		newAxes: axes
+		newAxes: axes,
+		azimuth: 160,
+		altitude: 60,
+		enableSpot: true
 	};
-
 	var gui = new dat.GUI();
 	gui.add( effectController, "newGridX").name("Show XZ grid");
 	gui.add( effectController, "newGridY" ).name("Show YZ grid");
 	gui.add( effectController, "newGridZ" ).name("Show XY grid");
 	gui.add( effectController, "newGround" ).name("Show ground");
 	gui.add( effectController, "newAxes" ).name("Show axes");
+
+	var gui = new dat.GUI();
+	gui.add( effectController, "azimuth", 0.0, 360.0 ).name("azimuth");
+	gui.add( effectController, "altitude", -90.0, 90.0 ).name("altitude");
+	gui.add( effectController, "enableSpot" ).name("Activer Soleil");
 }
 
 try {
