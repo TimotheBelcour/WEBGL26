@@ -23,6 +23,7 @@ controls.maxAzimuthAngle = 0.5;
 controls.minDistance = 3;
 controls.maxDistance = 8;
 
+
 // Fixe tout mouvement vertical
 const target = new THREE.Vector3(0, 0, 0);
 const direction = new THREE.Vector3().subVectors(camera.position, target).normalize();
@@ -32,7 +33,7 @@ controls.maxPolarAngle = currentPolarAngle;
 
 
 const textureLoader = new THREE.TextureLoader();
-const texture = textureLoader.load('./assets/italie-winalist.jpg');
+const texture = textureLoader.load('https://axel-l.me/img/italie-winalist.jpg');
 texture.mapping = THREE.EquirectangularReflectionMapping;
 texture.minFilter = THREE.LinearMipmapLinearFilter;
 texture.magFilter = THREE.LinearFilter;
@@ -100,7 +101,28 @@ function animate() {
 }
 animate();
 
+function createGlass(height) {
+    var cupMaterial = new THREE.MeshPhongMaterial({ color: 0x0, specular: 0xFFFFFF, shininess: 100, opacity: 0.3, transparent: true });
+    var waterMaterial = new THREE.MeshLambertMaterial({
+        color: 0x1F8BAF
+        //opacity: 0.7,
+        //transparent: true
+    });
+
+    var glassGeometry = new THREE.CylinderGeometry(120, 100, height, 32);
+    var glassMesh = new THREE.Mesh(glassGeometry, cupMaterial);
+    var glassObject = new THREE.Object3D();
+    glassObject.add(glassMesh);
+
+    var glassWater = new THREE.Mesh(new THREE.CylinderGeometry(120, 100, height, 32), waterMaterial);
+    glassWater.scale.set(0, 0, 0);
+    glassWater.position.set(0, -10, 0);
+    glassObject.add(glassWater);
+    return glassObject;
+}
+
 function fillScene() {
+
     const loader = new OBJLoader();
     const textureLoader = new THREE.TextureLoader();
     const texture = textureLoader.load('./assets/Wine_Bottle.jpg');
@@ -149,10 +171,14 @@ function fillScene() {
 
         object3.scale.set(25, 25, 25);
         object3.rotation.x = -Math.PI / 2;
-        object3.rotation.z = Math.PI/3.5;
+        object3.rotation.z = Math.PI / 3.5;
         scene.add(object3);
     }
     );
+
+    var glass = createGlass();
+	glass.position.set(-20, -85, -100);
+	scene.add(glass);
 }
 
 fillScene();
