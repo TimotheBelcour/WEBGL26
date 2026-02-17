@@ -1,7 +1,7 @@
 "use strict";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { Coordinates } from "./lib/Coordinates.js";
+import { Coordinates } from "../lib/Coordinates.js";
 
 var camera, renderer;
 var windowScale;
