@@ -22,21 +22,52 @@ import {Coordinates} from './../lib/Coordinates.js';
 var cameraControls;
 var clock = new THREE.Clock();
 
+const loader = new OBJLoader();
+loader.load(
+	'UndeadStatue.obj',
+	(object) => {
+		object.traverse((child) => {
+			if (child.isMesh) {
+				child.material = new THREE.MeshLambertMaterial({ color: 0xFFFFFF });
+			}
+		});
+		object.scale.set(0.5, 0.5, 0.5);
+		object.position.set(10, 0, 80);
+		object.castShadow = true;
+		object.receiveShadow = true;
+		object.rotation.y = Math.PI;
+		scene.add(object);
+	},
+	undefined,
+	(error) => {
+		console.error('Erreur lors du chargement du modèle UndeadStatue:', error);
+	}
+);
+
 function drawSphere() {
 }
 
 function drawHouse() {
-	const box = new THREE.BoxGeometry(50, 14, 20);
+	const box = new THREE.BoxGeometry(50, 20, 20);
 	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
 	const platform = new THREE.Mesh(box, material);
-	platform.position.set(0, 7, 0);
+	platform.position.set(-55, 9, 0);
+	platform.receiveShadow = true;
+	window.scene.add(platform);
+}
+
+function drawLowWall() {
+	const box = new THREE.BoxGeometry(400, 10, 5);
+	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
+	const platform = new THREE.Mesh(box, material);
+	platform.position.set(0, 5, 0);
 	platform.receiveShadow = true;
 	window.scene.add(platform);
 }
 
 function drawPlatform() {
 	// Platform: a square box (wide, thin) centered at origin
-	const geometry = new THREE.BoxGeometry(200, 2, 200);
+	const geometry = new THREE.BoxGeometry(400, 2, 400);
 	const material = new THREE.MeshPhongMaterial({ color: 0xC08805 });
 	const platform = new THREE.Mesh(geometry, material);
 	// position so top of the platform is at y=0
@@ -84,11 +115,9 @@ function init() {
 	renderer.setSize(canvasWidth, canvasHeight);
 	renderer.setClearColor( 0xFFFFFF, 1 );
 
-
-
 	// CAMERA
 	camera = new THREE.PerspectiveCamera( 45, canvasRatio, 1, 4000 );
-	camera.position.set( -200, 200, -150 );
+	camera.position.set( 0, 30, 240 );
 	// CONTROLS
 	cameraControls = new OrbitControls( camera, renderer.domElement );
 	cameraControls.target.set(0,0,0);
@@ -123,6 +152,7 @@ function addToDOM() {
 init();
 drawPlatform();
 drawHouse();
+drawLowWall();
 animate();
 addToDOM()
 
