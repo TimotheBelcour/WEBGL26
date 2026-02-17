@@ -180,7 +180,7 @@ function addSkyboxPlaceholder() {
 }
 
 function init() {
-  const canvasWidth = 846, canvasHeight = 494, canvasRatio = canvasWidth / canvasHeight;
+  const canvasWidth = 435*2, canvasHeight = 417*2, canvasRatio = canvasWidth / canvasHeight;
   
   window.scene.add(new THREE.AmbientLight(0xcccccc, 0.4));
   const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
@@ -214,9 +214,9 @@ function addToDOM() {
 
 init();
 drawPlatform();
-drawHouse(-90, 0, -35, 65, 24, 20, 8, 145);
-drawHouse(-50, 0, -150, 50, 20, 14, 6, 200);
-drawCheminee(50, 40, 200, -80, 0, -90);
+drawHouse(-90, 0, -70, 65, 24, 20, 8, 145);
+drawHouse(-50, 0, -350, 50, 20, 14, 6, 200);
+drawCheminee(50, 40, 200, -80, 0, -180);
 drawLowWall();
 drawStatue();
 animate();
