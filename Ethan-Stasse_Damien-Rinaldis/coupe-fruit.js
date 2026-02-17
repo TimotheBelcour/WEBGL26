@@ -130,7 +130,7 @@ function drawNoix(){
     Noix.position.y = 260;
     Noix.position.x = 0;
     Noix.position.z = 500;
-    Noix.scale.set(3, 2, 2);
+    Noix.scale.set(2.5, 2, 2);
     window.scene.add( Noix );
 
 }
