@@ -135,6 +135,9 @@ function createWindow (bwindow) {
 	var windowMaterial = new THREE.MeshPhongMaterial( { color: 0x5b3c11, shininess: 30 } );
 	windowMaterial.specular.setRGB( 0.5, 0.5, 0.5 );
 
+	var glassMaterial = new THREE.MeshPhongMaterial( { color: 0x0, specular: 0xFFFFFF, shininess: 100, opacity: 0.1, transparent: true } );
+	
+
 	//CADRE DE LA FENETRE
 	//BAS
 	cube = new THREE.Mesh(
@@ -194,6 +197,54 @@ function createWindow (bwindow) {
 	cylinder.position.z = 500;
 	cylinder.rotation.y = 90 * Math.PI / 180.0;
 	bwindow.add( cylinder );
+
+	//CARREAU MILIEU GAUCHE
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 315;
+	cube.position.y = 575;
+	cube.position.z = 500;
+	bwindow.add( cube );
+
+	//CARREAU MILIEU DROIT
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 180;
+	cube.position.y = 575;
+	cube.position.z = 500;
+	bwindow.add( cube );
+
+	//CARREAU HAUT GAUCHE
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 315;
+	cube.position.y = 775;
+	cube.position.z = 500;
+	bwindow.add( cube );
+
+	//CARREAU HAUT DROIT
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 180;
+	cube.position.y = 775;
+	cube.position.z = 500;
+	bwindow.add( cube );
+
+	//CARREAU BAS GAUCHE
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 315;
+	cube.position.y = 375;
+	cube.position.z = 500;
+	bwindow.add( cube );
+
+	//CARREAU BAS DROIT
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 180;
+	cube.position.y = 375;
+	cube.position.z = 500;
+	bwindow.add( cube );
 }
 
 function createPlafond () {}
