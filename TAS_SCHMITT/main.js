@@ -37,11 +37,9 @@ function init() {
 
     // CAMERA
 	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 4000 );
-	camera.position.set( -20, 20, 0 );
+	camera.position.set( -100, 150, 200);
 
-    // CONTROLS
-	cameraControls = new OrbitControls(camera, renderer.domElement);
-	cameraControls.target.set(0,20,0);
+
 
     	// STATS
 	stats = new Stats();
@@ -49,6 +47,12 @@ function init() {
 	stats.domElement.style.position = 'absolute';
 	stats.domElement.style.top = '0px';
 	stats.domElement.style.zIndex = 100;
+
+       // CONTROLS
+	cameraControls = new OrbitControls(camera, renderer.domElement);
+    cameraControls.target.set(0,20,0);
+
+    DrawChest();
 
 }
 
@@ -58,8 +62,18 @@ function fillScene() {
 
 	// LIGHTS
 	window.scene.add( new THREE.AmbientLight( 0x222222e2 ) );
-    window.scene.background = new THREE.Color(0xdddddd);
+    //window.scene.background = new THREE.Color(0xdddddd);
 
+}
+
+function DrawChest() {
+    var woodMaterial = new THREE.MeshPhongMaterial( { color: 0x999999, specular: 0x111111, shininess: 100 } );
+    var chest = new THREE.Mesh(
+		new THREE.BoxGeometry( 100, 50, 40  ), woodMaterial );
+	chest.position.x = 0;	
+	chest.position.y = 25;	
+	chest.position.z = 0;	
+	window.scene.add( chest );
 }
 
 function drawHelpers() {
