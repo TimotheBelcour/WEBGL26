@@ -111,7 +111,7 @@ function fillScene() {
                 child.material = new THREE.MeshStandardMaterial({ map: texture });
             }
         });
-        object.position.x = 10;
+        object.position.x = 20;
         object.position.y = -85;
         object.position.z = -100;
         object.scale.set(1, 1, 1);
@@ -131,23 +131,25 @@ function fillScene() {
         object2.position.y = -100;
         object2.position.z = -100;
 
-        object2.scale.set(100, 30, 40);
+        object2.scale.set(150, 30, 40);
         scene.add(object2);
     }
     );
 
-    const texture3 = textureLoader.load('./assets/Texture/Wood/Wood.jpg');
-    loader.load('./assets/Barrel.obj', function (object3) {
+    const texture3 = textureLoader.load('./assets/Wooden_Barrel.jpg');
+    loader.load('./assets/Wooden_Barrel.obj', function (object3) {
         object3.traverse(function (child) {
             if (child.isMesh) {
                 child.material = new THREE.MeshStandardMaterial({ map: texture3 });
             }
         });
-        object3.position.x = -10;
-        object3.position.y = 1000;
+        object3.position.x = -25;
+        object3.position.y = -56;
         object3.position.z = -100;
 
-        object3.scale.set(-1000,-1000,-100);
+        object3.scale.set(25, 25, 25);
+        object3.rotation.x = -Math.PI / 2;
+        object3.rotation.z = Math.PI/3.5;
         scene.add(object3);
     }
     );

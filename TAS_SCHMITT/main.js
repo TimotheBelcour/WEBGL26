@@ -21,7 +21,7 @@ var gridY = false;
 var gridZ = false;
 var axes = false;
 var ground = true;
-var cylindre, cube;
+var cylinder, cube;
 
 function init() {
 	var canvasWidth = 846;
@@ -40,8 +40,6 @@ function init() {
 	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 20000 );
 	camera.position.set( 1100, 2000, -1000);
 
-
-
     	// STATS
 	stats = new Stats();
 	stats.setMode( 0 );
@@ -49,10 +47,6 @@ function init() {
 	stats.domElement.style.top = '0px';
 	stats.domElement.style.zIndex = 100;
 
-
-        // CAMERA
-	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 20000 );
-	camera.position.set( 200, 600, -600);
 
        // CONTROLS
 	cameraControls = new OrbitControls(camera, renderer.domElement);
@@ -141,6 +135,9 @@ function createWindow (bwindow) {
 	var windowMaterial = new THREE.MeshPhongMaterial( { color: 0x5b3c11, shininess: 30 } );
 	windowMaterial.specular.setRGB( 0.5, 0.5, 0.5 );
 
+	var glassMaterial = new THREE.MeshPhongMaterial( { color: 0x0, specular: 0xFFFFFF, shininess: 100, opacity: 0.1, transparent: true } );
+	
+
 	//CADRE DE LA FENETRE
 	//BAS
 	cube = new THREE.Mesh(
@@ -172,6 +169,81 @@ function createWindow (bwindow) {
 	cube.position.x = 100;	
 	cube.position.y = 550;	
 	cube.position.z = 500;	
+	bwindow.add( cube );
+
+	//CYLINDRE HORIZONTAL EN BAS
+	cylinder = new THREE.Mesh(
+		new THREE.CylinderGeometry( 5, 5, 300, 50 ), windowMaterial );
+	cylinder.position.x = 250;
+	cylinder.position.y = 475;
+	cylinder.position.z = 500;
+	cylinder.rotation.z = 90 * Math.PI / 180.0;
+	bwindow.add( cylinder );
+
+	//CYLINDRE HORIZONTAL EN HAUT
+	cylinder = new THREE.Mesh(
+		new THREE.CylinderGeometry( 5, 5, 300, 50 ), windowMaterial );
+	cylinder.position.x = 250;
+	cylinder.position.y = 675;
+	cylinder.position.z = 500;
+	cylinder.rotation.z = 90 * Math.PI / 180.0;
+	bwindow.add( cylinder );
+
+	//CYLINDRE VERTICAL
+	cylinder = new THREE.Mesh(
+		new THREE.CylinderGeometry( 5, 5, 600, 50 ), windowMaterial );
+	cylinder.position.x = 250;
+	cylinder.position.y = 590;
+	cylinder.position.z = 500;
+	cylinder.rotation.y = 90 * Math.PI / 180.0;
+	bwindow.add( cylinder );
+
+	//CARREAU MILIEU GAUCHE
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 315;
+	cube.position.y = 575;
+	cube.position.z = 500;
+	bwindow.add( cube );
+
+	//CARREAU MILIEU DROIT
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 180;
+	cube.position.y = 575;
+	cube.position.z = 500;
+	bwindow.add( cube );
+
+	//CARREAU HAUT GAUCHE
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 315;
+	cube.position.y = 775;
+	cube.position.z = 500;
+	bwindow.add( cube );
+
+	//CARREAU HAUT DROIT
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 180;
+	cube.position.y = 775;
+	cube.position.z = 500;
+	bwindow.add( cube );
+
+	//CARREAU BAS GAUCHE
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 315;
+	cube.position.y = 375;
+	cube.position.z = 500;
+	bwindow.add( cube );
+
+	//CARREAU BAS DROIT
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 130,  200, 1 ), glassMaterial );
+	cube.position.x = 180;
+	cube.position.y = 375;
+	cube.position.z = 500;
 	bwindow.add( cube );
 }
 
