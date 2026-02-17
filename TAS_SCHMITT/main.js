@@ -146,10 +146,10 @@ function fillScene() {
 function DrawChest() {
     var woodMaterial = new THREE.MeshPhongMaterial( { color: 0x999999, specular: 0x111111, shininess: 100 } );
     var chest = new THREE.Mesh(
-		new THREE.BoxGeometry( 100, 50, 40  ), woodMaterial );
-	chest.position.x = 0;	
-	chest.position.y = 25;	
-	chest.position.z = 0;	
+		new THREE.BoxGeometry( 400, 250, 150  ), woodMaterial );
+	chest.position.x = 220;	
+	chest.position.y = 125;	
+	chest.position.z = 400;	
 	window.scene.add( chest );
 }
 
