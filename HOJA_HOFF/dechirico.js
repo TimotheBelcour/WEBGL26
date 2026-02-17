@@ -53,25 +53,39 @@ function drawHouse(x = 0, y = 0, z = 0, longeur = 50, largeur = 20, hauteur = 20
   window.scene.add(house);
 }
 
-function drawHouse(x, y, z, longeur, largeur, hauteur) {
+function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit) {
 	const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
 	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
 	const house = new THREE.Mesh(box, material);
 	house.position.set(x, y + hauteur/2, z);
 	house.receiveShadow = true;
-	house.add(drawRoof(longeur, largeur, hauteur));
+	house.add(drawRoof(longeur, largeur, hauteurToit, hauteur));
 	window.scene.add(house);
 }
 
-function drawRoof(longeur, largeur, hauteur) {
-	const geometry = new THREE.ConeGeometry(longeur/2, hauteur, 4);
-	const material = new THREE.MeshPhongMaterial({ color: 0xC08805 });
-	const roof = new THREE.Mesh(geometry, material);
-	roof.position.set(0, hauteur, 0);
-	roof.rotation.y = Math.PI / 4; // Rotate to align with the house
-	roof.receiveShadow = true;
-	return roof;
+
+function drawRoof(longeur, largeur, hauteur, hauteurMaison) {
+	const geometry = new THREE.BufferGeometry();
+	const vertices = new Float32Array( [
+		-largeur/2, 0.0,  -longeur/2,
+		largeur/2, 0.0,  -longeur/2,
+		0.0,  hauteur,  -longeur/2,
+
+		-largeur/2, 0.0,  longeur/2,
+		largeur/2, 0.0,  longeur/2,
+		0.0,  hauteur,  longeur/2,
+	] );
+	
+	geometry.setAttribute( 'position', new THREE.BufferAttribute( vertices, 3 ) );
+	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5, side: THREE.DoubleSide });
+	const mesh = new THREE.Mesh( geometry, material );
+	mesh.position.set(0, hauteurMaison/2, 0);
+	mesh.rotation.y = Math.PI / 2;
+	mesh.receiveShadow = true;
+	return mesh;
+
 }
+
 
 
 function drawLowWall() {
@@ -138,7 +152,7 @@ function addToDOM() {
 
 init();
 drawPlatform();
-drawHouse(0, 50, 0, 50, 20, 14);
+drawHouse(0, 50, 0, 50, 20, 14, 10);
 drawLowWall();
 drawStatue();
 animate();
