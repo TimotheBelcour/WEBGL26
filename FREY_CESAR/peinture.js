@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Coordinates } from "../lib/Coordinates.js";
 import { dat } from "../lib/dat.gui.min.js";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 
 var camera, renderer;
 var windowScale;
@@ -21,7 +22,7 @@ function fillScene() {
 
   // Lumières
   // Ambiant un peu plus clair pour l'intérieur + hemisphere pour lumière diffuse
-  window.scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+  window.scene.add(new THREE.AmbientLight(0xffffff, 0.55));
   var hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 0.4);
   window.scene.add(hemi);
 
@@ -52,6 +53,60 @@ function fillScene() {
   floorMesh.rotation.x = -Math.PI / 2;
   window.scene.add(floorMesh);
 
+  //mur du fond
+  var murfondTexture = textureLoader.load("textures/mur_pierre.jpg");
+  murfondTexture.encoding = THREE.sRGBEncoding;
+  murfondTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  murfondTexture.wrapS = THREE.RepeatWrapping;
+  murfondTexture.wrapT = THREE.RepeatWrapping;
+  //murfondTexture.repeat.set(1, 1);
+  var murfondMaterial = new THREE.MeshStandardMaterial({
+    map: murfondTexture,
+    side: THREE.DoubleSide,
+  });
+
+  var floorGeometry = new THREE.PlaneGeometry(500, 400);
+  var murfondMesh = new THREE.Mesh(floorGeometry, murfondMaterial);
+  murfondMesh.position.set(-1, 200, 250);
+
+  window.scene.add(murfondMesh);
+
+    //mur de droite
+    var murdroiteTexture = textureLoader.load("textures/mur_pierre.jpg");
+    murdroiteTexture.encoding = THREE.sRGBEncoding;
+    murdroiteTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    murdroiteTexture.wrapS = THREE.RepeatWrapping;
+    murdroiteTexture.wrapT = THREE.RepeatWrapping;
+    //murfondTexture.repeat.set(1, 1);
+    var murdroiteMaterial = new THREE.MeshStandardMaterial({
+        map: murdroiteTexture,
+        side: THREE.DoubleSide,
+    });
+
+  var floorGeometry = new THREE.PlaneGeometry(500, 400);
+  var murdroiteMesh = new THREE.Mesh(floorGeometry, murdroiteMaterial);
+  murdroiteMesh.position.set(249, 200, -1);
+  murdroiteMesh.rotation.y = -Math.PI / 2;
+  window.scene.add(murdroiteMesh);
+
+  //mur de gauche
+
+    var murgaucheTexture = textureLoader.load("textures/mur_pierre.jpg");
+    murgaucheTexture.encoding = THREE.sRGBEncoding;
+    murgaucheTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    murgaucheTexture.wrapS = THREE.RepeatWrapping;
+    murgaucheTexture.wrapT = THREE.RepeatWrapping;
+    //murfondTexture.repeat.set(1, 1);
+    var murgaucheMaterial = new THREE.MeshStandardMaterial({
+        map: murgaucheTexture,
+        side: THREE.DoubleSide,
+    });
+
+  var floorGeometry = new THREE.PlaneGeometry(500, 400);
+  var murgaucheMesh = new THREE.Mesh(floorGeometry, murgaucheMaterial);
+  murgaucheMesh.position.set(-249, 200, -1);
+  murgaucheMesh.rotation.y = Math.PI / 2;
+  window.scene.add(murgaucheMesh);
 
   //Table
   var tableTexture = textureLoader.load("textures/texture_table.png");
@@ -87,6 +142,34 @@ function fillScene() {
   var legMesh4 = new THREE.Mesh(legGeometry, legMaterial);
   legMesh4.position.set(130, 50, 75);
   window.scene.add(legMesh4);
+
+  //Tonneau
+  const woodTexture = textureLoader.load("textures/texture_barel.png");
+  woodTexture.encoding = THREE.sRGBEncoding;
+  woodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  woodTexture.wrapS = THREE.RepeatWrapping;
+  woodTexture.wrapT = THREE.RepeatWrapping;
+  woodTexture.repeat.set(1, 1);
+
+  const objLoader = new OBJLoader();
+
+  objLoader.load("object3D/barrel.obj", function (object) {
+    // Appliquer la texture manuellement à toutes les parties de l'objet
+    object.traverse(function (child) {
+      if (child.isMesh) {
+        child.material = new THREE.MeshStandardMaterial({
+          map: woodTexture,
+          roughness: 0.8,
+        });
+      }
+    });
+
+    object.position.set(0, 105, 50);
+    object.rotation.y = -Math.PI / 2;
+    object.scale.set(25, 25, 25);
+
+    window.scene.add(object);
+  });
 }
 
 function init() {
