@@ -37,10 +37,11 @@ function fillScene() {
   //Plancher
   var floorTexture = textureLoader.load("textures/texture_sol.jpg");
   floorTexture.encoding = THREE.sRGBEncoding;
+  floorTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   floorTexture.wrapS = THREE.RepeatWrapping;
   floorTexture.wrapT = THREE.RepeatWrapping;
   floorTexture.repeat.set(1, 1);
-  var floorMaterial = new THREE.MeshLambertMaterial({
+  var floorMaterial = new THREE.MeshStandardMaterial({
     map: floorTexture,
     side: THREE.DoubleSide,
   });
@@ -50,6 +51,42 @@ function fillScene() {
   floorMesh.position.set(0, 0, 0);
   floorMesh.rotation.x = -Math.PI / 2;
   window.scene.add(floorMesh);
+
+
+  //Table
+  var tableTexture = textureLoader.load("textures/texture_table.png");
+  tableTexture.encoding = THREE.sRGBEncoding;
+  tableTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  tableTexture.wrapS = THREE.RepeatWrapping;
+  tableTexture.wrapT = THREE.RepeatWrapping;
+  tableTexture.repeat.set(1, 1);
+  var tableMaterial = new THREE.MeshStandardMaterial({
+    map: tableTexture,
+    side: THREE.DoubleSide,
+  });
+  var tableGeometry = new THREE.BoxGeometry(200, 300, 10);
+  var tableMesh = new THREE.Mesh(tableGeometry, tableMaterial);
+  tableMesh.position.set(0, 100, 0);
+  tableMesh.rotation.x = -Math.PI / 2;
+  tableMesh.rotation.z = Math.PI / 2;
+  window.scene.add(tableMesh);
+
+  //pieds de table
+  var legGeometry = new THREE.BoxGeometry(15, 100, 15);
+  var legMaterial = new THREE.MeshStandardMaterial({ color: 0x654321 });
+  var legMesh1 = new THREE.Mesh(legGeometry, legMaterial);
+  legMesh1.position.set(-130, 50, -75);
+  window.scene.add(legMesh1);
+
+  var legMesh2 = new THREE.Mesh(legGeometry, legMaterial);
+  legMesh2.position.set(130, 50, -75);
+  window.scene.add(legMesh2);
+  var legMesh3 = new THREE.Mesh(legGeometry, legMaterial);
+  legMesh3.position.set(-130, 50, 75);
+  window.scene.add(legMesh3);
+  var legMesh4 = new THREE.Mesh(legGeometry, legMaterial);
+  legMesh4.position.set(130, 50, 75);
+  window.scene.add(legMesh4);
 }
 
 function init() {
