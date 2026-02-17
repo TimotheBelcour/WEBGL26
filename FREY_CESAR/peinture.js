@@ -89,7 +89,6 @@ function fillScene() {
     murdroiteMesh.rotation.y = -Math.PI / 2;
     window.scene.add(murdroiteMesh);
 
-
     //mur de gauche
 
     var murgaucheTexture = textureLoader.load("textures/mur_pierre.jpg");
@@ -108,7 +107,6 @@ function fillScene() {
     murgaucheMesh.position.set(-249, 200, -1);
     murgaucheMesh.rotation.y = Math.PI / 2;
     window.scene.add(murgaucheMesh);
-
 
     //Table
     var tableTexture = textureLoader.load("textures/texture_table.png");
@@ -163,6 +161,34 @@ function fillScene() {
             inst.rotation.x = -Math.PI / 2;
             window.scene.add(inst);
         });
+    });
+
+    //Tonneau
+    const woodTexture = textureLoader.load("textures/texture_barel.png");
+    woodTexture.encoding = THREE.sRGBEncoding;
+    woodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    woodTexture.wrapS = THREE.RepeatWrapping;
+    woodTexture.wrapT = THREE.RepeatWrapping;
+    woodTexture.repeat.set(1, 1);
+
+    const objLoader = new OBJLoader();
+
+    objLoader.load("object3D/barrel.obj", function(object) {
+        // Appliquer la texture manuellement à toutes les parties de l'objet
+        object.traverse(function(child) {
+            if (child.isMesh) {
+                child.material = new THREE.MeshStandardMaterial({
+                    map: woodTexture,
+                    roughness: 0.8,
+                });
+            }
+        });
+
+        object.position.set(0, 105, 50);
+        object.rotation.y = -Math.PI / 2;
+        object.scale.set(25, 25, 25);
+
+        window.scene.add(object);
     });
 }
 
