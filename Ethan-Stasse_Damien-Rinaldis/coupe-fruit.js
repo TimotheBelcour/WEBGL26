@@ -47,6 +47,7 @@ function fillScene() {
     drawTable();
     drawWall();   
     drawfloor();  
+    drawNoix();
     
 	
 }
@@ -115,6 +116,22 @@ function drawfloor(){
     var floor = new THREE.Mesh(Floor, FloorMaterial);
     floor.position.set(0, -135, 1125);
     window.scene.add(floor);
+
+}
+
+function drawNoix(){
+
+    var Textureloader = new THREE.TextureLoader();
+    var NoixTexture= Textureloader.load('./assets/Wall.png');
+    var NoixMaterial = new THREE.MeshPhongMaterial({ map: NoixTexture, flatShading: false });
+    var NoixGeom = new THREE.SphereGeometry( 5, 6.4, 6.4 );
+    NoixGeom.computeVertexNormals();
+    var Noix = new THREE.Mesh(NoixGeom, NoixMaterial );
+    Noix.position.y = 260;
+    Noix.position.x = 0;
+    Noix.position.z = 500;
+    Noix.scale.set(3, 2, 2);
+    window.scene.add( Noix );
 
 }
 
