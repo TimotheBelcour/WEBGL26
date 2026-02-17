@@ -2,15 +2,15 @@
 - [X] Mise en page de la page web
 - [ ] Paragraphe(s) d'explications techniques
 - [ ] Légèreté du dossier (<2Mo)
-- [ ] Géométrie
+- [X] Géométrie
 - [ ] Couleur
 - [ ] Transparence
 - [ ] Eclairage
 - [ ] Ombres portées
-- [ ] Position de la caméra
+- [X] Position de la caméra
 - [ ] Brouillard
 - [ ] Effet miroir
-- [ ] Texture classique
+- [X] Texture classique
 - [ ] Texture avec transparence
 - [ ] Sprites
 - [ ] Environment map
