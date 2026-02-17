@@ -122,33 +122,35 @@ function drawfloor(){
 function drawNoix(){
 
     var Textureloader = new THREE.TextureLoader();
-    var NoixTexture= Textureloader.load('./assets/Wall.png');
-    var NoixMaterial = new THREE.MeshPhongMaterial({ map: NoixTexture, flatShading: false });
+    var normalMap = Textureloader.load('./assets/normal_walnut.png');
+    var NoixTexture= Textureloader.load('./assets/walnut.jpg');
+    var NoixMaterial = new THREE.MeshPhongMaterial({ normalMap: normalMap, map: NoixTexture, flatShading: false });
     var NoixGeom = new THREE.SphereGeometry( 5, 6.4, 6.4 );
     NoixGeom.computeVertexNormals();
     var Noix = new THREE.Mesh(NoixGeom, NoixMaterial );
     Noix.position.y = 260;
     Noix.position.x = 0;
     Noix.position.z = 500;
-    Noix.scale.set(3, 2, 2);
+    Noix.scale.set(2.5, 2, 2);
+    NoixMaterial.normalScale = new THREE.Vector2(1, 1); 
     window.scene.add( Noix );
 
 }
 
-
+/*
 function drawVase(){
     
 // ── Tazza ─────────────────────────────────────────────────────────────────────
 const tazza = new THREE.Group();
 scene.add(tazza);
 
-/*
+
   PROPORTIONS (all in scene units):
     Bowl diameter  ≈ 5.2   (radius 2.6)
     Base diameter  ≈ 2.8   (radius 1.4)  → ~54% of bowl  ✓
     Total height   ≈ 3.0
     Stem thinnest  ≈ 0.18 radius
-*/
+
 
 // ── BASE — tiered stepped foot ────────────────────────────────────────────────
 const base = lathe([
@@ -280,7 +282,7 @@ const onMove = (x, y)  => {
 
 
 
-}
+}*/
 
 function init() {
 	var canvasWidth = 846;
