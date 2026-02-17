@@ -23,6 +23,7 @@ controls.maxAzimuthAngle = 0.5;
 controls.minDistance = 3;
 controls.maxDistance = 8;
 
+
 // Fixe tout mouvement vertical
 const target = new THREE.Vector3(0, 0, 0);
 const direction = new THREE.Vector3().subVectors(camera.position, target).normalize();
@@ -121,6 +122,7 @@ function createGlass(height) {
 }
 
 function fillScene() {
+
     const loader = new OBJLoader();
     const textureLoader = new THREE.TextureLoader();
     const texture = textureLoader.load('./assets/Wine_Bottle.jpg');
@@ -173,6 +175,10 @@ function fillScene() {
         scene.add(object3);
     }
     );
+
+    var glass = createGlass();
+	glass.position.set(-20, -85, -100);
+	scene.add(glass);
 }
 
 fillScene();
