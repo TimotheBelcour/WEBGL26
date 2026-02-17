@@ -40,8 +40,9 @@ function fillScene() {
     
     );
 
-    drawTable();    
-
+    drawTable();
+    drawWall();    
+    
 	
 }
 
@@ -82,6 +83,14 @@ function drawTable(){
     var leg_four_mesh = new THREE.Mesh(leg_four, leg_four_material);
     leg_four_mesh.position.set(95, -55, 95);
     window.scene.add(leg_four_mesh);
+
+}
+
+function drawWall(){
+
+    var Textureloader = new THREE.TextureLoader();
+    var WallTexture= Textureloader.load('./assets/wall.jpg');
+
 
 }
 
