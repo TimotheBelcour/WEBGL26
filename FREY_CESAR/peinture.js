@@ -63,7 +63,7 @@ function init() {
   renderer.setClearColor(0xaaaaaa, 1.0);
 
   camera = new THREE.PerspectiveCamera(35, canvasWidth / canvasHeight, 1, 4000);
-  camera.position.set(-30, 10, -50);
+  camera.position.set(0, 300, -700);
 
   cameraControls = new OrbitControls(camera, renderer.domElement);
   cameraControls.target.set(10, 10, 0);
