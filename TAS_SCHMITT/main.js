@@ -329,16 +329,52 @@ function createMaison (bmaison) {
 	bmaison.add(window);
 }
 
+
+function fillScene() {
+
+    //window.scene.fog = new THREE.Fog( 0x0, 2000, 4000 );
+
+	// LIGHTS
+	window.scene.add( new THREE.AmbientLight( 0xFFFFFF, 0.5 ) );
+    window.scene.background = new THREE.Color(0xdddddd);
+
+		var light = new THREE.DirectionalLight( 0xFFFFFF, 0.6);
+		light.position.set( 0, 20000, 0 );
+		window.scene.add( light );
+
+		var maison = new THREE.Object3D();
+		createMaison( maison );
+		window.scene.add( maison );
+
+}
+
 function DrawChest() {
-    var woodMaterial = new THREE.MeshPhongMaterial( { color: 0x999999, specular: 0x111111, shininess: 100 } );
+    var loader = new THREE.TextureLoader();
+    var textureChest = loader.load("Texture/texture_coffre.webp" );
+    var chestMaterial = new THREE.MeshPhongMaterial(
+		{ color: 0xFF2266, specular:0xffbbbb,shininess: 50, side: THREE.DoubleSide } );
+    chestMaterial.color.setHSL( 0.09, 0.5, 1 );
+    chestMaterial.map = textureChest;
+    // var woodMaterial = new THREE.MeshPhongMaterial( { color: 0x964B00, specular: 0x111111, shininess: 100 } );
     var chest = new THREE.Mesh(
-		new THREE.BoxGeometry( 400, 250, 150  ), woodMaterial );
-	chest.position.x = 220;	
+		new THREE.BoxGeometry( 400, 250, 150  ));
+	
+    chest.material = chestMaterial;
+	// var myChest = new THREE.Mesh(chest, chestMaterial);
+    chest.position.x = 220;	
 	chest.position.y = 125;	
-	chest.position.z = 400;	
+	chest.position.z = 360;
 	chest.castShadow = true; 
     chest.receiveShadow = true;
-	window.scene.add( chest );
+    window.scene.add( chest );
+    
+    var ironMaterial = new THREE.MeshPhongMaterial( { color: 0xaaaaaa, specular: 0x111111, shininess: 100 } );
+    var lock = new THREE.Mesh(
+		new THREE.BoxGeometry( 20, 50, 5  ), ironMaterial );
+	lock.position.x = 220;	
+	lock.position.y = 220;	
+	lock.position.z = 285;	
+	window.scene.add( lock );
 }
 
 function drawHelpers() {
@@ -446,6 +482,7 @@ try {
 	init();
     setupGui();
     drawHelpers();
+    // createMaterial();
 	fillScene();
 	addToDOM();
 	animate();
