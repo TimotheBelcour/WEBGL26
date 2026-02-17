@@ -89,7 +89,6 @@ function fillScene() {
     murdroiteMesh.rotation.y = -Math.PI / 2;
     window.scene.add(murdroiteMesh);
 
-
     //mur de gauche
 
     var murgaucheTexture = textureLoader.load("textures/mur_pierre.jpg");
@@ -108,7 +107,6 @@ function fillScene() {
     murgaucheMesh.position.set(-249, 200, -1);
     murgaucheMesh.rotation.y = Math.PI / 2;
     window.scene.add(murgaucheMesh);
-
 
     //Table
     var tableTexture = textureLoader.load("textures/texture_table.png");
@@ -144,6 +142,54 @@ function fillScene() {
     var legMesh4 = new THREE.Mesh(legGeometry, legMaterial);
     legMesh4.position.set(130, 50, 75);
     window.scene.add(legMesh4);
+
+    var loader = new OBJLoader();
+    // Charger le fichier et créer 4 exemplaires (1 + 3 clones)
+    loader.load('object3D/assiette.obj', function(object) {
+        // Positions pour les 4 assiettes
+        const instances = [
+            { x: -70, y: 110, z: 25 },
+            { x: -70, y: 113, z: 25 },
+            { x: -70, y: 116, z: 25 },
+            { x: -70, y: 119, z: 25 }
+        ];
+
+        instances.forEach((p) => {
+            const inst = object.clone(true);
+            inst.position.set(p.x, p.y, p.z);
+            inst.scale.set(1.5, 1.5, 1.5);
+            inst.rotation.x = -Math.PI / 2;
+            window.scene.add(inst);
+        });
+    });
+
+    //Tonneau
+    const woodTexture = textureLoader.load("textures/texture_barel.png");
+    woodTexture.encoding = THREE.sRGBEncoding;
+    woodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    woodTexture.wrapS = THREE.RepeatWrapping;
+    woodTexture.wrapT = THREE.RepeatWrapping;
+    woodTexture.repeat.set(1, 1);
+
+    const objLoader = new OBJLoader();
+
+    objLoader.load("object3D/barrel.obj", function(object) {
+        // Appliquer la texture manuellement à toutes les parties de l'objet
+        object.traverse(function(child) {
+            if (child.isMesh) {
+                child.material = new THREE.MeshStandardMaterial({
+                    map: woodTexture,
+                    roughness: 0.8,
+                });
+            }
+        });
+
+        object.position.set(0, 105, 50);
+        object.rotation.y = -Math.PI / 2;
+        object.scale.set(25, 25, 25);
+
+        window.scene.add(object);
+    });
 }
 
 function init() {
