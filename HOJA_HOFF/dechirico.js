@@ -165,7 +165,7 @@ function addToDOM() {
 
 init();
 drawPlatform();
-//drawHouse();
+drawHouse();
 drawHouse(50, 20, 14);
 drawLowWall();
 animate();
