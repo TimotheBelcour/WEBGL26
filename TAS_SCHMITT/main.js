@@ -83,21 +83,21 @@ function createMur (bmur) {
 	cube = new THREE.Mesh(
 		new THREE.BoxGeometry( 20, 1000, 1000  ), footMaterial );
 	cube.position.x = 500;	// (20+32) - half of width (20+64+110)/2
-	cube.position.y = 0;	// half of height
+	cube.position.y = 500;	// half of height
 	cube.position.z = 0;	// centered at origin
 	bmur.add( cube );
 
 	cube = new THREE.Mesh(
 	new THREE.BoxGeometry( 20, 1000, 1000  ), footMaterial );
 	cube.position.x = -500;	// (20+32) - half of width (20+64+110)/2
-	cube.position.y = 0;	// half of height
+	cube.position.y = 500;	// half of height
 	cube.position.z = 0;	// centered at origin
 	bmur.add( cube );
 
 	cube = new THREE.Mesh(
 	new THREE.BoxGeometry( 1000, 1000, 20  ), footMaterial );
 	cube.position.x = 0;	// (20+32) - half of width (20+64+110)/2
-	cube.position.y = 0;	// half of height
+	cube.position.y = 500;	// half of height
 	cube.position.z = 500;	// centered at origin
 	bmur.add( cube );
 
