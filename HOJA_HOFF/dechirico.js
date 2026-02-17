@@ -43,7 +43,6 @@ function drawStatue() {
     });
 }
 
-<<<<<<< HEAD
 function drawHouse(x = 0, y = 0, z = 0, longeur = 50, largeur = 20, hauteur = 20) {
   const house = new THREE.Mesh(
     new THREE.BoxGeometry(longeur, hauteur, largeur),
@@ -52,7 +51,8 @@ function drawHouse(x = 0, y = 0, z = 0, longeur = 50, largeur = 20, hauteur = 20
   house.position.set(x, y + hauteur / 2, z);
   house.receiveShadow = true;
   window.scene.add(house);
-=======
+}
+
 function drawHouse(x, y, z, longeur, largeur, hauteur) {
 	const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
 	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
@@ -61,7 +61,6 @@ function drawHouse(x, y, z, longeur, largeur, hauteur) {
 	house.receiveShadow = true;
 	house.add(drawRoof(longeur, largeur, hauteur));
 	window.scene.add(house);
->>>>>>> e4b3666aa72d3aa8e80ac27fc17247a4c39e5683
 }
 
 function drawRoof(longeur, largeur, hauteur) {
