@@ -25,8 +25,26 @@ function fillScene() {
   light.target.position.set(0, 10, 0);
   window.scene.add(light);
   window.scene.add(light.target);
-}
 
+  var textureLoader = new THREE.TextureLoader();
+
+  //Plancher
+  var floorTexture = textureLoader.load("textures/texture_sol.jpg");
+  floorTexture.encoding = THREE.sRGBEncoding;
+  floorTexture.wrapS = THREE.RepeatWrapping;
+  floorTexture.wrapT = THREE.RepeatWrapping;
+  floorTexture.repeat.set(1, 1);
+  var floorMaterial = new THREE.MeshLambertMaterial({
+    map: floorTexture,
+    side: THREE.DoubleSide,
+  });
+
+  var floorGeometry = new THREE.PlaneGeometry(500, 500);
+  var floorMesh = new THREE.Mesh(floorGeometry, floorMaterial);
+  floorMesh.position.set(0, 0, 0);
+  floorMesh.rotation.x = -Math.PI / 2;
+  window.scene.add(floorMesh);
+}
 
 function init() {
   var canvasWidth = 846;
