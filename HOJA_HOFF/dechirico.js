@@ -47,11 +47,11 @@ loader.load(
 function drawSphere() {
 }
 
-function drawHouse() {
-	const box = new THREE.BoxGeometry(50, 20, 20);
+function drawHouse(longeur, largeur, hauteur) {
+	const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
 	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
 	const platform = new THREE.Mesh(box, material);
-	platform.position.set(-55, 9, 0);
+	platform.position.set(-55, hauteur/2, 0);
 	platform.receiveShadow = true;
 	window.scene.add(platform);
 }
@@ -151,7 +151,7 @@ function addToDOM() {
 
 init();
 drawPlatform();
-drawHouse();
+drawHouse(50, 20, 14);
 drawLowWall();
 animate();
 addToDOM()
