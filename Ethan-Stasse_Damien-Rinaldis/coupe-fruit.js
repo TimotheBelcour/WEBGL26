@@ -30,6 +30,16 @@ function fillScene() {
 
     window.scene.add( light );
 
+    var cubeLoader = new THREE.CubeTextureLoader().setPath('assets/skybox/');
+    cubeLoader.load(
+    ["px.png", "nx.png", "py.png", "ny.png", "pz.png", "nz.png"],
+    function(cubeTex){
+        window.scene.background = cubeTex;
+        console.log('Cube skybox loaded');
+        }
+    
+    );
+
     drawTable();    
 
 	
