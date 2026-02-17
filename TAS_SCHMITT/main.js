@@ -21,6 +21,7 @@ var gridY = false;
 var gridZ = false;
 var axes = false;
 var ground = true;
+var cylindre, cube;
 
 function init() {
 	var canvasWidth = 846;
@@ -37,7 +38,7 @@ function init() {
 
     // CAMERA
 	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 4000 );
-	camera.position.set( -20, 20, 0 );
+	camera.position.set( -1110, 1000, 0 );
 
     // CONTROLS
 	cameraControls = new OrbitControls(camera, renderer.domElement);
@@ -52,6 +53,46 @@ function init() {
 
 }
 
+function createSol(bsol) {
+
+	var footMaterial = new THREE.MeshPhongMaterial( { color: 0x0000, shininess: 30 } );
+		footMaterial.specular.setRGB( 0.5, 0.5, 0.5 );
+
+	cube = new THREE.Mesh(
+		new THREE.BoxGeometry( 1000, 4, 1000  ), footMaterial );
+	cube.position.x = 0;	// (20+32) - half of width (20+64+110)/2
+	cube.position.y = 0;	// half of height
+	cube.position.z = 0;	// centered at origin
+	bsol.add( cube );
+}
+
+function createMur (bmur) {
+	var footMaterial = new THREE.MeshPhongMaterial( { color: 0x0000, shininess: 30 } );
+	footMaterial.specular.setRGB( 0.5, 0.5, 0.5 );
+
+	cube = new THREE.Mesh(
+		new THREE.BoxGeometry( 20, 80, 60  ), footMaterial );
+	cube.position.x = 0;	// (20+32) - half of width (20+64+110)/2
+	cube.position.y = 0;	// half of height
+	cube.position.z = 0;	// centered at origin
+	bmur.add( cube );
+}
+
+function createPlafond () {}
+
+function createMaison (bmaison) {
+	var mur = new THREE.Object3D();
+	var sol = new THREE.Object3D();
+	var plafond = new THREE.Object3D();
+
+	createSol(sol);
+	createMur(mur);
+
+	bmaison.add(sol);
+	bmaison.add(mur);
+}
+
+
 function fillScene() {
 
     window.scene.fog = new THREE.Fog( 0x0, 2000, 4000 );
@@ -59,6 +100,14 @@ function fillScene() {
 	// LIGHTS
 	window.scene.add( new THREE.AmbientLight( 0x222222e2 ) );
     window.scene.background = new THREE.Color(0xdddddd);
+
+		var light = new THREE.DirectionalLight( 0xFFFFFF, 1.5 );
+		light.position.set( 0, 20000, 0 );
+		window.scene.add( light );
+
+		var maison = new THREE.Object3D();
+		createMaison( maison );
+		window.scene.add( maison );
 
 }
 
