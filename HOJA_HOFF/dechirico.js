@@ -23,55 +23,95 @@ const wallTexture = textureLoader.load("textures/muret.jpg", (tex) => {
 });
 
 function drawStatue() {
-    const mtlLoader = new MTLLoader();
-    mtlLoader.setPath('textures/');
-    mtlLoader.load('UndeadStatue.mtl', function (materials) {
-        materials.preload();
-        const objLoader = new OBJLoader();
-        objLoader.setMaterials(materials);
-        objLoader.setPath('');
-        objLoader.load('UndeadStatue.obj', function (object) {
-            const textureLoader = new THREE.TextureLoader();
-            const normalMap = textureLoader.load('textures/statue_normal.png');
-            object.traverse(function (child) {
-                if (child instanceof THREE.Mesh) {
-                    child.geometry.computeVertexNormals();
-                    child.material.normalMap = normalMap;
-                    child.material.shininess = 10;
-                }
-            });
-            object.scale.set(0.5, 0.5, 0.5);
-            object.position.set(30, 0, 80);
-            object.rotation.y = Math.PI;
-            object.receiveShadow = true;
-            object.castShadow = true;
-            
-            window.scene.add(object);
-            console.log("✅ Statue chargée avec MTLLoader + normalMap!");
+    var loader = new OBJLoader();
+    var textureLoader = new THREE.TextureLoader();
+    
+    // Texture statue SEULE (sans normalMap)
+    var baseColorTexture = textureLoader.load("textures/statue.jpg");
+    
+    // Matériau simple
+    var material = new THREE.MeshLambertMaterial({
+        map: baseColorTexture
+    });
+    
+    loader.load('UndeadStatue.obj', function (object) {
+        object.traverse(function (child) {
+            if (child.isMesh) {
+                child.material = material;
+            }
         });
+        object.scale.set(0.5, 0.5, 0.5);
+        object.position.set(30, 0, 80);
+        object.rotation.y = Math.PI;
+        object.receiveShadow = true;
+        object.castShadow = true;
+        window.scene.add(object);
+        console.log("✅ Statue chargée via drawStatue()");
     });
 }
 
-function drawHouse(x, y, z, longeur, largeur, hauteur) {
-  const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
-  const material = new THREE.MeshLambertMaterial({ color: 0xF0E4C5 });
-  const house = new THREE.Mesh(box, material);
-  house.position.set(x, y + hauteur/2, z);
-  house.receiveShadow = true;
-  house.add(drawRoof(longeur, largeur, hauteur));
-  window.scene.add(house);
+
+function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit) {
+	const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
+	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
+	const house = new THREE.Mesh(box, material);
+	house.position.set(x, y + hauteur/2, z);
+	house.receiveShadow = true;
+	house.add(drawRoof(longeur, largeur, hauteurToit, hauteur));
+	window.scene.add(house);
 }
 
-function drawRoof(longeur, largeur, hauteur) {
-  const geometry = new THREE.ConeGeometry(longeur/2, hauteur/2, 4);
-  const material = new THREE.MeshLambertMaterial({ color: 0xC08805 });
-  const roof = new THREE.Mesh(geometry, material);
-  roof.position.y = hauteur/2;
-  roof.rotation.y = Math.PI / 4;
-  roof.receiveShadow = true;
-  roof.castShadow = true;
-  return roof;
+
+function drawRoof(longeur, largeur, hauteur, hauteurMaison) {
+	const geometry = new THREE.BufferGeometry();
+	const tiles = new THREE.BufferGeometry();
+	const vertices = new Float32Array( [
+		-largeur/2, 0.0,  -longeur/2,	//point gauche haut
+		largeur/2, 0.0,  -longeur/2,	//point droite haut
+		0.0,  hauteur,  -longeur/2,		//point milieu haut
+
+		-largeur/2, 0.0,  longeur/2,	//point gauche bas
+		largeur/2, 0.0,  longeur/2,		//point droite bas
+		0.0,  hauteur,  longeur/2,		//point milieu bas
+	] );
+
+	const vertices2 = new Float32Array( [
+		-largeur/2, 0.0,  -longeur/2, 	//point gauche haut
+		-largeur/2, 0.0,  longeur/2,	//point gauche bas
+		0.0,  hauteur,  -longeur/2, 	//point milieu haut
+
+
+		-largeur/2, 0.0,  longeur/2,	//point gauche bas
+		0.0,  hauteur,  -longeur/2, 	//point milieu haut
+		0.0,  hauteur,  longeur/2,		//point milieu bas
+
+		0.0,  hauteur,  longeur/2,		//point milieu bas
+		0.0,  hauteur,  -longeur/2, 	//point milieu haut
+		largeur/2, 0.0,  -longeur/2, 	//point droite haut
+
+		largeur/2, 0.0,  longeur/2,	//point droite bas
+		0.0,  hauteur,  longeur/2,		//point milieu bas
+		largeur/2, 0.0,  -longeur/2, 	//point droite haut
+	] );
+	
+	geometry.setAttribute( 'position', new THREE.BufferAttribute( vertices, 3 ) );
+	tiles.setAttribute( 'position', new THREE.BufferAttribute( vertices2, 3 ) );
+
+	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5, side: THREE.DoubleSide });
+	const mesh = new THREE.Mesh( geometry, material );
+
+	const material2 = new THREE.MeshPhongMaterial({ color: 0x80130b, side: THREE.DoubleSide });
+	const mesh2 = new THREE.Mesh( tiles, material2 );
+	mesh.add(mesh2);
+
+	mesh.position.set(0, hauteurMaison/2, 0);
+	mesh.rotation.y = Math.PI / 2;
+	mesh.receiveShadow = true;
+	return mesh;
+
 }
+
+
 
 function drawLowWall() {
   const wall = new THREE.Mesh(
@@ -140,6 +180,7 @@ function addToDOM() {
 init();
 drawPlatform();
 drawHouse(0, 50, 0, 50, 20, 14);
+drawHouse(0, 50, 0, 50, 20, 14, 6);
 drawLowWall();
 drawStatue();
 animate();
