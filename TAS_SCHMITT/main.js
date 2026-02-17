@@ -330,24 +330,6 @@ function createMaison (bmaison) {
 }
 
 
-function fillScene() {
-
-    //window.scene.fog = new THREE.Fog( 0x0, 2000, 4000 );
-
-	// LIGHTS
-	window.scene.add( new THREE.AmbientLight( 0xFFFFFF, 0.5 ) );
-    window.scene.background = new THREE.Color(0xdddddd);
-
-		var light = new THREE.DirectionalLight( 0xFFFFFF, 0.6);
-		light.position.set( 0, 20000, 0 );
-		window.scene.add( light );
-
-		var maison = new THREE.Object3D();
-		createMaison( maison );
-		window.scene.add( maison );
-
-}
-
 function DrawChest() {
     var loader = new THREE.TextureLoader();
     var textureChest = loader.load("Texture/texture_coffre.webp" );
@@ -471,8 +453,6 @@ function setupGui() {
 	gui.add( effectController, "newGridZ" ).name("Show XY grid");
 	gui.add( effectController, "newGround" ).name("Show ground");
 	gui.add( effectController, "newAxes" ).name("Show axes");
-
-	var gui = new dat.GUI();
 	gui.add( effectController, "azimuth", 0.0, 360.0 ).name("azimuth");
 	gui.add( effectController, "altitude", -90.0, 90.0 ).name("altitude");
 	gui.add( effectController, "enableSpot" ).name("Activer Soleil");
