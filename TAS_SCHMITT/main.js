@@ -25,6 +25,7 @@ var ground = true;
 function init() {
 	var canvasWidth = 846;
 	var canvasHeight = 494;
+    var canvasRatio = canvasWidth / canvasHeight;
 
     // RENDERER
 	renderer = new THREE.WebGLRenderer( { antialias: true } );
@@ -36,11 +37,11 @@ function init() {
 
     // CAMERA
 	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 4000 );
-	camera.position.set( -20, 10, 0 );
+	camera.position.set( -20, 20, 0 );
 
     // CONTROLS
 	cameraControls = new OrbitControls(camera, renderer.domElement);
-	cameraControls.target.set(0,10,0);
+	cameraControls.target.set(0,20,0);
 
     	// STATS
 	stats = new Stats();
@@ -61,6 +62,24 @@ function fillScene() {
 
 }
 
+function drawHelpers() {
+	if (ground) {
+		Coordinates.drawGround({size:10000});
+	}
+	if (gridX) {
+		Coordinates.drawGrid({size:10000,scale:0.01});
+	}
+	if (gridY) {
+		Coordinates.drawGrid({size:10000,scale:0.01, orientation:"y"});
+	}
+	if (gridZ) {
+		Coordinates.drawGrid({size:10000,scale:0.01, orientation:"z"});
+	}
+	if (axes) {
+		Coordinates.drawAllAxes({axisLength:200,axisRadius:1,axisTess:50});
+	}
+}
+
 function addToDOM() {
 	var container = document.getElementById('webGL');
 
@@ -72,10 +91,7 @@ function addToDOM() {
 	container.appendChild( stats.domElement );
 }
 
-function drawHelpers() {
-	Coordinates.drawGround({size:10000});
-	Coordinates.drawGrid({size:10000,scale:0.01});
-}
+
 
 function animate() {
 	window.requestAnimationFrame(animate);
@@ -86,13 +102,44 @@ function render() {
 	var delta = clock.getDelta();
 	cameraControls.update(delta);
 
+    if ( effectController.newGridX !== gridX || effectController.newGridY !== gridY || effectController.newGridZ !== gridZ || effectController.newGround !== ground || effectController.newAxes !== axes)
+	{
+		gridX = effectController.newGridX;
+		gridY = effectController.newGridY;
+		gridZ = effectController.newGridZ;
+		ground = effectController.newGround;
+		axes = effectController.newAxes;
+
+		fillScene();
+		drawHelpers();
+	}
     renderer.render(window.scene, camera);
+}
+
+function setupGui() {
+
+	effectController = {
+
+		newGridX: gridX,
+		newGridY: gridY,
+		newGridZ: gridZ,
+		newGround: ground,
+		newAxes: axes
+	};
+
+	var gui = new dat.GUI();
+	gui.add( effectController, "newGridX").name("Show XZ grid");
+	gui.add( effectController, "newGridY" ).name("Show YZ grid");
+	gui.add( effectController, "newGridZ" ).name("Show XY grid");
+	gui.add( effectController, "newGround" ).name("Show ground");
+	gui.add( effectController, "newAxes" ).name("Show axes");
 }
 
 try {
 	init();
+    setupGui();
+    drawHelpers();
 	fillScene();
-	drawHelpers();
 	addToDOM();
 	animate();
 } catch(e) {
