@@ -37,7 +37,7 @@ function init() {
 	renderer.shadowMap.enabled = true;
 
     // CAMERA
-	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 4000 );
+	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 20000 );
 	camera.position.set( -100, 150, 200);
 
 
@@ -105,13 +105,13 @@ function createMaison (bmaison) {
 
 function fillScene() {
 
-    window.scene.fog = new THREE.Fog( 0x0, 2000, 4000 );
+    //window.scene.fog = new THREE.Fog( 0x0, 2000, 4000 );
 
 	// LIGHTS
-	window.scene.add( new THREE.AmbientLight( 0x222222e2 ) );
-    //window.scene.background = new THREE.Color(0xdddddd);
+	window.scene.add( new THREE.AmbientLight( 0x222222e2, 0.6 ) );
+    window.scene.background = new THREE.Color(0xdddddd);
 
-		var light = new THREE.DirectionalLight( 0xFFFFFF, 1.5 );
+		var light = new THREE.DirectionalLight( 0xFFFFFF, 1);
 		light.position.set( 0, 20000, 0 );
 		window.scene.add( light );
 
