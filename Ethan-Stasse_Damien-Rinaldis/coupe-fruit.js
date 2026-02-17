@@ -122,7 +122,7 @@ function drawfloor(){
 function drawNoix(){
 
     var Textureloader = new THREE.TextureLoader();
-    var NoixTexture= Textureloader.load('./assets/Wall.png');
+    var NoixTexture= Textureloader.load('./assets/walnut.jpg');
     var NoixMaterial = new THREE.MeshPhongMaterial({ map: NoixTexture, flatShading: false });
     var NoixGeom = new THREE.SphereGeometry( 5, 6.4, 6.4 );
     NoixGeom.computeVertexNormals();
@@ -130,7 +130,7 @@ function drawNoix(){
     Noix.position.y = 260;
     Noix.position.x = 0;
     Noix.position.z = 500;
-    Noix.scale.set(3, 2, 2);
+    Noix.scale.set(2.5, 2, 2);
     window.scene.add( Noix );
 
 }
