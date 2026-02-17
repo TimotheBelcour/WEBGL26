@@ -101,12 +101,12 @@ function createMur (bmur) {
 	cube.position.z = 500;	// centered at origin
 	bmur.add( cube );
 
-	cube = new THREE.Mesh(
+	/*cube = new THREE.Mesh(
 	new THREE.BoxGeometry( 1000, 1000, 20  ), footMaterial );
 	cube.position.x = 0;	// (20+32) - half of width (20+64+110)/2
 	cube.position.y = 0;	// half of height
 	cube.position.z = -500;	// centered at origin
-	bmur.add( cube );
+	bmur.add( cube );*/
 
 }
 
