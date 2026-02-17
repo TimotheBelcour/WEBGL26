@@ -55,7 +55,7 @@ function init() {
 
 function createSol(bsol) {
 
-	var footMaterial = new THREE.MeshPhongMaterial( { color: 0x0000, shininess: 30 } );
+	var footMaterial = new THREE.MeshPhongMaterial( { color: 0xFFFFFF, shininess: 30 } );
 		footMaterial.specular.setRGB( 0.5, 0.5, 0.5 );
 
 	cube = new THREE.Mesh(
@@ -67,7 +67,7 @@ function createSol(bsol) {
 }
 
 function createMur (bmur) {
-	var footMaterial = new THREE.MeshPhongMaterial( { color: 0x0000, shininess: 30 } );
+	var footMaterial = new THREE.MeshPhongMaterial( { color: 0xFFFFFF, shininess: 30 } );
 	footMaterial.specular.setRGB( 0.5, 0.5, 0.5 );
 
 	cube = new THREE.Mesh(
@@ -76,6 +76,28 @@ function createMur (bmur) {
 	cube.position.y = 0;	// half of height
 	cube.position.z = 0;	// centered at origin
 	bmur.add( cube );
+
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 20, 1000, 1000  ), footMaterial );
+	cube.position.x = -500;	// (20+32) - half of width (20+64+110)/2
+	cube.position.y = 0;	// half of height
+	cube.position.z = 0;	// centered at origin
+	bmur.add( cube );
+
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 1000, 1000, 20  ), footMaterial );
+	cube.position.x = 0;	// (20+32) - half of width (20+64+110)/2
+	cube.position.y = 0;	// half of height
+	cube.position.z = 500;	// centered at origin
+	bmur.add( cube );
+
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 1000, 1000, 20  ), footMaterial );
+	cube.position.x = 0;	// (20+32) - half of width (20+64+110)/2
+	cube.position.y = 0;	// half of height
+	cube.position.z = -500;	// centered at origin
+	bmur.add( cube );
+
 }
 
 function createPlafond () {}
@@ -98,7 +120,7 @@ function fillScene() {
     window.scene.fog = new THREE.Fog( 0x0, 2000, 4000 );
 
 	// LIGHTS
-	window.scene.add( new THREE.AmbientLight( 0x222222e2 ) );
+	window.scene.add( new THREE.AmbientLight( 0xFFFFFF ) );
     window.scene.background = new THREE.Color(0xdddddd);
 
 		var light = new THREE.DirectionalLight( 0xFFFFFF, 1.5 );
