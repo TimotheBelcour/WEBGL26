@@ -143,6 +143,8 @@ function fillScene() {
     legMesh4.position.set(130, 50, 75);
     window.scene.add(legMesh4);
 
+    //Assiettes
+
     var loader = new OBJLoader();
     // Charger le fichier et créer 4 exemplaires (1 + 3 clones)
     loader.load('object3D/assiette.obj', function(object) {
@@ -190,6 +192,39 @@ function fillScene() {
 
         window.scene.add(object);
     });
+
+    //Pain 
+
+    const breadTexture = textureLoader.load("textures/texturepain.png");
+    breadTexture.encoding = THREE.sRGBEncoding;
+    breadTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    breadTexture.wrapS = THREE.RepeatWrapping;
+    breadTexture.wrapT = THREE.RepeatWrapping;
+    breadTexture.repeat.set(1, 1);
+
+
+
+    objLoader.load("object3D/pain.obj", function(object) {
+        // Appliquer la texture manuellement à toutes les parties de l'objet
+        object.traverse(function(child) {
+            if (child.isMesh) {
+                child.material = new THREE.MeshStandardMaterial({
+                    map: breadTexture,
+                    roughness: 0.8,
+                });
+            }
+        });
+
+        object.position.set(40, 120, 10);
+
+        object.rotation.y = -Math.PI / 5;
+        object.scale.set(15, 15, 15);
+
+        window.scene.add(object);
+    });
+
+
+
 }
 
 function init() {
