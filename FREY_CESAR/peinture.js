@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Coordinates } from "../lib/Coordinates.js";
 import { dat } from "../lib/dat.gui.min.js";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 
 var camera, renderer;
 var windowScale;
