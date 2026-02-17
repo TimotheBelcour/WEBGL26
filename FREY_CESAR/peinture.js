@@ -144,16 +144,15 @@ function fillScene() {
     window.scene.add(legMesh4);
 
     //Assiettes
-
     var loader = new OBJLoader();
     // Charger le fichier et créer 4 exemplaires (1 + 3 clones)
-    loader.load('object3D/assiette.obj', function(object) {
+    loader.load("object3D/assiette.obj", function(object) {
         // Positions pour les 4 assiettes
         const instances = [
             { x: -70, y: 110, z: 25 },
             { x: -70, y: 113, z: 25 },
             { x: -70, y: 116, z: 25 },
-            { x: -70, y: 119, z: 25 }
+            { x: -70, y: 119, z: 25 },
         ];
 
         instances.forEach((p) => {
@@ -176,7 +175,6 @@ function fillScene() {
     const objLoader = new OBJLoader();
 
     objLoader.load("object3D/barrel.obj", function(object) {
-        // Appliquer la texture manuellement à toutes les parties de l'objet
         object.traverse(function(child) {
             if (child.isMesh) {
                 child.material = new THREE.MeshStandardMaterial({
@@ -186,9 +184,36 @@ function fillScene() {
             }
         });
 
-        object.position.set(0, 105, 50);
+        object.position.set(0, 105, 20);
         object.rotation.y = -Math.PI / 2;
         object.scale.set(25, 25, 25);
+
+        window.scene.add(object);
+    });
+
+    //bol
+
+    const bolTexture = textureLoader.load("textures/texture_bol.jpg");
+    bolTexture.encoding = THREE.sRGBEncoding;
+    bolTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    bolTexture.wrapS = THREE.RepeatWrapping;
+    bolTexture.wrapT = THREE.RepeatWrapping;
+    bolTexture.repeat.set(1, 1);
+
+    objLoader.load("object3D/bowl.obj", function(object) {
+        object.traverse(function(child) {
+            if (child.isMesh) {
+                child.material = new THREE.MeshStandardMaterial({
+                    map: bolTexture,
+                    roughness: 0.8,
+                    side: THREE.DoubleSide,
+                });
+            }
+        });
+
+        object.position.set(53, 102, 60);
+        object.rotation.y = -Math.PI / 2;
+        object.scale.set(0.2, 0.2, 0.2);
 
         window.scene.add(object);
     });
@@ -222,6 +247,29 @@ function fillScene() {
 
         window.scene.add(object);
     });
+
+    //pichet d'eau 
+
+    objLoader.load("object3D/pichet.obj", function(object) {
+        // Appliquer la texture manuellement à toutes les parties de l'objet
+        object.traverse(function(child) {
+            if (child.isMesh) {
+                child.material = new THREE.MeshStandardMaterial({
+
+                    roughness: 0.8,
+                });
+            }
+        });
+
+        object.position.set(-50, 110, -50);
+
+        object.rotation.x = -Math.PI / 2;
+        object.rotation.z = -Math.PI / -1;
+        object.scale.set(2.5, 2.5, 2.5);
+
+        window.scene.add(object);
+    });
+
 
 
 
