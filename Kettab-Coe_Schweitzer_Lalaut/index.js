@@ -111,7 +111,7 @@ function fillScene() {
                 child.material = new THREE.MeshStandardMaterial({ map: texture });
             }
         });
-        object.position.x = 10;
+        object.position.x = 20;
         object.position.y = -85;
         object.position.z = -100;
         object.scale.set(1, 1, 1);
@@ -131,7 +131,7 @@ function fillScene() {
         object2.position.y = -100;
         object2.position.z = -100;
 
-        object2.scale.set(100, 30, 40);
+        object2.scale.set(150, 30, 40);
         scene.add(object2);
     }
     );
@@ -143,9 +143,13 @@ function fillScene() {
                 child.material = new THREE.MeshStandardMaterial({ map: texture3 });
             }
         });
-        object3.position.x = 0;
-        object3.position.y = -50;
+        object3.position.x = -25;
+        object3.position.y = -56;
         object3.position.z = -100;
+
+        object3.scale.set(25, 25, 25);
+        object3.rotation.x = -Math.PI / 2;
+        object3.rotation.z = Math.PI/3.5;
         scene.add(object3);
     }
     );
