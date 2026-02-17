@@ -129,6 +129,23 @@ function drawRoof(longeur, largeur, hauteur, hauteurMaison) {
 
 }
 
+/**
+ * Dessinne une cheminée simple avec un cylindre
+ * @param {*} diametreBase Diametre de la base de la cheminée
+ * @param {*} diametreHaut Diametre du haut de la cheminée (pour un effet de légère conicité)
+ * @param {*} hauteur Hauteur de la cheminée
+ * @param {*} x Coordonnée x du centre de la cheminée
+ * @param {*} y Coordonnée y du sol de la cheminée
+ * @param {*} z Coordonnée z du centre de la cheminée
+ */
+function drawCheminee(diametreBase, diametreHaut, hauteur, x, y, z) {
+	const geometry = new THREE.CylinderGeometry(diametreHaut/2, diametreBase/2, hauteur, 32);
+	const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
+	const chimney = new THREE.Mesh(geometry, material);
+	chimney.position.set(x, y + hauteur/2, z);
+	chimney.receiveShadow = true;
+	window.scene.add(chimney);
+}
 
 
 function drawLowWall() {
@@ -199,7 +216,7 @@ init();
 drawPlatform();
 drawHouse(-90, 0, -35, 65, 24, 20, 8, 145);
 drawHouse(-50, 0, -150, 50, 20, 14, 6, 200);
-//drawCheminee();
+drawCheminee(50, 40, 200, -80, 0, -90);
 drawLowWall();
 drawStatue();
 animate();
