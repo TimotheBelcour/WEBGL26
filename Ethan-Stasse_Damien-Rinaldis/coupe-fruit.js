@@ -89,7 +89,12 @@ function drawTable(){
 function drawWall(){
 
     var Textureloader = new THREE.TextureLoader();
-    var WallTexture= Textureloader.load('./assets/wall.jpg');
+    var WallTexture= Textureloader.load('./assets/Wall.png');
+    var Wall = new THREE.BoxGeometry(2000, 1000, 50);
+    var WallMaterial = new THREE.MeshPhongMaterial({ map: WallTexture });
+    var wall = new THREE.Mesh(Wall, WallMaterial);
+    wall.position.set(0, 500, -500);
+    window.scene.add(wall);
 
 
 }
@@ -112,7 +117,7 @@ function init() {
 	// CONTROLS
 	cameraControls = new OrbitControls(camera, renderer.domElement);
 	//cameraControls.target.set(0,50,0);
-	camera.position.set(-120, 66, 23);
+	camera.position.set(-400, 60, 0);
 	cameraControls.target.set(0, 43, -8);
 
 }
