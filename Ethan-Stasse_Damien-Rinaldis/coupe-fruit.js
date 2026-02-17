@@ -47,6 +47,7 @@ function fillScene() {
     drawTable();
     drawWall();   
     drawfloor();  
+    drawNoix();
     
 	
 }
@@ -115,6 +116,169 @@ function drawfloor(){
     var floor = new THREE.Mesh(Floor, FloorMaterial);
     floor.position.set(0, -135, 1125);
     window.scene.add(floor);
+
+}
+
+function drawNoix(){
+
+    var Textureloader = new THREE.TextureLoader();
+    var NoixTexture= Textureloader.load('./assets/Wall.png');
+    var NoixMaterial = new THREE.MeshPhongMaterial({ map: NoixTexture, flatShading: false });
+    var NoixGeom = new THREE.SphereGeometry( 5, 6.4, 6.4 );
+    NoixGeom.computeVertexNormals();
+    var Noix = new THREE.Mesh(NoixGeom, NoixMaterial );
+    Noix.position.y = 260;
+    Noix.position.x = 0;
+    Noix.position.z = 500;
+    Noix.scale.set(3, 2, 2);
+    window.scene.add( Noix );
+
+}
+
+
+function drawVase(){
+    
+// ── Tazza ─────────────────────────────────────────────────────────────────────
+const tazza = new THREE.Group();
+scene.add(tazza);
+
+/*
+  PROPORTIONS (all in scene units):
+    Bowl diameter  ≈ 5.2   (radius 2.6)
+    Base diameter  ≈ 2.8   (radius 1.4)  → ~54% of bowl  ✓
+    Total height   ≈ 3.0
+    Stem thinnest  ≈ 0.18 radius
+*/
+
+// ── BASE — tiered stepped foot ────────────────────────────────────────────────
+const base = lathe([
+  [0.00, 0.00],
+  [0.00, 1.30],
+
+  [0.04, 1.36],
+  [0.10, 1.40],
+  [0.16, 1.38],
+
+  [0.26, 1.34],
+  [0.30, 1.30],
+
+  [0.30, 1.10],
+
+  [0.38, 1.08],
+  [0.44, 1.04],
+  [0.48, 0.98],
+
+  [0.48, 0.82],
+
+  [0.54, 0.78],
+  [0.62, 0.68],
+  [0.72, 0.54],
+  [0.82, 0.42],
+  [0.88, 0.34],
+]);
+tazza.add(base);
+
+const footBand = lathe([
+  [0.10, 1.38],
+  [0.28, 1.38],
+  [0.28, 1.44],
+  [0.10, 1.44],
+], 120, blueMat);
+tazza.add(footBand);
+
+// ── STEM — narrow neck with central knuckle ───────────────────────────────────
+const stem = lathe([
+  [0.88, 0.34],  // base junction
+
+  [0.96, 0.26],
+  [1.04, 0.20],
+  [1.12, 0.16],
+  [1.18, 0.14],  // thinnest — lower neck
+
+  [1.26, 0.16],
+  [1.34, 0.22],
+  [1.60, 0.78],  // knuckle peak
+  [1.76, 0.96],
+  [1.52, 0.50],
+  [1.58, 0.15],  // thinnest — upper neck
+
+  [1.76, 1.00],
+  [1.86, 1.32],
+  [1.99, 1.00],
+  [1.94, 0.42],  // bowl junction
+]);
+tazza.add(stem);
+
+// ── BOWL — wide oblate shallow coupe ─────────────────────────────────────────
+const bowl = lathe([
+  [1.94, 0.42],
+
+  [1.92, 0.70],
+  [1.90, 1.10],
+  [1.90, 1.50],
+  [1.91, 1.90],
+  [1.94, 2.10],
+  [1.98, 2.28],
+  [2.04, 2.42],
+  [2.12, 2.52],
+
+  [2.20, 2.58],
+  [2.28, 2.61],
+  [2.34, 2.60],
+  [2.38, 2.56],
+  [2.40, 2.50],
+  [2.38, 2.44],
+  [2.34, 2.40],
+
+  [2.30, 2.36],
+  [2.20, 2.32],
+  [2.06, 2.26],
+  [1.98, 2.18],
+  [1.96, 2.00],
+  [1.95, 1.60],
+  [1.95, 1.20],
+  [1.96, 0.80],
+  [1.97, 0.50],
+  [1.98, 0.20],
+  [1.98, 0.00],
+]);
+tazza.add(bowl);
+
+const rimBand = lathe([
+  [2.22, 2.52],
+  [2.40, 2.52],
+  [2.40, 2.58],
+  [2.22, 2.58],
+], 120, blueMat);
+tazza.add(rimBand);
+
+const bowlFloorBand = lathe([
+  [1.92, 0.90],
+  [1.92, 1.40],
+  [1.96, 1.40],
+  [1.96, 0.90],
+], 120, blueMat);
+tazza.add(bowlFloorBand);
+
+// ── Orbit controls (manual) ───────────────────────────────────────────────────
+let drag = false, prevX = 0, prevY = 0;
+let rotY = 0, rotX = 0.12;
+
+const onDown = (x, y) => { drag = true; prevX = x; prevY = y; };
+const onUp   = ()      => { drag = false; };
+const onMove = (x, y)  => {
+  if (!drag) return;
+  rotY += (x - prevX) * 0.012;
+  rotX += (y - prevY) * 0.006;
+  rotX = Math.max(-0.4, Math.min(0.9, rotX));
+  prevX = x; prevY = y;
+};
+
+
+
+
+
+
 
 }
 
