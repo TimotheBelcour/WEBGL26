@@ -50,18 +50,36 @@ function drawStatue() {
     });
 }
 
-
-function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit) {
+/**
+ * Dessine une maison simple avec un toit en pente
+ * @param {float} x Coordonnée x du centre de la maison
+ * @param {float} y Coordonnée y du sol de la maison
+ * @param {float} z Coordonnée z du centre de la maison
+ * @param {float} longeur longeur de la maison (profondeur)
+ * @param {float} largeur largeur de la maison
+ * @param {float} hauteur hauteur de la maison (sans le toit)
+ * @param {float} hauteurToit hauteur du toit (distance entre le sommet du toit et la base de la maison)
+ * @param {float} rotation angle de rotation de la maison en degrés (0 = face à la caméra, 90 = côté droit face à la caméra, etc.)
+ */
+function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
 	const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
 	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
 	const house = new THREE.Mesh(box, material);
 	house.position.set(x, y + hauteur/2, z);
 	house.receiveShadow = true;
 	house.add(drawRoof(longeur, largeur, hauteurToit, hauteur));
+	house.rotation.y = rotation * Math.PI / 180;
 	window.scene.add(house);
 }
 
-
+/**
+ * Dessine un toit en pente pour la maison
+ * @param {float} longeur : longueur du toit (profondeur de la maison)
+ * @param {float} largeur : largeur du toit (largeur de la maison)
+ * @param {float} hauteur : hauteur du toit (distance entre le sommet du toit et la base de la maison)
+ * @param {float} hauteurMaison : hauteur de la maison (pour positionner correctement le toit)
+ * @returns 
+ */
 function drawRoof(longeur, largeur, hauteur, hauteurMaison) {
 	const geometry = new THREE.BufferGeometry();
 	const tiles = new THREE.BufferGeometry();
@@ -179,8 +197,9 @@ function addToDOM() {
 
 init();
 drawPlatform();
-drawHouse(0, 50, 0, 50, 20, 14);
-drawHouse(0, 50, 0, 50, 20, 14, 6);
+drawHouse(-90, 0, -35, 65, 24, 20, 8, 145);
+drawHouse(-50, 0, -150, 50, 20, 14, 6, 200);
+//drawCheminee();
 drawLowWall();
 drawStatue();
 animate();
