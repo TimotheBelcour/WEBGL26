@@ -72,7 +72,7 @@ function fillScene() {
     window.scene.add(murfondMesh);
 
     //mur de droite
-    var murdroiteTexture = textureLoader.load("textures/murblanc.jpg");
+    var murdroiteTexture = textureLoader.load("textures/mur_pierre.jpg");
     murdroiteTexture.encoding = THREE.sRGBEncoding;
     murdroiteTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     murdroiteTexture.wrapS = THREE.RepeatWrapping;
@@ -92,7 +92,7 @@ function fillScene() {
 
     //mur de gauche
 
-    var murgaucheTexture = textureLoader.load("textures/murblanc.jpg");
+    var murgaucheTexture = textureLoader.load("textures/mur_pierre.jpg");
     murgaucheTexture.encoding = THREE.sRGBEncoding;
     murgaucheTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     murgaucheTexture.wrapS = THREE.RepeatWrapping;
