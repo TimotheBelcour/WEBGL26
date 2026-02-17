@@ -21,7 +21,6 @@ function drawStatue() {
     var loader = new OBJLoader();
     var textureLoader = new THREE.TextureLoader();
     
-<<<<<<< HEAD
     // Charger les textures
     var baseColorTexture = textureLoader.load("textures/statue.png");
     var normalTexture = textureLoader.load("textures/statue_normal.png");
@@ -32,29 +31,6 @@ function drawStatue() {
         map: baseColorTexture,
         normalMap: normalTexture
         
-=======
-    // Texture statue SEULE (sans normalMap)
-    var baseColorTexture = textureLoader.load("textures/statue.jpg");
-    
-    // Matériau simple
-    var material = new THREE.MeshLambertMaterial({
-        map: baseColorTexture
-    });
-    
-    loader.load('UndeadStatue.obj', function (object) {
-        object.traverse(function (child) {
-            if (child.isMesh) {
-                child.material = material;
-            }
-        });
-        object.scale.set(0.5, 0.5, 0.5);
-        object.position.set(30, 0, 80);
-        object.rotation.y = Math.PI;
-        object.receiveShadow = true;
-        object.castShadow = true;
-        window.scene.add(object);
-        console.log("✅ Statue chargée via drawStatue()");
->>>>>>> 33ea0c1b4bc7fad8242ea7e0c776fbf94d8743c1
     });
     
     loader.load( 'textures/statue.obj', function ( object ) {
@@ -74,103 +50,26 @@ function drawStatue() {
 
 }
 
-/**
- * Dessine une maison simple avec un toit en pente
- * @param {float} x Coordonnée x du centre de la maison
- * @param {float} y Coordonnée y du sol de la maison
- * @param {float} z Coordonnée z du centre de la maison
- * @param {float} longeur longeur de la maison (profondeur)
- * @param {float} largeur largeur de la maison
- * @param {float} hauteur hauteur de la maison (sans le toit)
- * @param {float} hauteurToit hauteur du toit (distance entre le sommet du toit et la base de la maison)
- * @param {float} rotation angle de rotation de la maison en degrés (0 = face à la caméra, 90 = côté droit face à la caméra, etc.)
- */
-function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
-	const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
-	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
-	const house = new THREE.Mesh(box, material);
-	house.position.set(x, y + hauteur/2, z);
-	house.receiveShadow = true;
-	house.add(drawRoof(longeur, largeur, hauteurToit, hauteur));
-	house.rotation.y = rotation * Math.PI / 180;
-	window.scene.add(house);
+function drawHouse(x, y, z, longeur, largeur, hauteur) {
+  const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
+  const material = new THREE.MeshLambertMaterial({ color: 0xF0E4C5 });
+  const house = new THREE.Mesh(box, material);
+  house.position.set(x, y + hauteur/2, z);
+  house.receiveShadow = true;
+  house.add(drawRoof(longeur, largeur, hauteur));
+  window.scene.add(house);
 }
 
-/**
- * Dessine un toit en pente pour la maison
- * @param {float} longeur : longueur du toit (profondeur de la maison)
- * @param {float} largeur : largeur du toit (largeur de la maison)
- * @param {float} hauteur : hauteur du toit (distance entre le sommet du toit et la base de la maison)
- * @param {float} hauteurMaison : hauteur de la maison (pour positionner correctement le toit)
- * @returns 
- */
-function drawRoof(longeur, largeur, hauteur, hauteurMaison) {
-	const geometry = new THREE.BufferGeometry();
-	const tiles = new THREE.BufferGeometry();
-	const vertices = new Float32Array( [
-		-largeur/2, 0.0,  -longeur/2,	//point gauche haut
-		largeur/2, 0.0,  -longeur/2,	//point droite haut
-		0.0,  hauteur,  -longeur/2,		//point milieu haut
-
-		-largeur/2, 0.0,  longeur/2,	//point gauche bas
-		largeur/2, 0.0,  longeur/2,		//point droite bas
-		0.0,  hauteur,  longeur/2,		//point milieu bas
-	] );
-
-	const vertices2 = new Float32Array( [
-		-largeur/2, 0.0,  -longeur/2, 	//point gauche haut
-		-largeur/2, 0.0,  longeur/2,	//point gauche bas
-		0.0,  hauteur,  -longeur/2, 	//point milieu haut
-
-
-		-largeur/2, 0.0,  longeur/2,	//point gauche bas
-		0.0,  hauteur,  -longeur/2, 	//point milieu haut
-		0.0,  hauteur,  longeur/2,		//point milieu bas
-
-		0.0,  hauteur,  longeur/2,		//point milieu bas
-		0.0,  hauteur,  -longeur/2, 	//point milieu haut
-		largeur/2, 0.0,  -longeur/2, 	//point droite haut
-
-		largeur/2, 0.0,  longeur/2,	//point droite bas
-		0.0,  hauteur,  longeur/2,		//point milieu bas
-		largeur/2, 0.0,  -longeur/2, 	//point droite haut
-	] );
-	
-	geometry.setAttribute( 'position', new THREE.BufferAttribute( vertices, 3 ) );
-	tiles.setAttribute( 'position', new THREE.BufferAttribute( vertices2, 3 ) );
-
-	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5, side: THREE.DoubleSide });
-	const mesh = new THREE.Mesh( geometry, material );
-
-	const material2 = new THREE.MeshPhongMaterial({ color: 0x80130b, side: THREE.DoubleSide });
-	const mesh2 = new THREE.Mesh( tiles, material2 );
-	mesh.add(mesh2);
-
-	mesh.position.set(0, hauteurMaison/2, 0);
-	mesh.rotation.y = Math.PI / 2;
-	mesh.receiveShadow = true;
-	return mesh;
-
+function drawRoof(longeur, largeur, hauteur) {
+  const geometry = new THREE.ConeGeometry(longeur/2, hauteur/2, 4);
+  const material = new THREE.MeshLambertMaterial({ color: 0xC08805 });
+  const roof = new THREE.Mesh(geometry, material);
+  roof.position.y = hauteur/2;
+  roof.rotation.y = Math.PI / 4;
+  roof.receiveShadow = true;
+  roof.castShadow = true;
+  return roof;
 }
-
-/**
- * Dessinne une cheminée simple avec un cylindre
- * @param {*} diametreBase Diametre de la base de la cheminée
- * @param {*} diametreHaut Diametre du haut de la cheminée (pour un effet de légère conicité)
- * @param {*} hauteur Hauteur de la cheminée
- * @param {*} x Coordonnée x du centre de la cheminée
- * @param {*} y Coordonnée y du sol de la cheminée
- * @param {*} z Coordonnée z du centre de la cheminée
- */
-function drawCheminee(diametreBase, diametreHaut, hauteur, x, y, z) {
-	const geometry = new THREE.CylinderGeometry(diametreHaut/2, diametreBase/2, hauteur, 32);
-	const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
-	const chimney = new THREE.Mesh(geometry, material);
-	chimney.position.set(x, y + hauteur/2, z);
-	chimney.receiveShadow = true;
-	window.scene.add(chimney);
-}
-
 
 function drawLowWall() {
   const wall = new THREE.Mesh(
@@ -211,7 +110,7 @@ function fillScene() {
 }
 
 function init() {
-  const canvasWidth = 435*2, canvasHeight = 417*2, canvasRatio = canvasWidth / canvasHeight;
+  const canvasWidth = 846, canvasHeight = 494, canvasRatio = canvasWidth / canvasHeight;
   
   window.scene.add(new THREE.AmbientLight(0xcccccc, 0.4));
   const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
@@ -247,9 +146,7 @@ init();
 fillScene();
 drawStatue();
 drawPlatform();
-drawHouse(-90, 0, -70, 65, 24, 20, 8, 145);
-drawHouse(-50, 0, -350, 50, 20, 14, 6, 200);
-drawCheminee(50, 40, 200, -80, 0, -180);
+drawHouse(0, 50, 0, 50, 20, 14);
 drawLowWall();
 drawStatue();
 animate();
