@@ -47,13 +47,13 @@ loader.load(
 function drawSphere() {
 }
 
-function drawHouse(longeur, largeur, hauteur) {
+function drawHouse(x, y, z, longeur, largeur, hauteur) {
 	const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
 	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
-	const platform = new THREE.Mesh(box, material);
-	platform.position.set(-55, hauteur/2, 0);
-	platform.receiveShadow = true;
-	window.scene.add(platform);
+	const house = new THREE.Mesh(box, material);
+	house.position.set(x, y + hauteur/2, z);
+	house.receiveShadow = true;
+	window.scene.add(house);
 }
 
 function drawLowWall() {
