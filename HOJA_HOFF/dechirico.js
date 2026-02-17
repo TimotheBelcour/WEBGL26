@@ -9,47 +9,45 @@ window.scene = new THREE.Scene();
 
 const textureLoader = new THREE.TextureLoader();
 
-// Textures STATUE avec NORMAL MAP
-const statueTexture = textureLoader.load("textures/statue.jpg", (tex) => {
-  tex.flipY = false;
-  console.log("✅ Statue texture");
-});
-
 // Textures MUR SANS NORMAL MAP
-const wallTexture = textureLoader.load("textures/muret.jpg", (tex) => {
+const wallTexture = textureLoader.load("textures/muret.png", (tex) => {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(40, 2);
   console.log("✅ Mur texture chargée");
 });
 
+//charger l'item 3D de la statue
 function drawStatue() {
-    const mtlLoader = new MTLLoader();
-    mtlLoader.setPath('textures/');
-    mtlLoader.load('UndeadStatue.mtl', function (materials) {
-        materials.preload();
-        const objLoader = new OBJLoader();
-        objLoader.setMaterials(materials);
-        objLoader.setPath('');
-        objLoader.load('UndeadStatue.obj', function (object) {
-            const textureLoader = new THREE.TextureLoader();
-            const normalMap = textureLoader.load('textures/statue_normal.png');
-            object.traverse(function (child) {
-                if (child instanceof THREE.Mesh) {
-                    child.geometry.computeVertexNormals();
-                    child.material.normalMap = normalMap;
-                    child.material.shininess = 10;
-                }
-            });
-            object.scale.set(0.5, 0.5, 0.5);
-            object.position.set(30, 0, 80);
-            object.rotation.y = Math.PI;
-            object.receiveShadow = true;
-            object.castShadow = true;
-            
-            window.scene.add(object);
-            console.log("✅ Statue chargée avec MTLLoader + normalMap!");
-        });
+    var loader = new OBJLoader();
+    var textureLoader = new THREE.TextureLoader();
+    
+    // Charger les textures
+    var baseColorTexture = textureLoader.load("textures/statue.png");
+    var normalTexture = textureLoader.load("textures/statue_normal.png");
+    
+    
+    // Créer la material avec les textures
+    var material = new THREE.MeshLambertMaterial({
+        map: baseColorTexture,
+        normalMap: normalTexture
+        
     });
+    
+    loader.load( 'textures/statue.obj', function ( object ) {
+        object.traverse( function ( child ) {
+            if ( child instanceof THREE.Mesh ) {
+                child.material = material;
+            }
+        } );
+        object.scale.set(0.25, 0.25, 0.25);
+        object.position.set(20, 0, 100);
+        object.rotation.y = Math.PI; // Tourner la statue pour qu'elle fasse face à la caméra
+        object.rotation.x = Math.PI / 2; // Orienter la statue verticalement
+        object.receiveShadow = true;
+        object.castShadow = true;
+        window.scene.add( object );
+    } );
+
 }
 
 function drawHouse(x, y, z, longeur, largeur, hauteur) {
@@ -104,6 +102,13 @@ function addSkyboxPlaceholder() {
   window.scene.background = new THREE.CubeTextureLoader().load(urls);
 }
 
+function fillScene() {
+  drawStatue();
+  drawPlatform();
+  drawHouse(0, 50, 0, 50, 20, 14);
+  drawLowWall();
+}
+
 function init() {
   const canvasWidth = 846, canvasHeight = 494, canvasRatio = canvasWidth / canvasHeight;
   
@@ -138,9 +143,12 @@ function addToDOM() {
 }
 
 init();
+fillScene();
+drawStatue();
 drawPlatform();
 drawHouse(0, 50, 0, 50, 20, 14);
 drawLowWall();
 drawStatue();
 animate();
 addToDOM();
+
