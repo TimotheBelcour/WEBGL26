@@ -67,6 +67,7 @@ function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
 	house.position.set(x, y + hauteur/2, z);
 	house.receiveShadow = true;
 	house.add(drawRoof(longeur, largeur, hauteurToit, hauteur));
+	house.add(drawDoor(-longeur/2, -hauteur/2, 0, largeur/3, hauteur*0.75));
 	house.rotation.y = rotation * Math.PI / 180;
 	window.scene.add(house);
 }
