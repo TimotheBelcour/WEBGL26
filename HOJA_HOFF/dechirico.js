@@ -47,22 +47,36 @@ loader.load(
 function drawSphere() {
 }
 
-function drawHouse(longeur, largeur, hauteur) {
+function drawHouse(x, y, z, longeur, largeur, hauteur) {
 	const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
 	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
-	const platform = new THREE.Mesh(box, material);
-	platform.position.set(-55, hauteur/2, 0);
-	platform.receiveShadow = true;
-	window.scene.add(platform);
+	const house = new THREE.Mesh(box, material);
+	house.position.set(x, y + hauteur/2, z);
+	house.receiveShadow = true;
+	window.scene.add(house);
 }
 
 function drawLowWall() {
-	const box = new THREE.BoxGeometry(400, 10, 5);
-	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
-	const platform = new THREE.Mesh(box, material);
-	platform.position.set(0, 5, 0);
-	platform.receiveShadow = true;
-	window.scene.add(platform);
+    const textureLoader = new THREE.TextureLoader();
+    const wallTexture = textureLoader.load('textures/muret.jpg');
+    const normalMap = textureLoader.load('textures/muret_normal.jpg');
+    
+    // Configuration pour répéter les deux textures
+    wallTexture.wrapS = wallTexture.wrapT = THREE.RepeatWrapping;
+    wallTexture.repeat.set(40, 2);
+    normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
+    normalMap.repeat.copy(wallTexture.repeat);  // Même répétition que la texture diffuse
+    
+    const box = new THREE.BoxGeometry(400, 10, 5);
+    const material = new THREE.MeshPhongMaterial({ 
+        map: wallTexture,
+        normalMap: normalMap,
+        normalScale: new THREE.Vector2(1, 1)  // Intensité de la normal map (ajustable 0.5-2)
+    });
+    const platform = new THREE.Mesh(box, material);
+    platform.position.set(0, 5, 0);
+    platform.receiveShadow = true;
+    window.scene.add(platform);
 }
 
 function drawPlatform() {
@@ -151,6 +165,7 @@ function addToDOM() {
 
 init();
 drawPlatform();
+drawHouse();
 drawHouse(50, 20, 14);
 drawLowWall();
 animate();
