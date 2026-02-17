@@ -52,25 +52,25 @@ function drawTable(){
     var leg_one = new THREE.BoxGeometry(10, 100, 10);
     var leg_one_material = new THREE.MeshPhongMaterial({ map: TableTexture });
     var leg_one_mesh = new THREE.Mesh(leg_one, leg_one_material);
-    leg_one_mesh.position.set(-95, -50, -95);
+    leg_one_mesh.position.set(-95, -55, -95);
     window.scene.add(leg_one_mesh);
 
     var leg_two = new THREE.BoxGeometry(10, 100, 10);
     var leg_two_material = new THREE.MeshPhongMaterial({ map: TableTexture });
     var leg_two_mesh = new THREE.Mesh(leg_two, leg_two_material);
-    leg_two_mesh.position.set(95, -50, -95);
+    leg_two_mesh.position.set(95, -55, -95);
     window.scene.add(leg_two_mesh);
 
     var leg_three = new THREE.BoxGeometry(10, 100, 10);
     var leg_three_material = new THREE.MeshPhongMaterial({ map: TableTexture });
     var leg_three_mesh = new THREE.Mesh(leg_three, leg_three_material);
-    leg_three_mesh.position.set(-95, -50, 95);
+    leg_three_mesh.position.set(-95, -55, 95);
     window.scene.add(leg_three_mesh);
 
     var leg_four = new THREE.BoxGeometry(10, 100, 10);
     var leg_four_material = new THREE.MeshPhongMaterial({ map: TableTexture });
     var leg_four_mesh = new THREE.Mesh(leg_four, leg_four_material);
-    leg_four_mesh.position.set(95, -50, 95);
+    leg_four_mesh.position.set(95, -55, 95);
     window.scene.add(leg_four_mesh);
 
 }
