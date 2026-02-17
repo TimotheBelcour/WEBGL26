@@ -36,9 +36,7 @@ function init() {
 	renderer.setClearColor( 0x0, 1.0 );
 	renderer.shadowMap.enabled = true;
 
-    // CAMERA
-	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 4000 );
-	camera.position.set( -100, 150, 200);
+
 
 
 
@@ -49,15 +47,14 @@ function init() {
 	stats.domElement.style.top = '0px';
 	stats.domElement.style.zIndex = 100;
 
+
+        // CAMERA
+	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 20000 );
+	camera.position.set( 200, 600, -600);
+
        // CONTROLS
 	cameraControls = new OrbitControls(camera, renderer.domElement);
-    cameraControls.target.set(0,20,0);
-
-    DrawChest();
-
-       // CONTROLS
-	cameraControls = new OrbitControls(camera, renderer.domElement);
-    cameraControls.target.set(0,20,0);
+    cameraControls.target.set(220,220,400);
 
     DrawChest();
 
@@ -65,7 +62,7 @@ function init() {
 
 function createSol(bsol) {
 
-	var footMaterial = new THREE.MeshPhongMaterial( { color: 0x0000, shininess: 30 } );
+	var footMaterial = new THREE.MeshPhongMaterial( { color: 0xFFFFFF, shininess: 30 } );
 		footMaterial.specular.setRGB( 0.5, 0.5, 0.5 );
 
 	cube = new THREE.Mesh(
@@ -77,15 +74,37 @@ function createSol(bsol) {
 }
 
 function createMur (bmur) {
-	var footMaterial = new THREE.MeshPhongMaterial( { color: 0x0000, shininess: 30 } );
+	var footMaterial = new THREE.MeshPhongMaterial( { color: 0xFFFFFF, shininess: 30 } );
 	footMaterial.specular.setRGB( 0.5, 0.5, 0.5 );
 
 	cube = new THREE.Mesh(
 		new THREE.BoxGeometry( 20, 1000, 1000  ), footMaterial );
 	cube.position.x = 500;	// (20+32) - half of width (20+64+110)/2
-	cube.position.y = 0;	// half of height
+	cube.position.y = 500;	// half of height
 	cube.position.z = 0;	// centered at origin
 	bmur.add( cube );
+
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 20, 1000, 1000  ), footMaterial );
+	cube.position.x = -500;	// (20+32) - half of width (20+64+110)/2
+	cube.position.y = 500;	// half of height
+	cube.position.z = 0;	// centered at origin
+	bmur.add( cube );
+
+	cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 1000, 1000, 20  ), footMaterial );
+	cube.position.x = 0;	// (20+32) - half of width (20+64+110)/2
+	cube.position.y = 500;	// half of height
+	cube.position.z = 500;	// centered at origin
+	bmur.add( cube );
+
+	/*cube = new THREE.Mesh(
+	new THREE.BoxGeometry( 1000, 1000, 20  ), footMaterial );
+	cube.position.x = 0;	// (20+32) - half of width (20+64+110)/2
+	cube.position.y = 0;	// half of height
+	cube.position.z = -500;	// centered at origin
+	bmur.add( cube );*/
+
 }
 
 function createPlafond () {}
@@ -105,13 +124,13 @@ function createMaison (bmaison) {
 
 function fillScene() {
 
-    window.scene.fog = new THREE.Fog( 0x0, 2000, 4000 );
+    //window.scene.fog = new THREE.Fog( 0x0, 2000, 4000 );
 
 	// LIGHTS
-	window.scene.add( new THREE.AmbientLight( 0x222222e2 ) );
-    //window.scene.background = new THREE.Color(0xdddddd);
+	window.scene.add( new THREE.AmbientLight( 0xFFFFFF ) );
+    window.scene.background = new THREE.Color(0xdddddd);
 
-		var light = new THREE.DirectionalLight( 0xFFFFFF, 1.5 );
+		var light = new THREE.DirectionalLight( 0xFFFFFF, 1);
 		light.position.set( 0, 20000, 0 );
 		window.scene.add( light );
 
@@ -124,10 +143,10 @@ function fillScene() {
 function DrawChest() {
     var woodMaterial = new THREE.MeshPhongMaterial( { color: 0x999999, specular: 0x111111, shininess: 100 } );
     var chest = new THREE.Mesh(
-		new THREE.BoxGeometry( 100, 50, 40  ), woodMaterial );
-	chest.position.x = 0;	
-	chest.position.y = 25;	
-	chest.position.z = 0;	
+		new THREE.BoxGeometry( 400, 250, 150  ), woodMaterial );
+	chest.position.x = 220;	
+	chest.position.y = 125;	
+	chest.position.z = 400;	
 	window.scene.add( chest );
 }
 
