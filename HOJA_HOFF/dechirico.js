@@ -1,88 +1,159 @@
-"use strict"; // good practice - see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode
-////////////////////////////////////////////////////////////////////////////////
-// Fixing Incorrect JavaScript exercise
-////////////////////////////////////////////////////////////////////////////////
-// Your task is to find the syntax errors in this Javacript
-// until it shows the the Gold Cube!
-// WebGL is not supported in Internet Explorer
-// There are 3 syntax errors in this code
-////////////////////////////////////////////////////////////////////////////////
-/*global THREE, Coordinates, $, document, window*/
-import * as THREE from 'three';
+"use strict";
+import * as THREE from "three";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import {dat} from '../lib/dat.gui.min.js';
-
-var camera, renderer;
-var windowScale;
+var camera, renderer, cameraControls, clock = new THREE.Clock();
 window.scene = new THREE.Scene();
-import {Coordinates} from '../lib/Coordinates.js';
 
-var cameraControls;
-var clock = new THREE.Clock();
+const textureLoader = new THREE.TextureLoader();
 
-function drawSphere() {
+// Texture mur globale
+const wallTexture = textureLoader.load("textures/muret.jpg", (tex) => {
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(40, 2);
+  console.log("✅ Mur texture chargée");
+});
 
-	const geometry = new THREE.SphereGeometry( 15, 32, 16 ); 
-	const material = new THREE.MeshBasicMaterial( { color: 0xffff00 } ); 
-	const sphere = new THREE.Mesh( geometry, material );
-	window.scene.add( sphere) ;
+function drawStatue() {
+    var loader = new OBJLoader();
+    var textureLoader = new THREE.TextureLoader();
+    
+    // Texture statue SEULE (sans normalMap)
+    var baseColorTexture = textureLoader.load("textures/statue.jpg");
+    
+    // Matériau simple
+    var material = new THREE.MeshLambertMaterial({
+        map: baseColorTexture
+    });
+    
+    loader.load('UndeadStatue.obj', function (object) {
+        object.traverse(function (child) {
+            if (child.isMesh) {
+                child.material = material;
+            }
+        });
+        object.scale.set(0.5, 0.5, 0.5);
+        object.position.set(30, 0, 80);
+        object.rotation.y = Math.PI;
+        object.receiveShadow = true;
+        object.castShadow = true;
+        window.scene.add(object);
+        console.log("✅ Statue chargée via drawStatue()");
+    });
+}
 
+function drawHouse(x = 0, y = 0, z = 0, longeur = 50, largeur = 20, hauteur = 20) {
+  const house = new THREE.Mesh(
+    new THREE.BoxGeometry(longeur, hauteur, largeur),
+    new THREE.MeshLambertMaterial({ color: 0xf0e4c5 })
+  );
+  house.position.set(x, y + hauteur / 2, z);
+  house.receiveShadow = true;
+  window.scene.add(house);
+}
+
+function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit) {
+	const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
+	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
+	const house = new THREE.Mesh(box, material);
+	house.position.set(x, y + hauteur/2, z);
+	house.receiveShadow = true;
+	house.add(drawRoof(longeur, largeur, hauteurToit, hauteur));
+	window.scene.add(house);
+}
+
+
+function drawRoof(longeur, largeur, hauteur, hauteurMaison) {
+	const geometry = new THREE.BufferGeometry();
+	const vertices = new Float32Array( [
+		-largeur/2, 0.0,  -longeur/2,
+		largeur/2, 0.0,  -longeur/2,
+		0.0,  hauteur,  -longeur/2,
+
+		-largeur/2, 0.0,  longeur/2,
+		largeur/2, 0.0,  longeur/2,
+		0.0,  hauteur,  longeur/2,
+	] );
+	
+	geometry.setAttribute( 'position', new THREE.BufferAttribute( vertices, 3 ) );
+	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5, side: THREE.DoubleSide });
+	const mesh = new THREE.Mesh( geometry, material );
+	mesh.position.set(0, hauteurMaison/2, 0);
+	mesh.rotation.y = Math.PI / 2;
+	mesh.receiveShadow = true;
+	return mesh;
+
+}
+
+
+
+function drawLowWall() {
+  const wall = new THREE.Mesh(
+    new THREE.BoxGeometry(400, 10, 5),
+    new THREE.MeshLambertMaterial({ map: wallTexture })
+  );
+  wall.position.set(0, 5, 0);
+  wall.receiveShadow = true;
+  window.scene.add(wall);
+}
+
+function drawPlatform() {
+  const platform = new THREE.Mesh(
+    new THREE.BoxGeometry(400, 2, 400),
+    new THREE.MeshLambertMaterial({ color: 0xc08805 })
+  );
+  platform.position.set(0, -1, 0);
+  platform.receiveShadow = true;
+  window.scene.add(platform);
+}
+
+function addSkyboxPlaceholder() {
+  const urls = [
+    "textures/skybox/px.png", "textures/skybox/nx.png",
+    "textures/skybox/py.png", "textures/skybox/ny.png",
+    "textures/skybox/pz.png", "textures/skybox/nz.png"
+  ];
+  window.scene.background = new THREE.CubeTextureLoader().load(urls);
 }
 
 function init() {
-	var canvasWidth = 846;
-	var canvasHeight = 494;
-	var canvasRatio = canvasWidth / canvasHeight;
-	// LIGHTS
-	 window.scene.add( new THREE.AmbientLight( 0x222222 ) );
+  const canvasWidth = 846, canvasHeight = 494, canvasRatio = canvasWidth / canvasHeight;
+  
+  window.scene.add(new THREE.AmbientLight(0xcccccc, 0.4));
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+  dirLight.position.set(100, 200, 100);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = dirLight.shadow.mapSize.height = 2048;
+  window.scene.add(dirLight);
 
-	// RENDERER
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(canvasWidth, canvasHeight);
+  renderer.shadowMap.enabled = renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setClearColor(0xaaaaaa, 1);
 
-	renderer = new THREE.WebGLRenderer( { antialias: true } );
-	renderer.gammaInput = true;
-	renderer.gammaOutput = true;
-	renderer.setSize(canvasWidth, canvasHeight);
-	renderer.setClearColor( 0xFFFFFF, 1 );
+  camera = new THREE.PerspectiveCamera(45, canvasRatio, 1, 4000);
+  camera.position.set(0, 30, 240);
+  cameraControls = new OrbitControls(camera, renderer.domElement);
+  cameraControls.target.set(0, 0, 0);
 
-
-
-	// CAMERA
-	camera = new THREE.PerspectiveCamera( 45, canvasRatio, 1, 4000 );
-	camera.position.set( -200, 200, -150 );
-	// CONTROLS
-	cameraControls = new OrbitControls( camera, renderer.domElement );
-	cameraControls.target.set(0,0,0);
-
-	// draw the coordinate grid
-
-	
-	Coordinates.drawGrid({size:1000,scale:0.01});
-	Coordinates.drawGrid({size:1000,scale:0.01, orientation:"y"});
-	Coordinates.drawGrid({size:1000,scale:0.01, orientation:"z"});
+  addSkyboxPlaceholder();
 }
 
-function animate() {
-	requestAnimationFrame(animate);
-	render();
-}
-
+function animate() { requestAnimationFrame(animate); render(); }
 function render() {
-	var delta = clock.getDelta();
-	cameraControls.update(delta);
-	renderer.render( window.scene, camera);
+  cameraControls.update(clock.getDelta());
+  renderer.render(window.scene, camera);
 }
 
-// Ajout du rendu à la page web
 function addToDOM() {
-	var container = document.getElementById("webGL");
-	container.appendChild( renderer.domElement );
+  document.getElementById("webGL").appendChild(renderer.domElement);
 }
-
 
 init();
-drawSphere();
+drawPlatform();
+drawHouse(0, 50, 0, 50, 20, 14, 10);
+drawLowWall();
+drawStatue();
 animate();
-addToDOM()
-
+addToDOM();
