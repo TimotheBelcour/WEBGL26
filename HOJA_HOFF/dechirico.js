@@ -53,8 +53,20 @@ function drawHouse(x, y, z, longeur, largeur, hauteur) {
 	const house = new THREE.Mesh(box, material);
 	house.position.set(x, y + hauteur/2, z);
 	house.receiveShadow = true;
+	house.add(drawRoof(longeur, largeur, hauteur));
 	window.scene.add(house);
 }
+
+function drawRoof(longeur, largeur, hauteur) {
+	const geometry = new THREE.ConeGeometry(longeur/2, hauteur, 4);
+	const material = new THREE.MeshPhongMaterial({ color: 0xC08805 });
+	const roof = new THREE.Mesh(geometry, material);
+	roof.position.set(0, hauteur, 0);
+	roof.rotation.y = Math.PI / 4; // Rotate to align with the house
+	roof.receiveShadow = true;
+	return roof;
+}
+
 
 function drawLowWall() {
     const textureLoader = new THREE.TextureLoader();
@@ -165,8 +177,7 @@ function addToDOM() {
 
 init();
 drawPlatform();
-drawHouse();
-drawHouse(50, 20, 14);
+drawHouse(0, 50, 0, 50, 20, 14);
 drawLowWall();
 animate();
 addToDOM()
