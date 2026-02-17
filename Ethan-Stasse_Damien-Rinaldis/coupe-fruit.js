@@ -19,7 +19,7 @@ var clock = new THREE.Clock();
 
 function fillScene() {
     // LIGHTS
-    window.scene.add( new THREE.AmbientLight( 0x333333 ) );
+    //window.scene.add( new THREE.AmbientLight( 0x333333 ) );
 
     var light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
     light.position.set( -1300, 700, 1240 );
@@ -125,10 +125,10 @@ function drawNoix(){
     var normalMap = Textureloader.load('./assets/normal_walnut.png');
     var NoixTexture= Textureloader.load('./assets/walnut.jpg');
     var NoixMaterial = new THREE.MeshPhongMaterial({ normalMap: normalMap, map: NoixTexture, flatShading: false });
-    var NoixGeom = new THREE.SphereGeometry( 5, 6.4, 6.4 );
+    var NoixGeom = new THREE.SphereGeometry( 50, 64, 64 );//divider par 10
     NoixGeom.computeVertexNormals();
     var Noix = new THREE.Mesh(NoixGeom, NoixMaterial );
-    Noix.position.y = 260;
+    Noix.position.y = 320;//230
     Noix.position.x = 0;
     Noix.position.z = 500;
     Noix.scale.set(2.5, 2, 2);
