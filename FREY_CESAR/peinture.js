@@ -144,6 +144,26 @@ function fillScene() {
     var legMesh4 = new THREE.Mesh(legGeometry, legMaterial);
     legMesh4.position.set(130, 50, 75);
     window.scene.add(legMesh4);
+
+    var loader = new OBJLoader();
+    // Charger le fichier et créer 4 exemplaires (1 + 3 clones)
+    loader.load('object3D/assiette.obj', function(object) {
+        // Positions pour les 4 assiettes
+        const instances = [
+            { x: -70, y: 110, z: 25 },
+            { x: -70, y: 113, z: 25 },
+            { x: -70, y: 116, z: 25 },
+            { x: -70, y: 119, z: 25 }
+        ];
+
+        instances.forEach((p) => {
+            const inst = object.clone(true);
+            inst.position.set(p.x, p.y, p.z);
+            inst.scale.set(1.5, 1.5, 1.5);
+            inst.rotation.x = -Math.PI / 2;
+            window.scene.add(inst);
+        });
+    });
 }
 
 function init() {
