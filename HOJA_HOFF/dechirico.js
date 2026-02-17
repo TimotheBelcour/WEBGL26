@@ -25,6 +25,15 @@ var clock = new THREE.Clock();
 function drawSphere() {
 }
 
+function drawHouse() {
+	const box = new THREE.BoxGeometry(50, 14, 20);
+	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
+	const platform = new THREE.Mesh(box, material);
+	platform.position.set(0, 7, 0);
+	platform.receiveShadow = true;
+	window.scene.add(platform);
+}
+
 function drawPlatform() {
 	// Platform: a square box (wide, thin) centered at origin
 	const geometry = new THREE.BoxGeometry(200, 2, 200);
@@ -65,7 +74,7 @@ function init() {
 	var canvasHeight = 494;
 	var canvasRatio = canvasWidth / canvasHeight;
 	// LIGHTS
-	 window.scene.add( new THREE.AmbientLight( 0x222222 ) );
+	 window.scene.add( new THREE.AmbientLight( 0xCCCCCC ) );
 
 	// RENDERER
 
@@ -113,6 +122,7 @@ function addToDOM() {
 
 init();
 drawPlatform();
+drawHouse();
 animate();
 addToDOM()
 
