@@ -2,12 +2,18 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Coordinates } from "../lib/Coordinates.js";
+import { dat } from "../lib/dat.gui.min.js";
 
 var camera, renderer;
 var windowScale;
 window.scene = new THREE.Scene();
-var cameraControls;
+var cameraControls, effectController;
 var clock = new THREE.Clock();
+var gridX = false;
+var gridY = false;
+var gridZ = false;
+var axes = false;
+var ground = true;
 var light;
 
 function fillScene() {
@@ -66,6 +72,22 @@ function init() {
 function drawHelpers() {
   Coordinates.drawGround({ size: 10000 });
   Coordinates.drawGrid({ size: 10000, scale: 0.01 });
+
+  if (ground) {
+    Coordinates.drawGround({ size: 10000 });
+  }
+  if (gridX) {
+    Coordinates.drawGrid({ size: 10000, scale: 0.01 });
+  }
+  if (gridY) {
+    Coordinates.drawGrid({ size: 10000, scale: 0.01, orientation: "y" });
+  }
+  if (gridZ) {
+    Coordinates.drawGrid({ size: 10000, scale: 0.01, orientation: "z" });
+  }
+  if (axes) {
+    Coordinates.drawAllAxes({ axisLength: 200, axisRadius: 1, axisTess: 50 });
+  }
 }
 
 function addToDOM() {
@@ -86,11 +108,46 @@ function render() {
   var delta = clock.getDelta();
   cameraControls.update(delta);
 
+  if (
+    effectController.newGridX !== gridX ||
+    effectController.newGridY !== gridY ||
+    effectController.newGridZ !== gridZ ||
+    effectController.newGround !== ground ||
+    effectController.newAxes !== axes
+  ) {
+    gridX = effectController.newGridX;
+    gridY = effectController.newGridY;
+    gridZ = effectController.newGridZ;
+    ground = effectController.newGround;
+    axes = effectController.newAxes;
+
+    fillScene();
+    drawHelpers();
+  }
+
   renderer.render(window.scene, camera);
+}
+
+function setupGui() {
+  effectController = {
+    newGridX: gridX,
+    newGridY: gridY,
+    newGridZ: gridZ,
+    newGround: ground,
+    newAxes: axes,
+  };
+
+  var gui = new dat.GUI();
+  gui.add(effectController, "newGridX").name("Show XZ grid");
+  gui.add(effectController, "newGridY").name("Show YZ grid");
+  gui.add(effectController, "newGridZ").name("Show XY grid");
+  gui.add(effectController, "newGround").name("Show ground");
+  gui.add(effectController, "newAxes").name("Show axes");
 }
 
 try {
   init();
+  setupGui();
   fillScene();
   drawHelpers();
   addToDOM();
