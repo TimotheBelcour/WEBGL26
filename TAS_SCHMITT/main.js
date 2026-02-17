@@ -21,7 +21,7 @@ var gridY = false;
 var gridZ = false;
 var axes = false;
 var ground = true;
-var cylindre, cube;
+var cylinder, cube;
 
 function init() {
 	var canvasWidth = 846;
@@ -40,8 +40,6 @@ function init() {
 	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 20000 );
 	camera.position.set( 1100, 2000, -1000);
 
-
-
     	// STATS
 	stats = new Stats();
 	stats.setMode( 0 );
@@ -49,10 +47,6 @@ function init() {
 	stats.domElement.style.top = '0px';
 	stats.domElement.style.zIndex = 100;
 
-
-        // CAMERA
-	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 20000 );
-	camera.position.set( 200, 600, -600);
 
        // CONTROLS
 	cameraControls = new OrbitControls(camera, renderer.domElement);
@@ -173,6 +167,33 @@ function createWindow (bwindow) {
 	cube.position.y = 550;	
 	cube.position.z = 500;	
 	bwindow.add( cube );
+
+	//CYLINDRE HORIZONTAL EN BAS
+	cylinder = new THREE.Mesh(
+		new THREE.CylinderGeometry( 5, 5, 300, 50 ), windowMaterial );
+	cylinder.position.x = 250;
+	cylinder.position.y = 475;
+	cylinder.position.z = 500;
+	cylinder.rotation.z = 90 * Math.PI / 180.0;
+	bwindow.add( cylinder );
+
+	//CYLINDRE HORIZONTAL EN HAUT
+	cylinder = new THREE.Mesh(
+		new THREE.CylinderGeometry( 5, 5, 300, 50 ), windowMaterial );
+	cylinder.position.x = 250;
+	cylinder.position.y = 675;
+	cylinder.position.z = 500;
+	cylinder.rotation.z = 90 * Math.PI / 180.0;
+	bwindow.add( cylinder );
+
+	//CYLINDRE VERTICAL
+	cylinder = new THREE.Mesh(
+		new THREE.CylinderGeometry( 5, 5, 600, 50 ), windowMaterial );
+	cylinder.position.x = 250;
+	cylinder.position.y = 600;
+	cylinder.position.z = 500;
+	cylinder.rotation.y = 90 * Math.PI / 180.0;
+	bwindow.add( cylinder );
 }
 
 function createPlafond () {}
