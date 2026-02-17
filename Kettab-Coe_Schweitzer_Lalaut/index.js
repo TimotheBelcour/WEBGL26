@@ -136,18 +136,16 @@ function fillScene() {
     }
     );
 
-    const texture3 = textureLoader.load('./assets/Texture/Wood/Wood.jpg');
-    loader.load('./assets/Barrel.obj', function (object3) {
+    const texture3 = textureLoader.load('./assets/Wooden_Barrel.jpg');
+    loader.load('./assets/Wooden_Barrel.obj', function (object3) {
         object3.traverse(function (child) {
             if (child.isMesh) {
                 child.material = new THREE.MeshStandardMaterial({ map: texture3 });
             }
         });
-        object3.position.x = -10;
-        object3.position.y = 1000;
+        object3.position.x = 0;
+        object3.position.y = -50;
         object3.position.z = -100;
-
-        object3.scale.set(-1000,-1000,-100);
         scene.add(object3);
     }
     );
