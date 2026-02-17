@@ -144,7 +144,6 @@ function fillScene() {
     window.scene.add(legMesh4);
 
     //Assiettes
-
     var loader = new OBJLoader();
     // Charger le fichier et créer 4 exemplaires (1 + 3 clones)
     loader.load('object3D/assiette.obj', function(object) {
@@ -222,6 +221,29 @@ function fillScene() {
 
         window.scene.add(object);
     });
+
+    //pichet d'eau 
+
+    objLoader.load("object3D/pichet.obj", function(object) {
+        // Appliquer la texture manuellement à toutes les parties de l'objet
+        object.traverse(function(child) {
+            if (child.isMesh) {
+                child.material = new THREE.MeshStandardMaterial({
+
+                    roughness: 0.8,
+                });
+            }
+        });
+
+        object.position.set(-50, 110, -50);
+
+        object.rotation.x = -Math.PI / 2;
+        object.rotation.z = -Math.PI / -1;
+        object.scale.set(2.5, 2.5, 2.5);
+
+        window.scene.add(object);
+    });
+
 
 
 
