@@ -49,15 +49,14 @@ function init() {
 	stats.domElement.style.top = '0px';
 	stats.domElement.style.zIndex = 100;
 
+
+        // CAMERA
+	camera = new THREE.PerspectiveCamera( 35, window.innerWidth / window.innerHeight, 1, 20000 );
+	camera.position.set( 200, 600, -600);
+
        // CONTROLS
 	cameraControls = new OrbitControls(camera, renderer.domElement);
-    cameraControls.target.set(0,20,0);
-
-    DrawChest();
-
-       // CONTROLS
-	cameraControls = new OrbitControls(camera, renderer.domElement);
-    cameraControls.target.set(0,20,0);
+    cameraControls.target.set(220,220,400);
 
     DrawChest();
 
