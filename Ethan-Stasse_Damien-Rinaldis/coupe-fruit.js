@@ -122,7 +122,7 @@ function drawfloor(){
 function drawNoix(){
 
     var Textureloader = new THREE.TextureLoader();
-    var NoixTexture= Textureloader.load('./assets/Wall.png');
+    var NoixTexture= Textureloader.load('./assets/walnut.jpg');
     var NoixMaterial = new THREE.MeshPhongMaterial({ map: NoixTexture, flatShading: false });
     var NoixGeom = new THREE.SphereGeometry( 5, 6.4, 6.4 );
     NoixGeom.computeVertexNormals();
