@@ -30,12 +30,12 @@ function fillScene() {
 
     window.scene.add( light );
 
-    drawTable();    
+    drawTableTop();    
 
 	
 }
 
-function drawTable(){
+function drawTableTop(){
 
     //table
 
