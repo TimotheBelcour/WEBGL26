@@ -108,6 +108,11 @@ function fillScene() {
   murgaucheMesh.rotation.y = Math.PI / 2;
   window.scene.add(murgaucheMesh);
 
+
+
+
+
+
   //Table
   var tableTexture = textureLoader.load("textures/texture_table.png");
   tableTexture.encoding = THREE.sRGBEncoding;
@@ -149,10 +154,10 @@ function fillScene() {
   loader.load("object3D/assiette.obj", function (object) {
     // Positions pour les 4 assiettes
     const instances = [
-      { x: -70, y: 110, z: 25 },
-      { x: -70, y: 113, z: 25 },
-      { x: -70, y: 116, z: 25 },
-      { x: -70, y: 119, z: 25 },
+      { x: -45, y: 110, z: 25 },
+      { x: -45, y: 113, z: 25 },
+      { x: -45, y: 116, z: 25 },
+      { x: -45, y: 119, z: 25 },
     ];
 
     instances.forEach((p) => {
@@ -211,7 +216,7 @@ function fillScene() {
       }
     });
 
-    object.position.set(53, 102, 60);
+    object.position.set(63, 102, 60);
     object.rotation.y = -Math.PI / 2;
     object.scale.set(0.2, 0.2, 0.2);
 
@@ -238,10 +243,10 @@ function fillScene() {
       }
     });
 
-    object.position.set(40, 120, 10);
+    object.position.set(40, 120, -20);
 
     object.rotation.y = -Math.PI / 5;
-    object.scale.set(15, 15, 15);
+    object.scale.set(18, 18, 18);
 
     window.scene.add(object);
   });
@@ -258,11 +263,11 @@ function fillScene() {
       }
     });
 
-    object.position.set(-50, 110, -50);
+    object.position.set(-35, 105, -50);
 
     object.rotation.x = -Math.PI / 2;
-    object.rotation.z = -Math.PI / -1;
-    object.scale.set(2.5, 2.5, 2.5);
+    object.rotation.z = -Math.PI / 1.2;
+    object.scale.set(2, 2, 2);
 
     window.scene.add(object);
   });
