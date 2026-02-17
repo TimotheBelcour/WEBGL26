@@ -9,34 +9,29 @@ window.scene = new THREE.Scene();
 
 const textureLoader = new THREE.TextureLoader();
 
-// Textures MUR + NORMAL MAP
+// --- TEXTURES AVEC NORMAL MAPS (Version optimisée) ---
 const wallTexture = textureLoader.load("textures/muret.png", (tex) => {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(40, 2);
-  console.log("✅ Mur texture chargée");
 });
 const wallNormalTexture = textureLoader.load("textures/muret_normal.png", (tex) => {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(40, 2);
-  console.log("✅ Mur normalMap chargée");
 });
 
-// Charger l'item 3D de la statue
+// --- FONCTIONS DE DESSIN ---
+
 function drawStatue() {
   var loader = new OBJLoader();
-  var textureLoader = new THREE.TextureLoader();
-  
-  // Charger les textures
   var baseColorTexture = textureLoader.load("textures/statue.png");
   var normalTexture = textureLoader.load("textures/statue_normal.png");
-  
-  // Créer le matériau avec les textures
+
   var material = new THREE.MeshPhongMaterial({
     map: baseColorTexture,
     normalMap: normalTexture,
     shininess: 30
   });
-  
+
   loader.load('textures/statue.obj', function (object) {
     object.traverse(function (child) {
       if (child instanceof THREE.Mesh) {
@@ -50,131 +45,70 @@ function drawStatue() {
     object.receiveShadow = true;
     object.castShadow = true;
     window.scene.add(object);
-    console.log("✅ Statue chargée avec Phong + normalMap!");
   });
 }
 
-function drawHouse(x, y, z, longeur, largeur, hauteur) {
+/**
+ * Version restaurée avec rotation et toit
+ */
+function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
   const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
-  const material = new THREE.MeshPhongMaterial({
-    color: 0xF0E4C5,
-    shininess: 10
-  });
+  const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5, shininess: 10 });
   const house = new THREE.Mesh(box, material);
+  
   house.position.set(x, y + hauteur/2, z);
   house.receiveShadow = true;
-  house.add(drawRoof(longeur, largeur, hauteur));
+  house.castShadow = true;
+
+  // Ajout du toit et de la porte comme enfants de la maison
+  house.add(drawRoof(longeur, largeur, hauteurToit, hauteur));
+  house.add(drawDoor(-longeur/2, -hauteur/2, 0, largeur/3, hauteur*0.75));
+  
+  // Applique la rotation demandée
+  house.rotation.y = rotation * Math.PI / 180;
+  
   window.scene.add(house);
 }
 
-function test(x, y, z, largeur, hauteur) {
-	const box = new THREE.BoxGeometry(20, 50, 20);
-	const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
-	const door = new THREE.Mesh(box, material);
-	const open = door.clone();
-	open.position.set(x, y + hauteur/2, z);
-	
-	window.scene.add(door);
-	window.scene.add(open);
-}
-
-//function drawWindows()
-
-
-/**
- * Crée une porte simple pour la maison
- * @param {*} x coordonnée x du centre de la porte
- * @param {*} y coordonnée y du sol de la porte
- * @param {*} z coordonnée z du centre de la porte (devrait être positionnée juste devant la façade de la maison)
- * @param {*} largeur largeur de la porte
- * @param {*} hauteur hauteur de la porte
- * @returns 
- */
 function drawDoor(x, y, z, largeur, hauteur) {
-	const box = new THREE.BoxGeometry(largeur, hauteur, 1); // Largeur, hauteur, profondeur de la porte
-	const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
-	const door = new THREE.Mesh(box, material);
-	door.position.set(x, y + hauteur/2, z);
-	door.rotation.y = 90 * Math.PI / 180;
-	
-	return door;
+  const box = new THREE.BoxGeometry(largeur, hauteur, 1);
+  const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
+  const door = new THREE.Mesh(box, material);
+  door.position.set(x, y + hauteur/2, z);
+  door.rotation.y = 90 * Math.PI / 180;
+  return door;
 }
 
-/**
- * Dessine un toit en pente pour la maison
- * @param {float} longeur : longueur du toit (profondeur de la maison)
- * @param {float} largeur : largeur du toit (largeur de la maison)
- * @param {float} hauteur : hauteur du toit (distance entre le sommet du toit et la base de la maison)
- * @param {float} hauteurMaison : hauteur de la maison (pour positionner correctement le toit)
- * @returns 
- */
-function drawRoof(longeur, largeur, hauteur, hauteurMaison) {
-	const geometry = new THREE.BufferGeometry();
-	const tiles = new THREE.BufferGeometry();
-	const vertices = new Float32Array( [
-		-largeur/2, 0.0,  -longeur/2,	//point gauche haut
-		largeur/2, 0.0,  -longeur/2,	//point droite haut
-		0.0,  hauteur,  -longeur/2,		//point milieu haut
+function drawRoof(longeur, largeur, hauteurToit, hauteurMaison) {
+  const geometry = new THREE.BufferGeometry();
+  const tiles = new THREE.BufferGeometry();
+  
+  const vertices = new Float32Array([
+    -largeur/2, 0.0, -longeur/2,
+    largeur/2, 0.0, -longeur/2,
+    0.0, hauteurToit, -longeur/2,
+    -largeur/2, 0.0, longeur/2,
+    largeur/2, 0.0, longeur/2,
+    0.0, hauteurToit, longeur/2,
+  ]);
 
-		-largeur/2, 0.0,  longeur/2,	//point gauche bas
-		largeur/2, 0.0,  longeur/2,		//point droite bas
-		0.0,  hauteur,  longeur/2,		//point milieu bas
-	] );
+  geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+  const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geometry, material);
 
-	const vertices2 = new Float32Array( [
-		-largeur/2, 0.0,  -longeur/2, 	//point gauche haut
-		-largeur/2, 0.0,  longeur/2,	//point gauche bas
-		0.0,  hauteur,  -longeur/2, 	//point milieu haut
-
-
-		-largeur/2, 0.0,  longeur/2,	//point gauche bas
-		0.0,  hauteur,  -longeur/2, 	//point milieu haut
-		0.0,  hauteur,  longeur/2,		//point milieu bas
-
-		0.0,  hauteur,  longeur/2,		//point milieu bas
-		0.0,  hauteur,  -longeur/2, 	//point milieu haut
-		largeur/2, 0.0,  -longeur/2, 	//point droite haut
-
-		largeur/2, 0.0,  longeur/2,	//point droite bas
-		0.0,  hauteur,  longeur/2,		//point milieu bas
-		largeur/2, 0.0,  -longeur/2, 	//point droite haut
-	] );
-	
-	geometry.setAttribute( 'position', new THREE.BufferAttribute( vertices, 3 ) );
-	tiles.setAttribute( 'position', new THREE.BufferAttribute( vertices2, 3 ) );
-
-	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5, side: THREE.DoubleSide });
-	const mesh = new THREE.Mesh( geometry, material );
-
-	const material2 = new THREE.MeshPhongMaterial({ color: 0x80130b, side: THREE.DoubleSide });
-	const mesh2 = new THREE.Mesh( tiles, material2 );
-	mesh.add(mesh2);
-
-	mesh.position.set(0, hauteurMaison/2, 0);
-	mesh.rotation.y = Math.PI / 2;
-	mesh.receiveShadow = true;
-	return mesh;
-
+  mesh.position.set(0, hauteurMaison/2, 0);
+  mesh.rotation.y = Math.PI / 2;
+  return mesh;
 }
 
-/**
- * Dessinne une cheminée simple avec un cylindre
- * @param {*} diametreBase Diametre de la base de la cheminée
- * @param {*} diametreHaut Diametre du haut de la cheminée (pour un effet de légère conicité)
- * @param {*} hauteur Hauteur de la cheminée
- * @param {*} x Coordonnée x du centre de la cheminée
- * @param {*} y Coordonnée y du sol de la cheminée
- * @param {*} z Coordonnée z du centre de la cheminée
- */
 function drawCheminee(diametreBase, diametreHaut, hauteur, x, y, z) {
-	const geometry = new THREE.CylinderGeometry(diametreHaut/2, diametreBase/2, hauteur, 32);
-	//const geometryTop = new THREE.CylinderGeometry(diametreHaut/2, diametreHaut/2, hauteur, 32);
-	const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
-	const chimney = new THREE.Mesh(geometry, material);
-
-	chimney.position.set(x, y + hauteur/2, z);
-	chimney.receiveShadow = true;
-	window.scene.add(chimney);
+  const geometry = new THREE.CylinderGeometry(diametreHaut/2, diametreBase/2, hauteur, 32);
+  const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
+  const chimney = new THREE.Mesh(geometry, material);
+  chimney.position.set(x, y + hauteur/2, z);
+  chimney.receiveShadow = true;
+  chimney.castShadow = true;
+  window.scene.add(chimney);
 }
 
 function drawLowWall() {
@@ -193,11 +127,8 @@ function drawLowWall() {
 
 function drawPlatform() {
   const platform = new THREE.Mesh(
-    new THREE.BoxGeometry(400, 2, 400),
-    new THREE.MeshPhongMaterial({
-      color: 0xc08805,
-      shininess: 15
-    })
+    new THREE.BoxGeometry(400, 2, 1000),
+    new THREE.MeshPhongMaterial({ color: 0xc08805, shininess: 15 })
   );
   platform.position.set(0, -1, 0);
   platform.receiveShadow = true;
@@ -213,21 +144,13 @@ function addSkyboxPlaceholder() {
   window.scene.background = new THREE.CubeTextureLoader().load(urls);
 }
 
-function fillScene() {
-  drawStatue();
-  drawPlatform();
-  drawHouse(0, 50, 0, 50, 20, 14);
-  drawLowWall();
-}
+// --- INITIALISATION ET ANIMATION ---
 
 function init() {
   const canvasWidth = 846, canvasHeight = 494, canvasRatio = canvasWidth / canvasHeight;
-  
-  // ✅ HemisphereLight (Phong-like, textures normales)
-  const hemiLight = new THREE.HemisphereLight(0xcccccc, 0x444444, 0.6);
-  hemiLight.position.set(0, 20, 0);
-  window.scene.add(hemiLight);
-  
+
+  // Lumières combinées (Ambiance + Directionnelle)
+  window.scene.add(new THREE.HemisphereLight(0xcccccc, 0x444444, 0.6));
   const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
   dirLight.position.set(100, 200, 100);
   dirLight.castShadow = true;
@@ -236,29 +159,38 @@ function init() {
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(canvasWidth, canvasHeight);
-  renderer.shadowMap.enabled = renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(0xaaaaaa, 1);
 
   camera = new THREE.PerspectiveCamera(45, canvasRatio, 1, 4000);
   camera.position.set(0, 30, 240);
   cameraControls = new OrbitControls(camera, renderer.domElement);
-  cameraControls.target.set(0, 0, 0);
-
+  
   addSkyboxPlaceholder();
 }
 
-function animate() { requestAnimationFrame(animate); render(); }
-function render() {
+function animate() {
+  requestAnimationFrame(animate);
   cameraControls.update(clock.getDelta());
   renderer.render(window.scene, camera);
 }
 
 function addToDOM() {
-  document.getElementById("webGL").appendChild(renderer.domElement);
+  const container = document.getElementById("webGL");
+  if (container) container.appendChild(renderer.domElement);
 }
 
-// ✅ Exécution propre
+// --- LANCEMENT ---
 init();
-fillScene();
+
+// Placement des objets (tes paramètres de la version Raf)
+drawPlatform();
+drawLowWall();
+drawStatue();
+drawHouse(-95, 0, -140, 65, 24, 16, 8, 145);
+drawHouse(-50, 0, -450, 50, 20, 12, 6, 200);
+drawCheminee(50, 40, 200, -80, 0, -280);
+
 animate();
 addToDOM();
