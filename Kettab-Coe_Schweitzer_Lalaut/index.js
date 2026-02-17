@@ -33,7 +33,7 @@ controls.maxPolarAngle = currentPolarAngle;
 
 
 const textureLoader = new THREE.TextureLoader();
-const texture = textureLoader.load('./assets/italie-winalist.jpg');
+const texture = textureLoader.load('https://axel-l.me/img/italie-winalist.jpg');
 texture.mapping = THREE.EquirectangularReflectionMapping;
 texture.minFilter = THREE.LinearMipmapLinearFilter;
 texture.magFilter = THREE.LinearFilter;
@@ -115,7 +115,7 @@ function createGlass(height) {
     glassObject.add(glassMesh);
 
     var glassWater = new THREE.Mesh(new THREE.CylinderGeometry(120, 100, height, 32), waterMaterial);
-    glassWater.scale.set(0.9, 0.85, 0.9);
+    glassWater.scale.set(0, 0, 0);
     glassWater.position.set(0, -10, 0);
     glassObject.add(glassWater);
     return glassObject;
