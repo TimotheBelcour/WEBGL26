@@ -12,23 +12,61 @@ import * as THREE from 'three';
 
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import {dat} from '../lib/dat.gui.min.js';
+import {dat} from './../lib/dat.gui.min.js';
 
 var camera, renderer;
 var windowScale;
 window.scene = new THREE.Scene();
-import {Coordinates} from '../lib/Coordinates.js';
+import {Coordinates} from './../lib/Coordinates.js';
 
 var cameraControls;
 var clock = new THREE.Clock();
 
 function drawSphere() {
+}
 
-	const geometry = new THREE.SphereGeometry( 15, 32, 16 ); 
-	const material = new THREE.MeshBasicMaterial( { color: 0xffff00 } ); 
-	const sphere = new THREE.Mesh( geometry, material );
-	window.scene.add( sphere) ;
+function drawHouse() {
+	const box = new THREE.BoxGeometry(50, 14, 20);
+	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
+	const platform = new THREE.Mesh(box, material);
+	platform.position.set(0, 7, 0);
+	platform.receiveShadow = true;
+	window.scene.add(platform);
+}
 
+function drawPlatform() {
+	// Platform: a square box (wide, thin) centered at origin
+	const geometry = new THREE.BoxGeometry(200, 2, 200);
+	const material = new THREE.MeshPhongMaterial({ color: 0xC08805 });
+	const platform = new THREE.Mesh(geometry, material);
+	// position so top of the platform is at y=0
+	platform.position.set(0, -1, 0);
+	platform.receiveShadow = true;
+	window.scene.add(platform);
+}
+
+// Fonction pour ajouter une skybox de remplacement
+function addSkyboxPlaceholder() {
+	const loader = new THREE.CubeTextureLoader();
+	const basePath = 'textures/skybox/';
+	const urls = [
+		basePath + 'px.png', // +X
+		basePath + 'nx.png', // -X
+		basePath + 'py.png', // +Y
+		basePath + 'ny.png', // -Y
+		basePath + 'pz.png', // +Z
+		basePath + 'nz.png'  // -Z
+	];
+
+	// Charge les textures de la skybox
+	const cubeTexture = loader.load(urls,
+		function() { console.log('Skybox textures chargées avec succès'); },
+		undefined,
+		function(err) { console.warn('Skybox textures non chargées :', err); }
+	);
+
+	// Assigne la texture de cube en arrière-plan de la scène
+	window.scene.background = cubeTexture;
 }
 
 function init() {
@@ -36,7 +74,7 @@ function init() {
 	var canvasHeight = 494;
 	var canvasRatio = canvasWidth / canvasHeight;
 	// LIGHTS
-	 window.scene.add( new THREE.AmbientLight( 0x222222 ) );
+	 window.scene.add( new THREE.AmbientLight( 0xCCCCCC ) );
 
 	// RENDERER
 
@@ -55,12 +93,13 @@ function init() {
 	cameraControls = new OrbitControls( camera, renderer.domElement );
 	cameraControls.target.set(0,0,0);
 
-	// draw the coordinate grid
+	// (Removed coordinate grids) - add a directional light for the platform
+	const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+	dirLight.position.set(100, 200, 100);
+	window.scene.add(dirLight);
 
-	
-	Coordinates.drawGrid({size:1000,scale:0.01});
-	Coordinates.drawGrid({size:1000,scale:0.01, orientation:"y"});
-	Coordinates.drawGrid({size:1000,scale:0.01, orientation:"z"});
+	// Emplacement skybox : charge les textures si elles existent
+	addSkyboxPlaceholder();
 }
 
 function animate() {
@@ -82,7 +121,8 @@ function addToDOM() {
 
 
 init();
-drawSphere();
+drawPlatform();
+drawHouse();
 animate();
 addToDOM()
 
