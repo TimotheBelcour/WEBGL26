@@ -1,7 +1,7 @@
 - [ ] Esthetisme
 - [ ] Mise en page de la page web
 - [ ] Paragraphe(s) d'explications techniques
-- [ ] Légèreté du dossier (<2Mo)
+- [ ] Légèreté du dossier (<3Mo)
 - [ ] Géométrie
 - [ ] Couleur
 - [ ] Transparence
