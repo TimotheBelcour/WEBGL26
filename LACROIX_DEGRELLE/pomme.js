@@ -14,18 +14,23 @@ var cameraControls;
 var clock = new THREE.Clock();
 
 // skybox
-scene.background = new THREE.CubeTextureLoader()
-    .setPath( 'skybox/')
+const skybox = new THREE.CubeTextureLoader()
+    .setPath( './skybox/')
     .load( ['px.png', 'nx.png',
             'py.png', 'ny.png',
             'pz.png', 'nz.png']);
+window.scene.background = skybox;
+window.scene.fog = new THREE.FogExp2( 0xFFFFFF, 0.00025 );
+window.scene.environment = skybox;
+
+
 
 
 
 function drawPlanche() {
 
 	var crate = new THREE.TextureLoader().load( './texture/bois.jpg' );
-	var geometry = new THREE.BoxGeometry( 400, 20, 100 ); 
+	var geometry = new THREE.BoxGeometry( 400, 20, 250 ); 
 	var material = new THREE.MeshPhongMaterial( { normalMap: crate, color: 0x8B4513 } ); 
 	var planche = new THREE.Mesh( geometry, material );
 	window.scene.add( planche ) ;
@@ -33,9 +38,11 @@ function drawPlanche() {
 }
 
 function drawPomme() {
-	var create = new THREE.TextureLoader().load( './texture/pomme.png' );
+	var create = new THREE.TextureLoader().load( './texture/pomme2.jpg' );
+	var create2 = new THREE.TextureLoader().load( './texture/pomme2_specular.png' );
 	var geometry = new THREE.SphereGeometry( 20, 32, 32 );
-	var material = new THREE.MeshPhongMaterial({ map: create } );
+	var material = new THREE.MeshPhongMaterial({ map: create, normalMap : create2, shininess : 20 } );
+	material.specular.setRGB( 0.5, 0.5, 0.5 );
 	var pomme = new THREE.Mesh( geometry, material );
 	pomme.position.set(0, 30, 0);
 	window.scene.add( pomme ) ;
