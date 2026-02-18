@@ -20,6 +20,8 @@ const skybox = new THREE.CubeTextureLoader()
             'py.png', 'ny.png',
             'pz.png', 'nz.png']);
 window.scene.background = skybox;
+window.scene.fog = new THREE.FogExp2( 0xFFFFFF, 0.00025 );
+window.scene.environment = skybox;
 
 
 
