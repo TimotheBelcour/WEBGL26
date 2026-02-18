@@ -44,6 +44,7 @@ function fillScene() {
 			'pz.jpg', 'nz.jpg' ]);
 
     createBottle();
+	createDandelion();
 }
 
 function createLeaves() {
@@ -89,8 +90,39 @@ function createBottle(){
 }
 
 
-function createandelion() {
+function createDandelion() {
     // Discrétisation sur une sphère, puis ajout des graines à ces points
+	var radius = 100;
+    var numTheta = 8; // nombre de divisions en latitude
+    var numPhi = 16; // nombre de divisions en longitude
+    var cylinderHeight = 60;
+    var cylinderRadius = 0.5;
+
+    for (var i = 1; i < numTheta; i++) { // éviter les pôles pour éviter les duplications
+        var theta = i * Math.PI / numTheta;
+        for (var j = 0; j < numPhi; j++) {
+            var phi = j * 2 * Math.PI / numPhi;
+            var x = radius * Math.sin(theta) * Math.cos(phi);
+            var y = radius * Math.cos(theta);
+            var z = radius * Math.sin(theta) * Math.sin(phi);
+
+            // direction radiale
+            var direction = new THREE.Vector3(x, y, z).normalize();
+
+            // créer le cylindre
+            var geometry = new THREE.CylinderGeometry(cylinderRadius, cylinderRadius, cylinderHeight);
+            var material = new THREE.MeshPhongMaterial({ color: 0xFFFFFF });
+            var cylinder = new THREE.Mesh(geometry, material);
+
+            // positionner à la surface
+            cylinder.position.set(x, y, z);
+
+            // orienter le cylindre vers l'extérieur
+            cylinder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+
+            window.scene.add(cylinder);
+        }
+    }
 }
 
 function createVase() {
