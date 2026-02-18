@@ -1,189 +1,221 @@
-import * as THREE from 'three';
+import * as THREE from "three";
 
-import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import {dat} from './../lib/dat.gui.min.js';
-import { Reflector } from 'three/addons/objects/Reflector.js';
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { dat } from "./../lib/dat.gui.min.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+import * as TWEEN from "https://cdn.jsdelivr.net/npm/@tweenjs/tween.js@21/dist/tween.esm.js";
 
 var camera, renderer;
 var windowScale;
 window.scene = new THREE.Scene();
-import {Coordinates} from './../lib/Coordinates.js';
+import { Coordinates } from "./../lib/Coordinates.js";
 
 var cameraControls;
 var timer = new THREE.Timer();
 
 //charger l'item 3D green_apple.obj
 function drawApple() {
-    const objLoader = new OBJLoader();
-    objLoader.load("assets/apple/green_apple.obj", function (object) {
-      const cubeTextureLoader = new THREE.CubeTextureLoader();
-        const envMap = cubeTextureLoader.load([
-            "assets/skybox/interstellar_ft.png",
-            "assets/skybox/interstellar_bk.png",
-            "assets/skybox/interstellar_up.png",
-            "assets/skybox/interstellar_dn.png",
-            "assets/skybox/interstellar_rt.png",
-            "assets/skybox/interstellar_lf.png",
-        ]);
-        const textureLoader = new THREE.TextureLoader();
-        const appleTexture = textureLoader.load("assets/apple/texture_0.png");
+  const objLoader = new OBJLoader();
+  objLoader.load("assets/apple/green_apple.obj", function (object) {
+    const cubeTextureLoader = new THREE.CubeTextureLoader();
+    const envMap = cubeTextureLoader.load([
+      "assets/skybox/interstellar_ft.png",
+      "assets/skybox/interstellar_bk.png",
+      "assets/skybox/interstellar_up.png",
+      "assets/skybox/interstellar_dn.png",
+      "assets/skybox/interstellar_rt.png",
+      "assets/skybox/interstellar_lf.png",
+    ]);
+    const textureLoader = new THREE.TextureLoader();
+    const appleTexture = textureLoader.load("assets/apple/texture_0.png");
 
-        object.traverse(function (child) {
-            if (child instanceof THREE.Mesh) {
-                // Fusionner les sommets identiques
-                child.geometry = mergeVertices(child.geometry);
-                // Recalculer les normales pour un lissage smooth
-                child.geometry.computeVertexNormals();
-                child.material = new THREE.MeshPhongMaterial({
-                    color: 0xffffff,
-                    envMap: envMap,
-                    reflectivity: 0.0,
-                    shininess: 100,
-                    map: appleTexture,
-                    flatShading: false,
-                });
-            }
+    object.traverse(function (child) {
+      if (child instanceof THREE.Mesh) {
+        // Fusionner les sommets identiques
+        child.geometry = mergeVertices(child.geometry);
+        // Recalculer les normales pour un lissage smooth
+        child.geometry.computeVertexNormals();
+        child.material = new THREE.MeshPhongMaterial({
+          color: 0xffffff,
+          envMap: envMap,
+          reflectivity: 0.0,
+          shininess: 100,
+          map: appleTexture,
+          flatShading: false,
         });
-        object.scale.set(5, 5, 5);
-        object.rotation.x -= 90 * Math.PI / 180;
-        scene.add(object);
-        const box = new THREE.Box3().setFromObject(object);
-        const center = box.getCenter(new THREE.Vector3());
-        object.position.sub(center);
+      }
     });
-
+    object.scale.set(5, 5, 5);
+    object.rotation.x -= (90 * Math.PI) / 180;
+    object.name = "apple";
+    scene.add(object);
+    const box = new THREE.Box3().setFromObject(object);
+    const center = box.getCenter(new THREE.Vector3());
+    object.position.sub(center);
+  });
 }
 
 //construire une table pour la poser sur la pomme
-function drawTable(){
-    //todo
+function drawTable() {
+  //todo
 }
 
-function drawClouds(){
-	// Charger les 3 textures une seule fois
-	var textureLoader = new THREE.TextureLoader();
-	var cloudTextures = [
-		textureLoader.load('assets/clouds/clouds1.png'),
-		textureLoader.load('assets/clouds/clouds2.png'),
-	];
-	
-	// Couleurs disponibles pour les nuages
-	var colors = ['#a7bbc0', '#debf97', '#e3ddc7'];
-	
-	for ( var i = 0; i < 2000; i ++ ) {
-		// Sélectionner aléatoirement une texture pré-chargée pour ce sprite
-		var randomCloudIndex = Math.floor(Math.random() * cloudTextures.length);
-		
-		// Sélectionner aléatoirement une couleur pour ce sprite
-		var randomColorIndex = Math.floor(Math.random() * colors.length);
-		var material = new THREE.SpriteMaterial( { map: cloudTextures[randomCloudIndex]} );
-		material.color.setStyle( colors[randomColorIndex] );
-		
-		var particles = new THREE.Sprite( material ); 
-		var vertex = new THREE.Vector3();
-		
-		vertex.x = 2000 * Math.random() - 1000;
-		vertex.y = 2000 * Math.random() - 1000;
-		vertex.z = 2000 * Math.random() - 1000;
-		
-		particles.scale.set(35, 35, 35);
-		particles.position.x=vertex.x;
-		particles.position.y=vertex.y;
-		particles.position.z=vertex.z;
-		window.scene.add( particles);
-	}
+function drawClouds() {
+  // Charger les 3 textures une seule fois
+  var textureLoader = new THREE.TextureLoader();
+  var cloudTextures = [
+    textureLoader.load("assets/clouds/clouds1.png"),
+    textureLoader.load("assets/clouds/clouds2.png"),
+  ];
+
+  // Couleurs disponibles pour les nuages
+  var colors = ["#a7bbc0", "#debf97", "#e3ddc7"];
+
+  for (var i = 0; i < 2000; i++) {
+    // Sélectionner aléatoirement une texture pré-chargée pour ce sprite
+    var randomCloudIndex = Math.floor(Math.random() * cloudTextures.length);
+
+    // Sélectionner aléatoirement une couleur pour ce sprite
+    var randomColorIndex = Math.floor(Math.random() * colors.length);
+    var material = new THREE.SpriteMaterial({
+      map: cloudTextures[randomCloudIndex],
+    });
+    material.color.setStyle(colors[randomColorIndex]);
+
+    var particles = new THREE.Sprite(material);
+    var vertex = new THREE.Vector3();
+
+    vertex.x = 2000 * Math.random() - 1000;
+    vertex.y = 2000 * Math.random() - 1000;
+    vertex.z = 2000 * Math.random() - 1000;
+
+    particles.scale.set(35, 35, 35);
+    particles.position.x = vertex.x;
+    particles.position.y = vertex.y;
+    particles.position.z = vertex.z;
+    window.scene.add(particles);
+  }
 }
 
 function fillScene() {
-    // LIGHTS
-	window.scene.add( new THREE.AmbientLight( 0x333333 ) );
+  // LIGHTS
+  window.scene.add(new THREE.AmbientLight(0x333333));
 
-	var light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
-	light.position.set( -1300, 700, 1240 );
+  var light = new THREE.DirectionalLight(0xffffff, 0.9);
+  light.position.set(-1300, 700, 1240);
 
-	window.scene.add( light );
+  window.scene.add(light);
 
-	light = new THREE.DirectionalLight( 0xFFFFFF, 0.7 );
-	light.position.set( 1000, -500, -1200 );
+  light = new THREE.DirectionalLight(0xffffff, 0.7);
+  light.position.set(1000, -500, -1200);
 
-	window.scene.add( light );
+  window.scene.add(light);
 
-    // Skybox dans assets/skybox/ avec les 6 faces du cube
-    var cubeLoader = new THREE.CubeTextureLoader().setPath('assets/skybox/');
-    cubeLoader.load(
-        ["interstellar_ft.png", "interstellar_bk.png", "interstellar_up.png", "interstellar_dn.png", "interstellar_rt.png", "interstellar_lf.png"],
-        function(cubeTex){
-            window.scene.background = cubeTex;
-            console.log('Cube skybox loaded');
-        }
+  // Skybox dans assets/skybox/ avec les 6 faces du cube
+  var cubeLoader = new THREE.CubeTextureLoader().setPath("assets/skybox/");
+  cubeLoader.load(
+    [
+      "interstellar_ft.png",
+      "interstellar_bk.png",
+      "interstellar_up.png",
+      "interstellar_dn.png",
+      "interstellar_rt.png",
+      "interstellar_lf.png",
+    ],
+    function (cubeTex) {
+      window.scene.background = cubeTex;
+      console.log("Cube skybox loaded");
+    },
+  );
 
-    );
-    
-
-    drawApple();
-    drawTable();
-    drawClouds();
+  drawApple();
+  drawTable();
+  drawClouds();
 }
 
 function init() {
-    var canvasWidth = 846;
-    var canvasHeight = 494;
-    var canvasRatio = canvasWidth / canvasHeight;
-    // LIGHTS
-     window.scene.add( new THREE.AmbientLight( 0xffffff, 0.8 ) );
-     var directionalLight = new THREE.DirectionalLight( 0xffffff, 1 );
-     directionalLight.position.set( 100, 200, 100 );
-     window.scene.add( directionalLight );
+  var canvasWidth = 846;
+  var canvasHeight = 494;
+  var canvasRatio = canvasWidth / canvasHeight;
+  // LIGHTS
+  window.scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+  var directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+  directionalLight.position.set(100, 200, 100);
+  window.scene.add(directionalLight);
 
-    // RENDERER
-    renderer = new THREE.WebGLRenderer( { antialias: true } );
-    renderer.gammaInput = true;
-    renderer.gammaOutput = true;
-    renderer.setSize(canvasWidth, canvasHeight);
-    renderer.setClearColor( 0xFFFFFF, 1 );
+  // RENDERER
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.gammaInput = true;
+  renderer.gammaOutput = true;
+  renderer.setSize(canvasWidth, canvasHeight);
+  renderer.setClearColor(0xffffff, 1);
 
-
-
-    // CAMERA
-    camera = new THREE.PerspectiveCamera( 45, canvasRatio, 1, 4000 );
-    camera.position.set( 0, 15, 100 );
-    // CONTROLS
-    cameraControls = new OrbitControls( camera, renderer.domElement );
-    cameraControls.target.set(0, 0, 0);
+  // CAMERA
+  camera = new THREE.PerspectiveCamera(45, canvasRatio, 1, 4000);
+  camera.position.set(0, 15, 100);
+  // CONTROLS
+  cameraControls = new OrbitControls(camera, renderer.domElement);
+  cameraControls.target.set(0, 0, 0);
 }
-function setupGUI(){
-    var gui = new dat.GUI();
-    
-    // Button to set camera to 0, 15, 100 position
-    var cameraFolder = gui.addFolder('Camera');
-    cameraFolder.add({reset: function() {
-        camera.position.set(0, 15, 100);
-    }}, 'reset').name('Reset Position');
+function setupGUI() {
+  var gui = new dat.GUI();
 
+  // Button to set camera to 0, 15, 100 position
+  var cameraFolder = gui.addFolder("Camera");
+  cameraFolder
+    .add(
+      {
+        reset: function () {
+          camera.position.set(0, 15, 100);
+        },
+      },
+      "reset",
+    )
+    .name("Reset Position");
+
+
+  //rotate the apple 360 degrees on the z axis
+  var appleFolder = gui.addFolder("Apple");
+  appleFolder
+    .add(
+      {
+        rotate: function () {
+          var apple = window.scene.getObjectByName("apple");
+          if (apple) {
+            new TWEEN.Tween(apple.rotation)
+              .to({ z: apple.rotation.z + 2 * Math.PI }, 2000)
+              .easing(TWEEN.Easing.Quadratic.InOut)
+              .start();
+          }
+        },
+      },
+      "rotate",
+    )
+    .name("Twist");
 }
 
 function animate() {
-    requestAnimationFrame(animate);
-    render();
+  requestAnimationFrame(animate);
+  render();
 }
 
 function render() {
-    var delta = timer.getDelta();
-    cameraControls.update(delta);
-    renderer.render( window.scene, camera);
+  var delta = timer.getDelta();
+  cameraControls.update(delta);
+  TWEEN.update();
+  renderer.render(window.scene, camera);
 }
 
 // Ajout du rendu à la page web
 function addToDOM() {
-    var container = document.getElementById("webGL");
-    container.appendChild( renderer.domElement );
+  var container = document.getElementById("webGL");
+  container.appendChild(renderer.domElement);
 }
-
 
 init();
 fillScene();
 setupGUI();
 animate();
-addToDOM()
+addToDOM();
