@@ -1,0 +1,161 @@
+"use strict"; // good practice - see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode
+////////////////////////////////////////////////////////////////////////////////
+/*global THREE, window, document, $*/
+import * as THREE from 'three';
+
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {dat} from './lib/dat.gui.min.js';
+
+var camera, renderer;
+var windowScale;
+
+window.scene = new THREE.Scene();
+import {Coordinates} from './lib/Coordinates.js';
+var cameraControls, effectController;
+var clock = new THREE.Clock();
+var bCube = true;
+var gridX = false;
+var gridY = false;
+var gridZ = false;
+var axes = false;
+var ground = true;
+
+function fillScene() {
+
+	// LIGHTS
+	window.scene.add( new THREE.AmbientLight( 0x333333 ) );
+
+	var light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
+	light.position.set( -1300, 700, 1240 );
+
+	window.scene.add( light );
+
+	light = new THREE.DirectionalLight( 0xFFFFFF, 0.7 );
+	light.position.set( 1000, -500, -1200 );
+
+	window.scene.add( light );
+
+    // Skybox à modifier
+	window.scene.background = new THREE.CubeTextureLoader()
+	.setPath( 'textures/skybox/' )
+	.load( ['px.jpg', 'nx.jpg',
+			'py.jpg', 'ny.jpg',
+			'pz.jpg', 'nz.jpg' ]);
+
+    createBottle();
+}
+
+function createLeaves() {
+    // Les feuilles sont toutes les mêmes. On peut utiliser un rectangle pour les modéliser.
+    var geometry = new THREE.PlaneGeometry( 200, 200 );
+    var material = new THREE.MeshPhongMaterial( { color: 0x00FF00, side: THREE.DoubleSide } );
+    var plane = new THREE.Mesh( geometry, material );
+    plane.position.set( 0, -160, 0 );
+    window.scene.add( plane );
+}
+
+function createBranch() {
+    // Simple tige composée de plusieurs cylindres
+    var geometry = new THREE.CylinderGeometry( 10, 10, 200, 32 );
+    var material = new THREE.MeshPhongMaterial( { color: 0x8B4513 } );
+    var cylinder = new THREE.Mesh( geometry, material );
+    cylinder.position.set( 0, -60, 0 );
+    window.scene.add( cylinder );
+}
+
+function createBottle(){
+
+    const points = [];
+
+    // profil 2D de la bouteille (X = rayon, Y = hauteur)
+
+    points.push(new THREE.Vector2(2.0, 0));   // base
+    points.push(new THREE.Vector2(2.2, 1));
+    points.push(new THREE.Vector2(2.1, 4));
+    points.push(new THREE.Vector2(2.0, 8));
+    points.push(new THREE.Vector2(1.8, 11));  // épaule
+    points.push(new THREE.Vector2(1.2, 14));
+    points.push(new THREE.Vector2(0.8, 17));  // col
+    points.push(new THREE.Vector2(0.7, 20));
+    points.push(new THREE.Vector2(0.9, 21));  // goulot
+    points.push(new THREE.Vector2(0.8, 22));
+
+    const geometry = new THREE.LatheGeometry(points, 64);
+
+    const material = new THREE.MeshPhongMaterial({
+        color: 0x111111,
+        shininess: 80,
+        specular: 0x555555
+    });
+
+    const bottle = new THREE.Mesh(geometry, material);
+
+    bottle.position.set(0, 0, 0);
+
+    scene.add(bottle);
+}
+
+
+function createandelion() {
+    // Discrétisation sur une sphère, puis ajout des graines à ces points
+}
+
+function createVase() {
+
+}
+
+function init() {
+	var canvasWidth = 846;
+	var canvasHeight = 494;
+
+	// CAMERA
+	camera = new THREE.PerspectiveCamera( 45, canvasWidth/ canvasHeight, 100, 20000 );
+	camera.position.set( 200, 200, 500);
+
+	// RENDERER
+	renderer = new THREE.WebGLRenderer( { antialias: true } );
+	renderer.setSize( canvasWidth, canvasHeight );
+	renderer.setClearColor( 0xAAAAAA, 1.0 );
+	renderer.gammaInput = true;
+	renderer.gammaOutput = true;
+
+	// CONTROLS
+
+	cameraControls = new OrbitControls( camera, renderer.domElement );
+	cameraControls.target.set(0, 0, 0);
+
+}
+
+// EVENT HANDLERS
+
+function addToDOM() {
+	var container = document.getElementById( 'webGL');
+	var canvas = container.getElementsByTagName('canvas');
+	if (canvas.length>0) {
+		container.removeChild(canvas[0]);
+	}
+	container.appendChild( renderer.domElement );
+}
+
+function animate() {
+	requestAnimationFrame( animate );
+	render();
+}
+
+function render() {
+	var delta = clock.getDelta();
+	cameraControls.update( delta );
+
+	renderer.render( scene, camera );
+}
+
+try {
+	init();
+	fillScene();
+	addToDOM();
+	animate();
+} catch(e) {
+	var errorReport = "Your program encountered an unrecoverable error, can not draw on canvas. Error was:<br/><br/>";
+	$('#webGL').append(errorReport+e);
+}
