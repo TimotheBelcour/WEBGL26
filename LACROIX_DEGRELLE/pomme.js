@@ -15,12 +15,12 @@ var clock = new THREE.Clock();
 
 // skybox
 const skybox = new THREE.CubeTextureLoader()
-    .setPath( 'skybox/')
+    .setPath( './skybox/')
     .load( ['px.png', 'nx.png',
             'py.png', 'ny.png',
             'pz.png', 'nz.png']);
 window.scene.background = skybox;
-window.scene.environment = skybox;
+
 
 
 
