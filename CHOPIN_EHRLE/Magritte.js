@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import {dat} from './../lib/dat.gui.min.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
@@ -11,37 +12,47 @@ window.scene = new THREE.Scene();
 import {Coordinates} from './../lib/Coordinates.js';
 
 var cameraControls;
-var clock = new THREE.Clock();
+var timer = new THREE.Timer();
 
 //charger l'item 3D green_apple.obj
 function drawApple() {
-    var loader = new OBJLoader();
-    var textureLoader = new THREE.TextureLoader();
-    
-    // Charger les textures
-    var baseColorTexture = textureLoader.load("assets/lambert2SG_baseColor.png");
-    var normalTexture = textureLoader.load("assets/lambert2SG_normal.png");
-    
-    
-    // Créer la material avec les textures
-    var material = new THREE.MeshLambertMaterial({
-        map: baseColorTexture,
-        normalMap: normalTexture
-        
-    });
-    
-    loader.load( 'assets/green_apple.obj', function ( object ) {
-        object.traverse( function ( child ) {
-            if ( child instanceof THREE.Mesh ) {
-                child.material = material;
+    const objLoader = new OBJLoader();
+    objLoader.load("assets/apple/green_apple.obj", function (object) {
+      const cubeTextureLoader = new THREE.CubeTextureLoader();
+        const envMap = cubeTextureLoader.load([
+            "assets/skybox/interstellar_ft.png",
+            "assets/skybox/interstellar_bk.png",
+            "assets/skybox/interstellar_up.png",
+            "assets/skybox/interstellar_dn.png",
+            "assets/skybox/interstellar_rt.png",
+            "assets/skybox/interstellar_lf.png",
+        ]);
+        const textureLoader = new THREE.TextureLoader();
+        const appleTexture = textureLoader.load("assets/apple/texture_0.png");
+
+        object.traverse(function (child) {
+            if (child instanceof THREE.Mesh) {
+                // Fusionner les sommets identiques
+                child.geometry = mergeVertices(child.geometry);
+                // Recalculer les normales pour un lissage smooth
+                child.geometry.computeVertexNormals();
+                child.material = new THREE.MeshPhongMaterial({
+                    color: 0xffffff,
+                    envMap: envMap,
+                    reflectivity: 0.0,
+                    shininess: 100,
+                    map: appleTexture,
+                    flatShading: false,
+                });
             }
-        } );
-        object.scale.set(10, 10, 10);
-        object.position.set(0, 0, 0);
-        object.receiveShadow = true;
-        object.castShadow = true;
-        window.scene.add( object );
-    } );
+        });
+        object.scale.set(5, 5, 5);
+        object.rotation.x -= 90 * Math.PI / 180;
+        scene.add(object);
+        const box = new THREE.Box3().setFromObject(object);
+        const center = box.getCenter(new THREE.Vector3());
+        object.position.sub(center);
+    });
 
 }
 
@@ -56,7 +67,6 @@ function drawClouds(){
 	var cloudTextures = [
 		textureLoader.load('assets/clouds/clouds1.png'),
 		textureLoader.load('assets/clouds/clouds2.png'),
-		textureLoader.load('assets/clouds/clouds3.png')
 	];
 	
 	// Couleurs disponibles pour les nuages
@@ -85,6 +95,7 @@ function drawClouds(){
 		window.scene.add( particles);
 	}
 }
+
 function fillScene() {
     // LIGHTS
 	window.scene.add( new THREE.AmbientLight( 0x333333 ) );
@@ -137,10 +148,20 @@ function init() {
 
     // CAMERA
     camera = new THREE.PerspectiveCamera( 45, canvasRatio, 1, 4000 );
-    camera.position.set( -200, 200, -150 );
+    camera.position.set( 0, 15, 100 );
     // CONTROLS
     cameraControls = new OrbitControls( camera, renderer.domElement );
-    cameraControls.target.set(0,0,0);
+    cameraControls.target.set(0, 0, 0);
+}
+function setupGUI(){
+    var gui = new dat.GUI();
+    
+    // Button to set camera to 0, 15, 100 position
+    var cameraFolder = gui.addFolder('Camera');
+    cameraFolder.add({reset: function() {
+        camera.position.set(0, 15, 100);
+    }}, 'reset').name('Reset Position');
+
 }
 
 function animate() {
@@ -149,7 +170,7 @@ function animate() {
 }
 
 function render() {
-    var delta = clock.getDelta();
+    var delta = timer.getDelta();
     cameraControls.update(delta);
     renderer.render( window.scene, camera);
 }
@@ -163,6 +184,6 @@ function addToDOM() {
 
 init();
 fillScene();
+setupGUI();
 animate();
 addToDOM()
-
