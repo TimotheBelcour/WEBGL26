@@ -17,5 +17,5 @@
 - [X] Skybox
 - [ ] specular maps
 - [ ] normal maps
-- [ ] Interaction par GUI
+- [X] Interaction par GUI
 - [ ] Animation
