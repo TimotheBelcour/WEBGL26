@@ -43,12 +43,13 @@ function fillScene() {
 			'py.jpg', 'ny.jpg',
 			'pz.jpg', 'nz.jpg' ]);
 
-    createBottle();
-	createDandelion();
+    //createBottle();
+	//createDandelion();
+	createLeaves();
 }
 
 function createLeaves() {
-	
+
     var geometry = new THREE.PlaneGeometry( 200, 200 );
     var textureLoader = new THREE.TextureLoader();
     var texture = textureLoader.load('feuille.png');
