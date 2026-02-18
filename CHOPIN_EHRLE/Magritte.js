@@ -95,6 +95,7 @@ function drawClouds(){
 		window.scene.add( particles);
 	}
 }
+
 function fillScene() {
     // LIGHTS
 	window.scene.add( new THREE.AmbientLight( 0x333333 ) );
@@ -152,6 +153,16 @@ function init() {
     cameraControls = new OrbitControls( camera, renderer.domElement );
     cameraControls.target.set(0, 0, 0);
 }
+function setupGUI(){
+    var gui = new dat.GUI();
+    
+    // Button to set camera to 0, 15, 100 position
+    var cameraFolder = gui.addFolder('Camera');
+    cameraFolder.add({reset: function() {
+        camera.position.set(0, 15, 100);
+    }}, 'reset').name('Reset Position');
+
+}
 
 function animate() {
     requestAnimationFrame(animate);
@@ -173,5 +184,6 @@ function addToDOM() {
 
 init();
 fillScene();
+setupGUI();
 animate();
 addToDOM()
