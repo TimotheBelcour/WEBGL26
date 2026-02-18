@@ -11,37 +11,38 @@ window.scene = new THREE.Scene();
 import {Coordinates} from './../lib/Coordinates.js';
 
 var cameraControls;
-var clock = new THREE.Clock();
+var timer = new THREE.Timer();
 
 //charger l'item 3D green_apple.obj
 function drawApple() {
-    var loader = new OBJLoader();
-    var textureLoader = new THREE.TextureLoader();
-    
-    // Charger les textures
-    var baseColorTexture = textureLoader.load("assets/lambert2SG_baseColor.png");
-    var normalTexture = textureLoader.load("assets/lambert2SG_normal.png");
-    
-    
-    // Créer la material avec les textures
-    var material = new THREE.MeshLambertMaterial({
-        map: baseColorTexture,
-        normalMap: normalTexture
-        
-    });
-    
-    loader.load( 'assets/green_apple.obj', function ( object ) {
-        object.traverse( function ( child ) {
-            if ( child instanceof THREE.Mesh ) {
-                child.material = material;
+    const objLoader = new OBJLoader();
+    objLoader.load("assets/green_apple.obj", function (object) {
+      const cubeTextureLoader = new THREE.CubeTextureLoader();
+        const envMap = cubeTextureLoader.load([
+            "assets/skybox/interstellar_ft.png",
+            "assets/skybox/interstellar_bk.png",
+            "assets/skybox/interstellar_up.png",
+            "assets/skybox/interstellar_dn.png",
+            "assets/skybox/interstellar_rt.png",
+            "assets/skybox/interstellar_lf.png",
+        ]);
+
+        object.traverse(function (child) {
+            if (child instanceof THREE.Mesh) {
+                child.geometry.computeVertexNormals();
+                child.material = new THREE.MeshPhongMaterial({
+                    color: 0xffffff,
+                    envMap: envMap,
+                    reflectivity: 0.0,
+                    shininess: 100,
+                });
             }
-        } );
-        object.scale.set(10, 10, 10);
-        object.position.set(0, 0, 0);
-        object.receiveShadow = true;
-        object.castShadow = true;
-        window.scene.add( object );
-    } );
+        });
+        scene.add(object);
+        const box = new THREE.Box3().setFromObject(object);
+        const center = box.getCenter(new THREE.Vector3());
+        object.position.sub(center);
+    });
 
 }
 
@@ -149,7 +150,7 @@ function animate() {
 }
 
 function render() {
-    var delta = clock.getDelta();
+    var delta = timer.getDelta();
     cameraControls.update(delta);
     renderer.render( window.scene, camera);
 }
@@ -165,4 +166,3 @@ init();
 fillScene();
 animate();
 addToDOM()
-
