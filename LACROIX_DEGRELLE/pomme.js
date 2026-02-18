@@ -33,9 +33,11 @@ function drawPlanche() {
 }
 
 function drawPomme() {
-	var create = new THREE.TextureLoader().load( './texture/pomme.png' );
+	var create = new THREE.TextureLoader().load( './texture/pomme2.jpg' );
+	var create2 = new THREE.TextureLoader().load( './texture/pomme2_specular.png' );
 	var geometry = new THREE.SphereGeometry( 20, 32, 32 );
-	var material = new THREE.MeshPhongMaterial({ map: create } );
+	var material = new THREE.MeshPhongMaterial({ map: create, normalMap : create2, shininess : 20 } );
+	material.specular.setRGB( 0.5, 0.5, 0.5 );
 	var pomme = new THREE.Mesh( geometry, material );
 	pomme.position.set(0, 30, 0);
 	window.scene.add( pomme ) ;
