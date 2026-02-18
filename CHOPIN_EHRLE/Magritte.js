@@ -1,168 +1,304 @@
-import * as THREE from 'three';
+import * as THREE from "three";
 
-import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import {dat} from './../lib/dat.gui.min.js';
-import { Reflector } from 'three/addons/objects/Reflector.js';
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { dat } from "./../lib/dat.gui.min.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+import * as TWEEN from "https://cdn.jsdelivr.net/npm/@tweenjs/tween.js@21/dist/tween.esm.js";
 
 var camera, renderer;
 var windowScale;
 window.scene = new THREE.Scene();
-import {Coordinates} from './../lib/Coordinates.js';
+import { Coordinates } from "./../lib/Coordinates.js";
 
 var cameraControls;
-var clock = new THREE.Clock();
+var timer = new THREE.Timer();
+const table = new THREE.Group();
 
 //charger l'item 3D green_apple.obj
 function drawApple() {
-    var loader = new OBJLoader();
-    var textureLoader = new THREE.TextureLoader();
-    
-    // Charger les textures
-    var baseColorTexture = textureLoader.load("assets/lambert2SG_baseColor.png");
-    var normalTexture = textureLoader.load("assets/lambert2SG_normal.png");
-    
-    
-    // Créer la material avec les textures
-    var material = new THREE.MeshLambertMaterial({
-        map: baseColorTexture,
-        normalMap: normalTexture
-        
-    });
-    
-    loader.load( 'assets/green_apple.obj', function ( object ) {
-        object.traverse( function ( child ) {
-            if ( child instanceof THREE.Mesh ) {
-                child.material = material;
-            }
-        } );
-        object.scale.set(10, 10, 10);
-        object.position.set(0, 0, 0);
-        object.receiveShadow = true;
-        object.castShadow = true;
-        window.scene.add( object );
-    } );
+  const objLoader = new OBJLoader();
+  objLoader.load("assets/apple/green_apple.obj", function (object) {
+    const cubeTextureLoader = new THREE.CubeTextureLoader();
+    const envMap = cubeTextureLoader.load([
+      "assets/skybox/interstellar_ft.png",
+      "assets/skybox/interstellar_bk.png",
+      "assets/skybox/interstellar_up.png",
+      "assets/skybox/interstellar_dn.png",
+      "assets/skybox/interstellar_rt.png",
+      "assets/skybox/interstellar_lf.png",
+    ]);
+    const textureLoader = new THREE.TextureLoader();
+    const appleTexture = textureLoader.load("assets/apple/texture_0.png");
 
+    object.traverse(function (child) {
+      if (child instanceof THREE.Mesh) {
+        // Fusionner les sommets identiques
+        child.geometry = mergeVertices(child.geometry);
+        // Recalculer les normales pour un lissage smooth
+        child.geometry.computeVertexNormals();
+        child.material = new THREE.MeshPhongMaterial({
+          color: 0xffffff,
+          envMap: envMap,
+          reflectivity: 0.0,
+          shininess: 100,
+          map: appleTexture,
+          flatShading: false,
+        });
+      }
+    });
+    object.scale.set(5, 5, 5);
+    object.rotation.x -= (90 * Math.PI) / 180;
+    object.name = "apple";
+    scene.add(object);
+    const box = new THREE.Box3().setFromObject(object);
+    const center = box.getCenter(new THREE.Vector3());
+    object.position.sub(center);
+  });
 }
 
 //construire une table pour la poser sur la pomme
-function drawTable(){
-    //todo
+function drawTable() {
+
+
+	//variables
+	var tablewidth;
+	var tableheight;
+	var tabledepht;
+
+	var footwidht;
+	var footheight;
+	var footdepht;
+
+	//base de la table
+	tablewidth = 13;
+	tableheight = 1;
+	tabledepht = 20;
+	const geotablebase = new THREE.BoxGeometry( tablewidth, tableheight, tabledepht );
+	const materialtablebase = new THREE.MeshBasicMaterial( { color: 0x784700 } );
+	const tablebase = new THREE.Mesh( geotablebase, materialtablebase );
+	scene.add( tablebase );
+
+	//pied de la table
+	footwidht = 1;
+	footheight = 15;
+	footdepht = 1;
+	const geotablefoot = new THREE.BoxGeometry(footwidht, footheight, footdepht);
+	const materialtablefoot = new THREE.MeshBasicMaterial( { color: 0x000000});
+	
+	
+	const foot1 = new THREE.Mesh(geotablefoot, materialtablefoot);
+	foot1.position.set(tablewidth/2 - 1, -footheight/2, tabledepht/2 - 1);
+	scene.add(foot1);
+
+	const foot2 = new THREE.Mesh(geotablefoot, materialtablefoot);
+	foot2.position.set(tablewidth/2 - 1, -footheight/2, - tabledepht/2 + 1);
+	scene.add(foot2);
+
+	const foot3 = new THREE.Mesh(geotablefoot, materialtablefoot);
+	foot3.position.set(- tablewidth/2 + 1, -footheight/2, - tabledepht/2 + 1);
+	scene.add(foot3);
+
+	const foot4 = new THREE.Mesh(geotablefoot, materialtablefoot);
+	foot4.position.set(- tablewidth/2 + 1, -footheight/2,  tabledepht/2 - 1);
+	scene.add(foot4);
+
+	const loader = new OBJLoader();
+
+
+
+
+loader.load('assets/table/draps.obj', function (object) {
+
+  object.traverse((child) => {
+    if (child.isMesh) {
+
+      // Recalculer les normales pour que la lumière fonctionne
+      child.geometry.computeVertexNormals();
+
+      // Remplacer le matériau
+      child.material = new THREE.MeshLambertMaterial({
+        color: 0xFFFFFF,
+        side: THREE.DoubleSide // très important pour un drap fin
+      });
+
+    }
+  });
+
+  object.position.set(0, -5, 0);
+  object.scale.set(0.6, 0.6, 0.6);
+
+  table.add(object);
+
+});
+
+
+table.add(tablebase, foot1,foot2,foot3,foot4);
+
+scene.add(table);
+
+//position, scale et rotation
+table.position.set(0,25,0);
+table.rotation.y = 90 * Math.PI / 180;
+
+
 }
 
-function drawClouds(){
-	// Charger les 3 textures une seule fois
-	var textureLoader = new THREE.TextureLoader();
-	var cloudTextures = [
-		textureLoader.load('assets/clouds/clouds1.png'),
-		textureLoader.load('assets/clouds/clouds2.png'),
-		textureLoader.load('assets/clouds/clouds3.png')
-	];
-	
-	// Couleurs disponibles pour les nuages
-	var colors = ['#a7bbc0', '#debf97', '#e3ddc7'];
-	
-	for ( var i = 0; i < 2000; i ++ ) {
-		// Sélectionner aléatoirement une texture pré-chargée pour ce sprite
-		var randomCloudIndex = Math.floor(Math.random() * cloudTextures.length);
-		
-		// Sélectionner aléatoirement une couleur pour ce sprite
-		var randomColorIndex = Math.floor(Math.random() * colors.length);
-		var material = new THREE.SpriteMaterial( { map: cloudTextures[randomCloudIndex]} );
-		material.color.setStyle( colors[randomColorIndex] );
-		
-		var particles = new THREE.Sprite( material ); 
-		var vertex = new THREE.Vector3();
-		
-		vertex.x = 2000 * Math.random() - 1000;
-		vertex.y = 2000 * Math.random() - 1000;
-		vertex.z = 2000 * Math.random() - 1000;
-		
-		particles.scale.set(35, 35, 35);
-		particles.position.x=vertex.x;
-		particles.position.y=vertex.y;
-		particles.position.z=vertex.z;
-		window.scene.add( particles);
-	}
+function drawClouds() {
+  // Charger les 3 textures une seule fois
+  var textureLoader = new THREE.TextureLoader();
+  var cloudTextures = [
+    textureLoader.load("assets/clouds/clouds1.png"),
+    textureLoader.load("assets/clouds/clouds2.png"),
+  ];
+
+  // Couleurs disponibles pour les nuages
+  var colors = ["#a7bbc0", "#debf97", "#e3ddc7"];
+
+  for (var i = 0; i < 2000; i++) {
+    // Sélectionner aléatoirement une texture pré-chargée pour ce sprite
+    var randomCloudIndex = Math.floor(Math.random() * cloudTextures.length);
+
+    // Sélectionner aléatoirement une couleur pour ce sprite
+    var randomColorIndex = Math.floor(Math.random() * colors.length);
+    var material = new THREE.SpriteMaterial({
+      map: cloudTextures[randomCloudIndex],
+    });
+    material.color.setStyle(colors[randomColorIndex]);
+
+    var particles = new THREE.Sprite(material);
+    var vertex = new THREE.Vector3();
+
+    vertex.x = 2000 * Math.random() - 1000;
+    vertex.y = 2000 * Math.random() - 1000;
+    vertex.z = 2000 * Math.random() - 1000;
+
+    particles.scale.set(35, 35, 35);
+    particles.position.x = vertex.x;
+    particles.position.y = vertex.y;
+    particles.position.z = vertex.z;
+    window.scene.add(particles);
+  }
 }
+
 function fillScene() {
-    // LIGHTS
-	window.scene.add( new THREE.AmbientLight( 0x333333 ) );
+  // LIGHTS
+  window.scene.add(new THREE.AmbientLight(0x333333));
 
-	var light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
-	light.position.set( -1300, 700, 1240 );
+  var light = new THREE.DirectionalLight(0xffffff, 0.9);
+  light.position.set(-1300, 700, 1240);
 
-	window.scene.add( light );
+  window.scene.add(light);
 
-	light = new THREE.DirectionalLight( 0xFFFFFF, 0.7 );
-	light.position.set( 1000, -500, -1200 );
+  light = new THREE.DirectionalLight(0xffffff, 0.7);
+  light.position.set(1000, -500, -1200);
 
-	window.scene.add( light );
+  window.scene.add(light);
 
-    // Skybox dans assets/skybox/ avec les 6 faces du cube
-    var cubeLoader = new THREE.CubeTextureLoader().setPath('assets/skybox/');
-    cubeLoader.load(
-        ["interstellar_ft.png", "interstellar_bk.png", "interstellar_up.png", "interstellar_dn.png", "interstellar_rt.png", "interstellar_lf.png"],
-        function(cubeTex){
-            window.scene.background = cubeTex;
-            console.log('Cube skybox loaded');
-        }
+  // Skybox dans assets/skybox/ avec les 6 faces du cube
+  var cubeLoader = new THREE.CubeTextureLoader().setPath("assets/skybox/");
+  cubeLoader.load(
+    [
+      "interstellar_ft.png",
+      "interstellar_bk.png",
+      "interstellar_up.png",
+      "interstellar_dn.png",
+      "interstellar_rt.png",
+      "interstellar_lf.png",
+    ],
+    function (cubeTex) {
+      window.scene.background = cubeTex;
+      console.log("Cube skybox loaded");
+    },
+  );
 
-    );
-    
-
-    drawApple();
-    drawTable();
-    drawClouds();
+  drawApple();
+  drawTable();
+  drawClouds();
 }
 
 function init() {
-    var canvasWidth = 846;
-    var canvasHeight = 494;
-    var canvasRatio = canvasWidth / canvasHeight;
-    // LIGHTS
-     window.scene.add( new THREE.AmbientLight( 0xffffff, 0.8 ) );
-     var directionalLight = new THREE.DirectionalLight( 0xffffff, 1 );
-     directionalLight.position.set( 100, 200, 100 );
-     window.scene.add( directionalLight );
+  var canvasWidth = 846;
+  var canvasHeight = 494;
+  var canvasRatio = canvasWidth / canvasHeight;
+  // LIGHTS
+  window.scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+  var directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+  directionalLight.position.set(100, 200, 100);
+  window.scene.add(directionalLight);
 
-    // RENDERER
-    renderer = new THREE.WebGLRenderer( { antialias: true } );
-    renderer.gammaInput = true;
-    renderer.gammaOutput = true;
-    renderer.setSize(canvasWidth, canvasHeight);
-    renderer.setClearColor( 0xFFFFFF, 1 );
+  // RENDERER
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.gammaInput = true;
+  renderer.gammaOutput = true;
+  renderer.setSize(canvasWidth, canvasHeight);
+  renderer.setClearColor(0xffffff, 1);
+
+  // CAMERA
+  camera = new THREE.PerspectiveCamera(45, canvasRatio, 1, 4000);
+  camera.position.set(0, 15, 100);
+  // CONTROLS
+  cameraControls = new OrbitControls(camera, renderer.domElement);
+  cameraControls.target.set(0, 0, 0);
+}
+function setupGUI() {
+  var gui = new dat.GUI();
+
+  // Button to set camera to 0, 15, 100 position
+  var cameraFolder = gui.addFolder("Camera");
+  cameraFolder
+    .add(
+      {
+        reset: function () {
+          camera.position.set(0, 15, 100);
+        },
+      },
+      "reset",
+    )
+    .name("Reset Position");
 
 
-
-    // CAMERA
-    camera = new THREE.PerspectiveCamera( 45, canvasRatio, 1, 4000 );
-    camera.position.set( -200, 200, -150 );
-    // CONTROLS
-    cameraControls = new OrbitControls( camera, renderer.domElement );
-    cameraControls.target.set(0,0,0);
+  //rotate the apple 360 degrees on the z axis
+  var appleFolder = gui.addFolder("Apple");
+  appleFolder
+    .add(
+      {
+        rotate: function () {
+          var apple = window.scene.getObjectByName("apple");
+          if (apple) {
+            new TWEEN.Tween(apple.rotation)
+              .to({ z: apple.rotation.z + 2 * Math.PI }, 2000)
+              .easing(TWEEN.Easing.Quadratic.InOut)
+              .start();
+          }
+        },
+      },
+      "rotate",
+    )
+    .name("Twist");
 }
 
 function animate() {
-    requestAnimationFrame(animate);
-    render();
+  requestAnimationFrame(animate);
+  render();
 }
 
 function render() {
-    var delta = clock.getDelta();
-    cameraControls.update(delta);
-    renderer.render( window.scene, camera);
+  var delta = timer.getDelta();
+  cameraControls.update(delta);
+  TWEEN.update();
+  renderer.render(window.scene, camera);
 }
 
 // Ajout du rendu à la page web
 function addToDOM() {
-    var container = document.getElementById("webGL");
-    container.appendChild( renderer.domElement );
+  var container = document.getElementById("webGL");
+  container.appendChild(renderer.domElement);
 }
-
 
 init();
 fillScene();
+setupGUI();
 animate();
-addToDOM()
-
+addToDOM();
