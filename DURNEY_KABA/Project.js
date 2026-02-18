@@ -48,8 +48,14 @@ function fillScene() {
 }
 
 function createLeaves() {
-    // Les feuilles sont toutes les mêmes. On peut utiliser un rectangle pour les modéliser.
-
+	
+    var geometry = new THREE.PlaneGeometry( 200, 200 );
+    var textureLoader = new THREE.TextureLoader();
+    var texture = textureLoader.load('feuille.png');
+    var material = new THREE.MeshPhongMaterial( { map: texture, side: THREE.DoubleSide, transparent: true } );
+    var plane = new THREE.Mesh( geometry, material );
+    plane.position.set( 0, 0, 0 );
+    window.scene.add( plane );
 }
 
 function createBranch() {
