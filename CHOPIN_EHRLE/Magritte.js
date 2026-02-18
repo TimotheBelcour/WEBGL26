@@ -48,11 +48,12 @@ function drawApple() {
         child.material = new THREE.MeshPhongMaterial({
           color: 0xffffff,
           envMap: envMap,
-          reflectivity: 0.0,
+          reflectivity: 0.5,
           shininess: 100,
           map: appleTexture,
-          flatShading: false,
         });
+        child.castShadow = true;
+        child.receiveShadow = true;
       }
     });
     object.scale.set(5, 5, 5);
@@ -67,84 +68,82 @@ function drawApple() {
 
 //construire une table pour la poser sur la pomme
 function drawTable() {
+  //base de la table
+  tablewidth = 13;
+  tableheight = 1;
+  tabledepht = 20;
+  const geotablebase = new THREE.BoxGeometry(
+    tablewidth,
+    tableheight,
+    tabledepht,
+  );
+  const materialtablebase = new THREE.MeshPhongMaterial({ color: 0x784700 });
+  const tablebase = new THREE.Mesh(geotablebase, materialtablebase);
+  scene.add(tablebase);
 
+  //pied de la table
+  footwidht = 1;
+  footheight = 25;
+  footdepht = 1;
+  const geotablefoot = new THREE.BoxGeometry(footwidht, footheight, footdepht);
+  const materialtablefoot = new THREE.MeshPhongMaterial({ color: 0x000000 });
 
+  const foot1 = new THREE.Mesh(geotablefoot, materialtablefoot);
+  foot1.position.set(tablewidth / 2 - 1, -footheight / 2, tabledepht / 2 - 1);
+  scene.add(foot1);
 
+  const foot2 = new THREE.Mesh(geotablefoot, materialtablefoot);
+  foot2.position.set(tablewidth / 2 - 1, -footheight / 2, -tabledepht / 2 + 1);
+  scene.add(foot2);
 
-	//base de la table
-	tablewidth = 13;
-	tableheight = 1;
-	tabledepht = 20;
-	const geotablebase = new THREE.BoxGeometry( tablewidth, tableheight, tabledepht );
-	const materialtablebase = new THREE.MeshBasicMaterial( { color: 0x784700 } );
-	const tablebase = new THREE.Mesh( geotablebase, materialtablebase );
-	scene.add( tablebase );
+  const foot3 = new THREE.Mesh(geotablefoot, materialtablefoot);
+  foot3.position.set(-tablewidth / 2 + 1, -footheight / 2, -tabledepht / 2 + 1);
+  scene.add(foot3);
 
-	//pied de la table
-	footwidht = 1;
-	footheight = 25;
-	footdepht = 1;
-	const geotablefoot = new THREE.BoxGeometry(footwidht, footheight, footdepht);
-	const materialtablefoot = new THREE.MeshBasicMaterial( { color: 0x000000});
-	
-	
-	const foot1 = new THREE.Mesh(geotablefoot, materialtablefoot);
-	foot1.position.set(tablewidth/2 - 1, -footheight/2, tabledepht/2 - 1);
-	scene.add(foot1);
+  const foot4 = new THREE.Mesh(geotablefoot, materialtablefoot);
+  foot4.position.set(-tablewidth / 2 + 1, -footheight / 2, tabledepht / 2 - 1);
+  scene.add(foot4);
 
-	const foot2 = new THREE.Mesh(geotablefoot, materialtablefoot);
-	foot2.position.set(tablewidth/2 - 1, -footheight/2, - tabledepht/2 + 1);
-	scene.add(foot2);
+  const loader = new OBJLoader();
 
-	const foot3 = new THREE.Mesh(geotablefoot, materialtablefoot);
-	foot3.position.set(- tablewidth/2 + 1, -footheight/2, - tabledepht/2 + 1);
-	scene.add(foot3);
+  loader.load("assets/table/draps.obj", function (object) {
+    object.traverse((child) => {
+      if (child.isMesh) {
+        // Recalculer les normales pour que la lumière fonctionne
+        child.geometry.computeVertexNormals();
 
-	const foot4 = new THREE.Mesh(geotablefoot, materialtablefoot);
-	foot4.position.set(- tablewidth/2 + 1, -footheight/2,  tabledepht/2 - 1);
-	scene.add(foot4);
+        // Remplacer le matériau
+        child.material = new THREE.MeshLambertMaterial({
+          color: 0xffffff,
+          side: THREE.DoubleSide, // très important pour un drap fin
 
-	const loader = new OBJLoader();
+        });
+      }
+    });
 
-
-
-
-loader.load('assets/table/draps.obj', function (object) {
-
-  object.traverse((child) => {
-    if (child.isMesh) {
-
-      // Recalculer les normales pour que la lumière fonctionne
-      child.geometry.computeVertexNormals();
-
-      // Remplacer le matériau
-      child.material = new THREE.MeshLambertMaterial({
-        color: 0xFFFFFF,
-        side: THREE.DoubleSide // très important pour un drap fin
-      });
-
-    }
+    object.position.set(0, -5, 0);
+    object.scale.set(0.6, 0.6, 0.6);
+    table.name = "table";
+    table.add(object);
   });
 
-  object.position.set(0, -5, 0);
-  object.scale.set(0.6, 0.6, 0.6);
-  table.name = "table";
-  table.add(object);
+  table.add(tablebase, foot1, foot2, foot3, foot4);
 
-});
+  scene.add(table);
 
+  
 
-table.add(tablebase, foot1,foot2,foot3,foot4);
-
-scene.add(table);
-
-//position, scale et rotation
-table.position.set(0,25,0);
-table.rotation.y = 90 * Math.PI / 180;
-
-
+  //position, scale et rotation
+  table.position.set(0, 25, 3);
+  table.rotation.y = (100 * Math.PI) / 180;
+  table.rotation.z = (13 * Math.PI) / 180;
+  table.traverse(function (child) {
+    if (child instanceof THREE.Mesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+    }
+  });
 }
-
 
 function drawClouds() {
   // Charger les 3 textures une seule fois
@@ -185,17 +184,25 @@ function drawClouds() {
 
 function fillScene() {
   // LIGHTS
-  window.scene.add(new THREE.AmbientLight(0x333333));
+  window.scene.add(new THREE.AmbientLight(0x666666));
 
-  var light = new THREE.DirectionalLight(0xffffff, 0.9);
+  var light = new THREE.SpotLight(0xffffff, 1e7);
   light.position.set(-1300, 700, 1240);
+  light.target.position.set(0, 0, 0);
 
   window.scene.add(light);
 
-  light = new THREE.DirectionalLight(0xffffff, 0.7);
-  light.position.set(1000, -500, -1200);
-
-  window.scene.add(light);
+  //shadows
+  renderer.shadowMap.enabled = true;
+  light.castShadow = true;
+  light.shadow.mapSize.width = 1024; //largeur de la map
+  light.shadow.mapSize.height = 1024; //hauteur de la map
+  light.shadow.camera.near = 0.5; // dimension near du Z-buffer
+  light.shadow.camera.far = 5000; // dimension far du Z-buffer
+  light.shadow.camera.fov = 120; // augmenter le champ de vue du shadow camera
+  //Create a helper for the shadow camera (optional)
+  var helper = new THREE.CameraHelper(light.shadow.camera);
+  scene.add(helper);
 
   // Skybox dans assets/skybox/ avec les 6 faces du cube
   var cubeLoader = new THREE.CubeTextureLoader().setPath("assets/skybox/");
@@ -223,11 +230,6 @@ function init() {
   var canvasWidth = 846;
   var canvasHeight = 494;
   var canvasRatio = canvasWidth / canvasHeight;
-  // LIGHTS
-  window.scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-  var directionalLight = new THREE.DirectionalLight(0xffffff, 1);
-  directionalLight.position.set(100, 200, 100);
-  window.scene.add(directionalLight);
 
   // RENDERER
   renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -259,17 +261,21 @@ function setupGUI() {
     )
     .name("Reset Position");
 
-
-  //rotate the apple 360 degrees on the z axis
+  //rotate the apple and the table 360 degrees on the z axis
   var appleFolder = gui.addFolder("Animation");
   appleFolder
     .add(
       {
         rotate: function () {
           var apple = window.scene.getObjectByName("apple");
-          if (apple) {
+          var table = window.scene.getObjectByName("table");
+          if (apple && table) {
             new TWEEN.Tween(apple.rotation)
               .to({ z: apple.rotation.z + 2 * Math.PI }, 2000)
+              .easing(TWEEN.Easing.Quadratic.InOut)
+              .start();
+            new TWEEN.Tween(table.rotation)
+              .to({ y: table.rotation.y + 2 * Math.PI }, 2000)
               .easing(TWEEN.Easing.Quadratic.InOut)
               .start();
           }
@@ -279,21 +285,23 @@ function setupGUI() {
     )
     .name("Twist");
 
-    //augmente la hauteur des pieds de la table
-    //slider to scale the apple from 0.1 to 10
-    appleFolder
-    .add( {
-      grow: 1,
-    }, "grow", 1, 10 )
-    .onChange( function ( value ) {
+  //augmente la hauteur des pieds de la table
+  //slider to scale the apple from 0.1 to 10
+  appleFolder
+    .add(
+      {
+        grow: 1,
+      },
+      "grow",
+      1,
+      10,
+    )
+    .onChange(function (value) {
       var table = window.scene.getObjectByName("table");
-      if ( table ) {
-        table.position.y = 25+value;
+      if (table) {
+        table.position.y = 25 + value;
       }
-    } );
-    
-    
-    
+    });
 }
 
 function animate() {
