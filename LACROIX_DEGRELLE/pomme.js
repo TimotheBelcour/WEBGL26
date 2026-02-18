@@ -28,7 +28,7 @@ window.scene.environment = skybox;
 function drawPlanche() {
 
 	var crate = new THREE.TextureLoader().load( './texture/bois.jpg' );
-	var geometry = new THREE.BoxGeometry( 400, 20, 100 ); 
+	var geometry = new THREE.BoxGeometry( 400, 20, 250 ); 
 	var material = new THREE.MeshPhongMaterial( { normalMap: crate, color: 0x8B4513 } ); 
 	var planche = new THREE.Mesh( geometry, material );
 	window.scene.add( planche ) ;
