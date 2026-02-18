@@ -1,13 +1,13 @@
 - [ ] Esthetisme
 - [ ] Mise en page de la page web
 - [ ] Paragraphe(s) d'explications techniques
-- [ ] Légèreté du dossier (<3Mo)
-- [ ] Géométrie
-- [ ] Couleur
+- [X] Légèreté du dossier (<3Mo)
+- [X] Géométrie
+- [X] Couleur
 - [ ] Transparence
 - [ ] Eclairage
 - [ ] Ombres portées
-- [ ] Position de la caméra
+- [X] Position de la caméra
 - [ ] Brouillard
 - [ ] Effet miroir
 - [ ] Texture classique

@@ -1,0 +1,162 @@
+import * as THREE from 'three';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {dat} from './../lib/dat.gui.min.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+function init() {
+    // 1. Création de la scène
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87CEEB); // Bleu ciel clair
+
+    // 2. Caméra (vue de face comme le tableau)
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 5, 15);
+    camera.lookAt(0, 5, 0);
+
+    // 3. Renderer (le moteur de rendu)
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // Ajout du contrôle à la souris
+    const controls = new OrbitControls(camera, renderer.domElement);
+
+    // --- CRÉATION DES ÉLÉMENTS DU TABLEAU ---
+    
+    // Le Sol / Terrasse (couleur saumon)
+    const groundGeometry = new THREE.PlaneGeometry(25, 10);
+    const groundMaterial = new THREE.MeshBasicMaterial({ color: 0xE3A081 });
+    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+    ground.rotation.x = -Math.PI / 2; // On l'allonge à l'horizontale
+    scene.add(ground);
+
+    // La Piscine (bleu)
+    const poolGeometry = new THREE.PlaneGeometry(25, 8);
+    const poolMaterial = new THREE.MeshBasicMaterial({ color: 0x3081A3 }); // bleu plus foncé que le ciel
+    const pool = new THREE.Mesh(poolGeometry, poolMaterial);
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = -0.1; // Légèrement sous le sol pour éviter le clignotement
+    pool.position.z = 9;    // Placée devant la terrasse
+    scene.add(pool);
+
+    // La Maison (Bâtiment rose/saumon)
+    const houseGeometry = new THREE.BoxGeometry(10, 5, 0.5); // Largeur, Hauteur, Épaisseur
+    const houseMaterial = new THREE.MeshBasicMaterial({ color: 0xDB856D }); // couleur plus foncé que la terrasse
+    const house = new THREE.Mesh(houseGeometry, houseMaterial);
+
+    house.position.set(2, 2.5, -4.5); // On la place au fond de la terrasse
+    scene.add(house);
+
+    // Plongeoir
+    const divingBoardGeo = new THREE.BoxGeometry(1, 0.2, 6);
+    const divingBoardMat = new THREE.MeshBasicMaterial({ color: 0xF1C40F }); // Jaune vif
+    const divingBoard = new THREE.Mesh(divingBoardGeo, divingBoardMat);
+
+    divingBoard.position.set(2, 1, 13); // Positionné sur le bord droit
+    scene.add(divingBoard);
+
+    // PALMIER 1 (Celui de Droite)
+    const trunkGeo = new THREE.CylinderGeometry(0.1, 0.1, 8);
+    const trunkMat = new THREE.MeshBasicMaterial({ color: 0xBE9B7B });
+    
+    const palmTrunk1 = new THREE.Mesh(trunkGeo, trunkMat);
+    palmTrunk1.position.set(8.5, 4, -6); 
+    scene.add(palmTrunk1);
+
+    const leaves1 = new THREE.Group();
+    const leafGeo = new THREE.ConeGeometry(0.5, 1.5, 5); // Tes dimensions exactes
+    const leafMat = new THREE.MeshBasicMaterial({ color: 0x2D5A27 });
+
+    for (let i = 0; i < 8; i++) {
+        const leaf = new THREE.Mesh(leafGeo, leafMat);
+        leaf.rotation.z = (Math.PI / 4) * i; 
+        leaf.rotation.x = 2;
+        leaves1.add(leaf);
+    }
+    leaves1.position.set(8.5, 8, -6); // Position des feuilles sur le tronc de droite 
+    scene.add(leaves1);
+    
+
+
+    // PALMIER 2 (Celui de Gauche - Le clone)
+    
+    // On clone le tronc du premier et on le décale à gauche (X = 5)
+    const palmTrunk2 = palmTrunk1.clone();
+    palmTrunk2.position.set(6.5, 4, -6); // a gauche du premier derrière la maison
+    scene.add(palmTrunk2);
+
+    // On clone les feuilles du premier
+    const leaves2 = leaves1.clone();
+    leaves2.position.set(6.5, 8, -6); // Position des feuilles sur le tronc de gauche 
+    scene.add(leaves2);
+
+
+    // --- GROUPE FENÊTRE (Baie vitrée gauche) ---
+    const windowGroup = new THREE.Group();
+
+    // 1. La Vitre (Le fond sombre)
+    // On fait une vitre de 12 unités de large et 4 de haut
+    const glassGeo = new THREE.PlaneGeometry(12, 5);
+    const glassMat = new THREE.MeshBasicMaterial({ 
+        color: 0x2C3E50, 
+        transparent: true, 
+        opacity: 0.8 
+    });
+    const glass = new THREE.Mesh(glassGeo, glassMat);
+    windowGroup.add(glass);
+
+    // 2. Le Matériau du cadre (Blanc)
+    const frameMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+
+    // 3. Les bordures Horizontales (Haut et Bas)
+    const horizontalGeo = new THREE.BoxGeometry(12, 0.15, 0.15); // Un peu plus large que la vitre (6.2)
+    
+    const topFrame = new THREE.Mesh(horizontalGeo, frameMat);
+    topFrame.position.y = 2.5; // Tout en haut (Hauteur/2)
+    windowGroup.add(topFrame);
+
+    const bottomFrame = new THREE.Mesh(horizontalGeo, frameMat);
+    bottomFrame.position.y = -2.5; // Tout en bas
+    windowGroup.add(bottomFrame);
+
+    // 4. Les bordures Verticales (Gauche, Droite et les 2 séparateurs)
+    // Pour couper en 6 parties égales une largeur de 12
+    const verticalGeo = new THREE.BoxGeometry(0.15, 5, 0.1);
+    const positionsX = [-6, -4, -2, 0, 2, 4, 6]; 
+
+    positionsX.forEach(posX => {
+        const bar = new THREE.Mesh(verticalGeo, frameMat);
+        bar.position.set(posX, 0, 0);
+        windowGroup.add(bar);
+    });
+
+    // 5. Placement final sur la maison
+    // On place le groupe devant la partie gauche de la maison
+    windowGroup.position.set(-5, 2.5, -4.2); 
+    scene.add(windowGroup);
+
+    // Chargement de la texture (utiliser une image de splash en PNG transparent)
+    const loader = new THREE.TextureLoader();
+    const splashTexture = loader.load('Splash.png');
+
+    const spriteMaterial = new THREE.SpriteMaterial({ 
+    map: splashTexture,
+    transparent: true, 
+    alphaTest: 0.5    
+    });
+
+    const splash = new THREE.Sprite(spriteMaterial);
+    splash.scale.set(3, 3, 1);
+    splash.position.set(2, 1, 9); // Juste au bout du plongeoir
+    scene.add(splash);
+
+    // --- BOUCLE D'ANIMATION ---
+    function animate() {
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+    }
+    animate();
+}
+
+init();
