@@ -48,20 +48,12 @@ function fillScene() {
 
 function createLeaves() {
     // Les feuilles sont toutes les mêmes. On peut utiliser un rectangle pour les modéliser.
-    var geometry = new THREE.PlaneGeometry( 200, 200 );
-    var material = new THREE.MeshPhongMaterial( { color: 0x00FF00, side: THREE.DoubleSide } );
-    var plane = new THREE.Mesh( geometry, material );
-    plane.position.set( 0, -160, 0 );
-    window.scene.add( plane );
+
 }
 
 function createBranch() {
     // Simple tige composée de plusieurs cylindres
-    var geometry = new THREE.CylinderGeometry( 10, 10, 200, 32 );
-    var material = new THREE.MeshPhongMaterial( { color: 0x8B4513 } );
-    var cylinder = new THREE.Mesh( geometry, material );
-    cylinder.position.set( 0, -60, 0 );
-    window.scene.add( cylinder );
+
 }
 
 function createBottle(){
