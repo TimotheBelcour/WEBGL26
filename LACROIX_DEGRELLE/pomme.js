@@ -48,6 +48,27 @@ function drawPomme() {
 	window.scene.add( pomme ) ;
 }
 
+function drawVerre() {
+	const loader = new OBJLoader();
+	loader.load('./objet/verre.obj', function (object) {
+		object.traverse(function (child) {
+			if (child instanceof THREE.Mesh) {
+				child.material = new THREE.MeshPhongMaterial({ 
+					envMap: skybox,
+					color: 0xffffff,
+					shininess: 100,
+				});
+			}
+		});
+		object.scale.set(2,2,2);
+		object.position.set(50, 0, 50);
+		object.rotation.x = -Math.PI / 2;
+
+		window.scene.add(object);
+	});
+
+}
+
 function init() {
 	var canvasWidth = 846;
 	var canvasHeight = 494;
@@ -101,5 +122,6 @@ function addToDOM() {
 init();
 drawPlanche();
 drawPomme();
+drawVerre();
 animate();
 addToDOM()
