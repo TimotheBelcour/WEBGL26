@@ -13,12 +13,12 @@ import {Coordinates} from './../lib/Coordinates.js';
 var cameraControls;
 var clock = new THREE.Clock();
 
-function drawSphere() {
+function drawPlanche() {
 
-	var crate = new THREE.TextureLoader().load( 'bois.jpg' );
-	const geometry = new THREE.BoxGeometry( 400, 20, 100 ); 
-	const material = new THREE.MeshBasicMaterial( { map: crate } ); 
-	const planche = new THREE.Mesh( geometry, material );
+	var crate = new THREE.TextureLoader().load( './texture/bois.jpg' );
+	var geometry = new THREE.BoxGeometry( 400, 20, 100 ); 
+	var material = new THREE.MeshPhongMaterial( { normalMap: crate, color: 0x8B4513 } ); 
+	var planche = new THREE.Mesh( geometry, material );
 	window.scene.add( planche ) ;
 
 }
@@ -28,7 +28,11 @@ function init() {
 	var canvasHeight = 494;
 	var canvasRatio = canvasWidth / canvasHeight;
 	// LIGHTS
-	 window.scene.add( new THREE.AmbientLight( 0x222222 ) );
+	 //window.scene.add( new THREE.AmbientLight( 0xffffff, 0.6 ) );
+	 var directionalLight = new THREE.DirectionalLight( 0xffffff, 1.4 );
+	 directionalLight.position.set( 100, 100, 50 );
+	 window.scene.add( directionalLight );
+	 
 
 	// RENDERER
 
@@ -70,6 +74,6 @@ function addToDOM() {
 
 
 init();
-drawSphere();
+drawPlanche();
 animate();
 addToDOM()
