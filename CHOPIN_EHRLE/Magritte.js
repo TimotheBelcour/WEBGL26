@@ -175,7 +175,9 @@ function setupGUI() {
     )
     .name("Reset Position");
 
+
   //rotate the apple 360 degrees on the z axis
+  var appleFolder = gui.addFolder("Apple");
   appleFolder
     .add(
       {
