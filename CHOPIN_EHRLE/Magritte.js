@@ -14,6 +14,13 @@ import { Coordinates } from "./../lib/Coordinates.js";
 
 var cameraControls;
 var timer = new THREE.Timer();
+//variables
+var tablewidth;
+var tableheight;
+var tabledepht;
+var footwidht;
+var footheight;
+var footdepht;
 const table = new THREE.Group();
 
 //charger l'item 3D green_apple.obj
@@ -62,14 +69,7 @@ function drawApple() {
 function drawTable() {
 
 
-	//variables
-	var tablewidth;
-	var tableheight;
-	var tabledepht;
 
-	var footwidht;
-	var footheight;
-	var footdepht;
 
 	//base de la table
 	tablewidth = 13;
@@ -82,7 +82,7 @@ function drawTable() {
 
 	//pied de la table
 	footwidht = 1;
-	footheight = 15;
+	footheight = 25;
 	footdepht = 1;
 	const geotablefoot = new THREE.BoxGeometry(footwidht, footheight, footdepht);
 	const materialtablefoot = new THREE.MeshBasicMaterial( { color: 0x000000});
@@ -128,7 +128,7 @@ loader.load('assets/table/draps.obj', function (object) {
 
   object.position.set(0, -5, 0);
   object.scale.set(0.6, 0.6, 0.6);
-
+  table.name = "table";
   table.add(object);
 
 });
@@ -144,6 +144,7 @@ table.rotation.y = 90 * Math.PI / 180;
 
 
 }
+
 
 function drawClouds() {
   // Charger les 3 textures une seule fois
@@ -260,7 +261,7 @@ function setupGUI() {
 
 
   //rotate the apple 360 degrees on the z axis
-  var appleFolder = gui.addFolder("Apple");
+  var appleFolder = gui.addFolder("Animation");
   appleFolder
     .add(
       {
@@ -277,6 +278,22 @@ function setupGUI() {
       "rotate",
     )
     .name("Twist");
+
+    //augmente la hauteur des pieds de la table
+    //slider to scale the apple from 0.1 to 10
+    appleFolder
+    .add( {
+      grow: 1,
+    }, "grow", 1, 10 )
+    .onChange( function ( value ) {
+      var table = window.scene.getObjectByName("table");
+      if ( table ) {
+        table.position.y = 25+value;
+      }
+    } );
+    
+    
+    
 }
 
 function animate() {
