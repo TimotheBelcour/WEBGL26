@@ -23,14 +23,10 @@ window.scene.background = skybox;
 window.scene.fog = new THREE.FogExp2( 0xFFFFFF, 0.00025 );
 window.scene.environment = skybox;
 
-
-
-
-
 function drawPlanche() {
 
 	var crate = new THREE.TextureLoader().load( './texture/bois.jpg' );
-	var geometry = new THREE.BoxGeometry( 400, 20, 250 ); 
+	var geometry = new THREE.BoxGeometry( 400, 20, 100 ); 
 	var material = new THREE.MeshPhongMaterial( { normalMap: crate, color: 0x8B4513 } ); 
 	var planche = new THREE.Mesh( geometry, material );
 	window.scene.add( planche ) ;
@@ -46,6 +42,27 @@ function drawPomme() {
 	var pomme = new THREE.Mesh( geometry, material );
 	pomme.position.set(0, 30, 0);
 	window.scene.add( pomme ) ;
+}
+
+function drawVerre() {
+	const loader = new OBJLoader();
+	loader.load('./objet/verre.obj', function (object) {
+		object.traverse(function (child) {
+			if (child instanceof THREE.Mesh) {
+				child.material = new THREE.MeshPhongMaterial({ 
+					envMap: skybox,
+					color: 0xffffff,
+					shininess: 100,
+				});
+			}
+		});
+		object.scale.set(2,2,2);
+		object.position.set(50, 0, 50);
+		object.rotation.x = -Math.PI / 2;
+
+		window.scene.add(object);
+	});
+
 }
 
 function init() {
@@ -71,7 +88,7 @@ function init() {
 
 	// CAMERA
 	camera = new THREE.PerspectiveCamera( 45, canvasRatio, 1, 4000 );
-	camera.position.set( -200, 200, -150 );
+	camera.position.set(0, 120, 300 );
 	// CONTROLS
 	cameraControls = new OrbitControls( camera, renderer.domElement );
 	cameraControls.target.set(0,0,0);
@@ -97,9 +114,20 @@ function addToDOM() {
 	container.appendChild( renderer.domElement );
 }
 
+function setupGUI(){
+	var gui = new dat.GUI();
+	// Button to set camera to 0, 120, 300 position
+	var cameraFolder = gui.addFolder('Camera');
+	cameraFolder.add({reset: function() {
+		camera.position.set(0, 120, 300);
+	}}, 'reset').name('Set Position');
+}
+
 
 init();
 drawPlanche();
 drawPomme();
+drawVerre();
 animate();
-addToDOM()
+addToDOM();
+setupGUI();
