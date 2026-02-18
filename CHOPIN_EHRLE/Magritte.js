@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import {dat} from './../lib/dat.gui.min.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
@@ -16,7 +17,7 @@ var timer = new THREE.Timer();
 //charger l'item 3D green_apple.obj
 function drawApple() {
     const objLoader = new OBJLoader();
-    objLoader.load("assets/green_apple.obj", function (object) {
+    objLoader.load("assets/apple/green_apple.obj", function (object) {
       const cubeTextureLoader = new THREE.CubeTextureLoader();
         const envMap = cubeTextureLoader.load([
             "assets/skybox/interstellar_ft.png",
@@ -26,18 +27,27 @@ function drawApple() {
             "assets/skybox/interstellar_rt.png",
             "assets/skybox/interstellar_lf.png",
         ]);
+        const textureLoader = new THREE.TextureLoader();
+        const appleTexture = textureLoader.load("assets/apple/texture_0.png");
 
         object.traverse(function (child) {
             if (child instanceof THREE.Mesh) {
+                // Fusionner les sommets identiques
+                child.geometry = mergeVertices(child.geometry);
+                // Recalculer les normales pour un lissage smooth
                 child.geometry.computeVertexNormals();
                 child.material = new THREE.MeshPhongMaterial({
                     color: 0xffffff,
                     envMap: envMap,
                     reflectivity: 0.0,
                     shininess: 100,
+                    map: appleTexture,
+                    flatShading: false,
                 });
             }
         });
+        object.scale.set(5, 5, 5);
+        object.rotation.x -= 90 * Math.PI / 180;
         scene.add(object);
         const box = new THREE.Box3().setFromObject(object);
         const center = box.getCenter(new THREE.Vector3());
@@ -57,7 +67,6 @@ function drawClouds(){
 	var cloudTextures = [
 		textureLoader.load('assets/clouds/clouds1.png'),
 		textureLoader.load('assets/clouds/clouds2.png'),
-		textureLoader.load('assets/clouds/clouds3.png')
 	];
 	
 	// Couleurs disponibles pour les nuages
@@ -138,10 +147,10 @@ function init() {
 
     // CAMERA
     camera = new THREE.PerspectiveCamera( 45, canvasRatio, 1, 4000 );
-    camera.position.set( -200, 200, -150 );
+    camera.position.set( 0, 15, 100 );
     // CONTROLS
     cameraControls = new OrbitControls( camera, renderer.domElement );
-    cameraControls.target.set(0,0,0);
+    cameraControls.target.set(0, 0, 0);
 }
 
 function animate() {
