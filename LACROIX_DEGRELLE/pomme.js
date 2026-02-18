@@ -1,13 +1,4 @@
-"use strict"; // good practice - see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode
-////////////////////////////////////////////////////////////////////////////////
-// Fixing Incorrect JavaScript exercise
-////////////////////////////////////////////////////////////////////////////////
-// Your task is to find the syntax errors in this Javacript
-// until it shows the the Gold Cube!
-// WebGL is not supported in Internet Explorer
-// There are 3 syntax errors in this code
-////////////////////////////////////////////////////////////////////////////////
-/*global THREE, Coordinates, $, document, window*/
+"use strict";
 import * as THREE from 'three';
 
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
