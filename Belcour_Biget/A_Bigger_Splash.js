@@ -77,8 +77,6 @@ function init() {
     leaves1.position.set(8.5, 8, -6); // Position des feuilles sur le tronc de droite 
     scene.add(leaves1);
     
-
-
     // PALMIER 2 (Celui de Gauche - Le clone)
     
     // On clone le tronc du premier et on le décale à gauche (X = 5)
@@ -135,6 +133,37 @@ function init() {
     // On place le groupe devant la partie gauche de la maison
     windowGroup.position.set(-5, 2.5, -4.2); 
     scene.add(windowGroup);
+
+    //Création de l'herbe
+    const grassGroup = new THREE.Group();
+    const bladeGeo = new THREE.CylinderGeometry(0.005, 0.02, 1); // Très fin en haut, un peu plus large en bas
+    const bladeMat = new THREE.MeshBasicMaterial({ color: 0x1A3C15 }); // Vert très foncé
+
+    // On augmente le nombre à 300 pour créer de la densité
+    for (let i = 0; i < 700; i++) {
+        const blade = new THREE.Mesh(bladeGeo, bladeMat);
+        
+        // 1. Dispersion en longueur (X)
+        const posX = (Math.random() - 0.5) * 5; // Ajusté pour la largeur du mur rose
+        
+        // 2. Dispersion en PROFONDEUR (Z) - C'est ça qui donne l'épaisseur
+        const posZ = (Math.random() - 0.5) * 0.4; // Épaisseur de la touffe
+        
+        // 3. Hauteur IRRÉGULIÈRE (Y)
+        const scaleY = 0.2 + Math.random() * 0.6;
+        blade.scale.set(1, scaleY, 1);
+        
+        // Positionnement (On centre le groupe devant le mur rose)
+        // x: 4.5 (centre du mur rose), y: base au sol, z: collé au mur
+        blade.position.set(3.5 + posX, scaleY / 2, -4.2 + posZ);
+        
+        // 4. Inclinaison aléatoire (pour le côté "sauvage")
+        blade.rotation.x = (Math.random() - 0.5) * 0.3;
+        blade.rotation.z = (Math.random() - 0.5) * 0.3;
+        
+        grassGroup.add(blade);
+    }
+    scene.add(grassGroup);
 
     // Chargement de la texture (utiliser une image de splash en PNG transparent)
     const loader = new THREE.TextureLoader();
