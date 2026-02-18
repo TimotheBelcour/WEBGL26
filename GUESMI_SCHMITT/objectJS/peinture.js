@@ -16,13 +16,13 @@ function fillScene() {
     const scene = window.scene;
     
     // Lumières : ambiance sombre + bougie
-    const ambientLight = new THREE.AmbientLight(0x222222, 0.4);
+    const ambientLight = new THREE.AmbientLight(0xFFFFFF, 0.4);
     scene.add(ambientLight);
 
     
     // Matériaux
-    const stoneMaterial = new THREE.MeshLambertMaterial({ color: 0x505050 });
-    const woodMaterial = new THREE.MeshLambertMaterial({ color: 0x8b4513 });
+    const stoneMaterial = new THREE.MeshLambertMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide });
+    const woodMaterial = new THREE.MeshLambertMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide });
     
     // Table
     const tableGeo = new THREE.BoxGeometry(12, 1, 8);
