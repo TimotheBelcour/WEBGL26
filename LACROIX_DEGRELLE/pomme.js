@@ -13,6 +13,15 @@ import {Coordinates} from './../lib/Coordinates.js';
 var cameraControls;
 var clock = new THREE.Clock();
 
+// skybox
+scene.background = new THREE.CubeTextureLoader()
+    .setPath( 'skybox/')
+    .load( ['px.png', 'nx.png',
+            'py.png', 'ny.png',
+            'pz.png', 'nz.png']);
+
+
+
 function drawPlanche() {
 
 	var crate = new THREE.TextureLoader().load( './texture/bois.jpg' );
