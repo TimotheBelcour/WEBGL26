@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <title>Projets Web GL 2025-2026</title>
+    <meta charset="utf8">
+    <link rel="stylesheet" href="style.css">
+    <script></script>
+
+</head>
+
+<body>
+    <h1>Projets Web GL 2025-2026</h1>
+    <h2> D.Guesmi & L.Schmitt</h2>
+    <h2> R4-13 . PF Villard</h2>
+
+    <!-- API importe du site de Three.js -->
+    <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+    <script type="importmap">
+{
+"imports": {
+"three": "https://threejs.org/build/three.module.js",
+"three/addons/": "https://threejs.org/examples/jsm/"
+}
+}
+</script>
+    <!-- JQuery pour afficher les erreurs -->
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js
+"></script>
+    <div id="webGL" class="centre"></div>
+    <!-- Mon script avec un chemin relatif -->
+    <script type="module" src="peinture.js"></script>
+
+    <img src="medieval_tableau.png" alt="Peinture modélisée" class="centre" width="20%">
+</body>
+
+</html>
