@@ -13,14 +13,34 @@ import {Coordinates} from './../lib/Coordinates.js';
 var cameraControls;
 var clock = new THREE.Clock();
 
-function drawSphere() {
+// skybox
+scene.background = new THREE.CubeTextureLoader()
+    .setPath( 'skybox/')
+    .load( ['px.png', 'nx.png',
+            'py.png', 'ny.png',
+            'pz.png', 'nz.png']);
 
-	var crate = new THREE.TextureLoader().load( 'bois.jpg' );
-	const geometry = new THREE.BoxGeometry( 400, 20, 100 ); 
-	const material = new THREE.MeshBasicMaterial( { map: crate } ); 
-	const planche = new THREE.Mesh( geometry, material );
+
+
+function drawPlanche() {
+
+	var crate = new THREE.TextureLoader().load( './texture/bois.jpg' );
+	var geometry = new THREE.BoxGeometry( 400, 20, 100 ); 
+	var material = new THREE.MeshPhongMaterial( { normalMap: crate, color: 0x8B4513 } ); 
+	var planche = new THREE.Mesh( geometry, material );
 	window.scene.add( planche ) ;
 
+}
+
+function drawPomme() {
+	var create = new THREE.TextureLoader().load( './texture/pomme2.jpg' );
+	var create2 = new THREE.TextureLoader().load( './texture/pomme2_specular.png' );
+	var geometry = new THREE.SphereGeometry( 20, 32, 32 );
+	var material = new THREE.MeshPhongMaterial({ map: create, normalMap : create2, shininess : 20 } );
+	material.specular.setRGB( 0.5, 0.5, 0.5 );
+	var pomme = new THREE.Mesh( geometry, material );
+	pomme.position.set(0, 30, 0);
+	window.scene.add( pomme ) ;
 }
 
 function init() {
@@ -28,7 +48,11 @@ function init() {
 	var canvasHeight = 494;
 	var canvasRatio = canvasWidth / canvasHeight;
 	// LIGHTS
-	 window.scene.add( new THREE.AmbientLight( 0x222222 ) );
+	 //window.scene.add( new THREE.AmbientLight( 0xffffff, 0.6 ) );
+	 var directionalLight = new THREE.DirectionalLight( 0xffffff, 1.4 );
+	 directionalLight.position.set( 100, 100, 50 );
+	 window.scene.add( directionalLight );
+	 
 
 	// RENDERER
 
@@ -70,6 +94,7 @@ function addToDOM() {
 
 
 init();
-drawSphere();
+drawPlanche();
+drawPomme();
 animate();
 addToDOM()
