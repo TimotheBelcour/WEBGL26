@@ -1,88 +1,167 @@
 "use strict"; // good practice - see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode
 ////////////////////////////////////////////////////////////////////////////////
-// Fixing Incorrect JavaScript exercise
-////////////////////////////////////////////////////////////////////////////////
-// Your task is to find the syntax errors in this Javacript
-// until it shows the the Gold Cube!
-// WebGL is not supported in Internet Explorer
-// There are 3 syntax errors in this code
-////////////////////////////////////////////////////////////////////////////////
-/*global THREE, Coordinates, $, document, window*/
-import * as THREE from 'three';
-
-import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import {dat} from './../lib/dat.gui.min.js';
+/*global THREE, window, document, $*/
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Coordinates } from "../lib/Coordinates.js";
+import { dat } from "../lib/dat.gui.min.js";
+import { OBJLoader } from 'https://unpkg.com/three@0.128.0/examples/jsm/loaders/OBJLoader.js';
 
 var camera, renderer;
 var windowScale;
+
 window.scene = new THREE.Scene();
-import {Coordinates} from './../lib/Coordinates.js';
 
-var cameraControls;
+var cameraControls, effectController;
 var clock = new THREE.Clock();
+var gridX = false;
+var gridY = false;
+var gridZ = false;
+var axes = false;
+var ground = true;
+var object;
 
-function drawSphere() {
+function fillScene() {
+	window.scene = new THREE.Scene();
+	scene.fog = new THREE.Fog(0x808080, 2000, 4000);
 
-	const geometry = new THREE.SphereGeometry( 15, 32, 16 ); 
-	const material = new THREE.MeshBasicMaterial( { color: 0xffff00 } ); 
-	const sphere = new THREE.Mesh( geometry, material );
-	window.scene.add( sphere) ;
+	// LIGHTS
+	var ambientLight = new THREE.AmbientLight(0x222222);
+
+	var light = new THREE.DirectionalLight(0xFFFFFF, 1.0);
+	light.position.set(200, 400, 500);
+
+	var light2 = new THREE.DirectionalLight(0xFFFFFF, 1.0);
+	light2.position.set(-500, 250, -200);
+
+	window.scene.add(ambientLight);
+	window.scene.add(light);
+	window.scene.add(light2);
+
+
+	const loader = new OBJLoader();
+	// Charger le fichier
+	loader.load(
+		'newskeleton.obj',
+		function (object) {
+			object.position.y = 100;
+			object.position.x = 0;
+			object.position.z = 0;
+
+			object.rotation.x -= -90 * Math.PI / 180;
+			window.scene.add(object);
+
+
+
+		}
+	);
+
+
 
 }
 
 function init() {
-	var canvasWidth = 846;
-	var canvasHeight = 494;
+	var canvasWidth = innerWidth;
+	var canvasHeight = innerHeight;
 	var canvasRatio = canvasWidth / canvasHeight;
-	// LIGHTS
-	 window.scene.add( new THREE.AmbientLight( 0x222222 ) );
 
 	// RENDERER
-
-	renderer = new THREE.WebGLRenderer( { antialias: true } );
+	renderer = new THREE.WebGLRenderer({ antialias: true });
 	renderer.gammaInput = true;
 	renderer.gammaOutput = true;
 	renderer.setSize(canvasWidth, canvasHeight);
-	renderer.setClearColor( 0xFFFFFF, 1 );
+	renderer.setClearColor(0xAAAAAA, 1.0);
 
-
+	//var container = document.getElementById('webGL');
+	//container.appendChild( renderer.domElement );
 
 	// CAMERA
-	camera = new THREE.PerspectiveCamera( 45, canvasRatio, 1, 4000 );
-	camera.position.set( -200, 200, -150 );
-	// CONTROLS
-	cameraControls = new OrbitControls( camera, renderer.domElement );
-	cameraControls.target.set(0,0,0);
+	camera = new THREE.PerspectiveCamera(30, canvasRatio, 1, 10000);
 
-	// draw the coordinate grid
+	// CONTROL
+	cameraControls = new OrbitControls(camera, renderer.domElement);
+	//cameraControls.target.set(0,50,0);
+	camera.position.set(-10, 250, 100);
+	cameraControls.target.set(0, 270,0);
 
-	
-	Coordinates.drawGrid({size:1000,scale:0.01});
-	Coordinates.drawGrid({size:1000,scale:0.01, orientation:"y"});
-	Coordinates.drawGrid({size:1000,scale:0.01, orientation:"z"});
+
+}
+
+function addToDOM() {
+	var container = document.getElementById('webGL');
+	var canvas = container.getElementsByTagName('canvas');
+	if (canvas.length > 0) {
+		container.removeChild(canvas[0]);
+	}
+	container.appendChild(renderer.domElement);
 }
 
 function animate() {
-	requestAnimationFrame(animate);
+	window.requestAnimationFrame(animate);
 	render();
 }
 
 function render() {
 	var delta = clock.getDelta();
 	cameraControls.update(delta);
-	renderer.render( window.scene, camera);
+
+	if (effectController.newGridX !== gridX || effectController.newGridY !== gridY || effectController.newGridZ !== gridZ || effectController.newGround !== ground || effectController.newAxes !== axes) {
+		gridX = effectController.newGridX;
+		gridY = effectController.newGridY;
+		gridZ = effectController.newGridZ;
+		ground = effectController.newGround;
+		axes = effectController.newAxes;
+
+		fillScene();
+		drawHelpers();
+	}
+	renderer.render(window.scene, camera);
 }
 
-// Ajout du rendu à la page web
-function addToDOM() {
-	var container = document.getElementById("webGL");
-	container.appendChild( renderer.domElement );
+function drawHelpers() {
+	if (ground) {
+		Coordinates.drawGround({ size: 10000 });
+	}
+	if (gridX) {
+		Coordinates.drawGrid({ size: 10000, scale: 0.01 });
+	}
+	if (gridY) {
+		Coordinates.drawGrid({ size: 10000, scale: 0.01, orientation: "y" });
+	}
+	if (gridZ) {
+		Coordinates.drawGrid({ size: 10000, scale: 0.01, orientation: "z" });
+	}
+	if (axes) {
+		Coordinates.drawAllAxes({ axisLength: 200, axisRadius: 1, axisTess: 50 });
+	}
 }
 
+function setupGui() {
 
-init();
-drawSphere();
-animate();
-addToDOM()
+	effectController = {
 
+		newGridX: gridX,
+		newGridY: gridY,
+		newGridZ: gridZ,
+		newGround: ground,
+		newAxes: axes
+	};
+
+	var gui = new dat.GUI();
+	gui.add(effectController, "newGridX").name("Show XZ grid");
+	gui.add(effectController, "newGridY").name("Show YZ grid");
+	gui.add(effectController, "newGridZ").name("Show XY grid");
+	gui.add(effectController, "newGround").name("Show ground");
+	gui.add(effectController, "newAxes").name("Show axes");
+}
+
+try {
+	init();
+	fillScene();
+	setupGui();
+	drawHelpers();
+	addToDOM();
+	animate();
+} catch (e) {
+
+}
