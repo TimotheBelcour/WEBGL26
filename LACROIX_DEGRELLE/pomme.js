@@ -40,7 +40,8 @@ function drawPomme() {
 	var material = new THREE.MeshPhongMaterial({ map: create, normalMap : create2, shininess : 20 } );
 	material.specular.setRGB( 0.5, 0.5, 0.5 );
 	var pomme = new THREE.Mesh( geometry, material );
-	pomme.position.set(-20, 30, 20);
+	pomme.position.set(-20, 30, 35);
+	pomme.rotation.z = Math.PI / 4;
 	window.scene.add( pomme ) ;
 }
 
@@ -51,7 +52,7 @@ function drawPomme2() {
 	var material = new THREE.MeshPhongMaterial({ map: pomme2, normalMap : create2_1, shininess : 20 } );
 	material.specular.setRGB( 0.5, 0.5, 0.5 );
 	var pomme2 = new THREE.Mesh( geometry, material );
-	pomme2.position.set(10, 30, 40);
+	pomme2.position.set(10, 30, 60);
 	window.scene.add( pomme2 ) ;
 }
 
@@ -62,7 +63,7 @@ function drawPomme3() {
 	var material = new THREE.MeshPhongMaterial({ map: pomme3, normalMap : create3_1, shininess : 20 } );
 	material.specular.setRGB( 0.5, 0.5, 0.5 );
 	var pomme3 = new THREE.Mesh( geometry, material );
-	pomme3.position.set(50, 30, 50);
+	pomme3.position.set(45, 30, 40);
 	pomme3.rotation.z = -Math.PI / 4;
 	pomme3.rotation.x = Math.PI / 2;
 	window.scene.add( pomme3 ) ;
