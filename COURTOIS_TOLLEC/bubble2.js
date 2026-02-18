@@ -9,6 +9,11 @@ var clock = new THREE.Clock();
 var bubbleCubeCamera, bubbleCubeRenderTarget;
 var bubbleFrameCount = 0;
 
+// Scène séparée utilisée UNIQUEMENT par la CubeCamera pour les reflets de la bulle.
+// Elle contient les panneaux colorés et une lumière ambiante minimale,
+// mais n'affecte jamais les objets de la scène principale.
+var reflectionScene;
+
 /* Alias lisibles */
 var texLoader = new THREE.TextureLoader();
 var texWood   = texLoader.load('textures/wood.jpg');
@@ -16,24 +21,6 @@ texWood.wrapS = texWood.wrapT = THREE.RepeatWrapping;
 texWood.repeat.set(2, 2);
 
 function matWood()  { return new THREE.MeshPhongMaterial({ map: texWood }); }
-
-function buildEnvironmentMap() {
-    var faceSize = 128;
-    var faces = [];
-
-    for (var f = 0; f < 6; f++) {
-        var c = document.createElement('canvas');
-        c.width = c.height = faceSize;
-        var ctx = c.getContext('2d');
-        ctx.fillStyle = '#3a3a30';
-        ctx.fillRect(0, 0, faceSize, faceSize);
-        faces.push(c);
-    }
-
-    var cubeTexture = new THREE.CubeTexture(faces);
-    cubeTexture.needsUpdate = true;
-    return cubeTexture;
-}
 
 function init() {
     var W = window.innerWidth, H = window.innerHeight;
@@ -48,24 +35,115 @@ function init() {
     scene  = new THREE.Scene();
     scene.fog = new THREE.Fog(0x1a1a2e, 40, 120);
 
-    var envMap = buildEnvironmentMap();
-    scene.environment = envMap;
-
     camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 500);
-    camera.position.set(0, 8, 60);
+    camera.position.set(-2, 16, 20);
     camera.lookAt(0, 0, 0);
 
     cameraControls = new OrbitControls(camera, renderer.domElement);
     cameraControls.enableDamping = true;
     cameraControls.dampingFactor = 0.08;
+    cameraControls.target.set(-2, 14, 0);
 
-    // CubeCamera légère (64px) pour les reflets de la bulle
+    // --- Scène de reflet avec une vraie SKYBOX ---
+    // La skybox est un grand cube dont les faces intérieures portent
+    // les deux rectangles colorés peints sur canvas.
+    // La CubeCamera rend cette scène pour générer l'envMap de la bulle.
+    // Aucun objet ni lumière de cette scène n'affecte la scène principale.
+    reflectionScene = new THREE.Scene();
+
+    // Fonction utilitaire : crée une texture canvas pour une face de la skybox.
+    // On peut y dessiner des rectangles colorés simulant les panneaux lumineux.
+    function makeSkyFace(bgColor, panels) {
+        var size = 1024;
+        var c = document.createElement('canvas');
+        c.width = c.height = size;
+        var ctx = c.getContext('2d');
+
+        // Fond de la face
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, size, size);
+
+        // Dessine chaque panneau (rectangle coloré avec halo)
+        panels.forEach(function(p) {
+            // Halo flou autour du rectangle
+            var grd = ctx.createRadialGradient(
+                p.cx, p.cy, 0,
+                p.cx, p.cy, p.r
+            );
+            grd.addColorStop(0,   p.glowColor);
+            grd.addColorStop(0.5, p.glowMid);
+            grd.addColorStop(1,   'rgba(0,0,0,0)');
+            ctx.fillStyle = grd;
+            ctx.fillRect(p.cx - p.r, p.cy - p.r, p.r * 2, p.r * 2);
+
+            // Rectangle plein
+            ctx.save();
+        ctx.save();
+        ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+        ctx.rotate(40 * Math.PI / 180); // légère inclinaison
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+        });
+
+        return new THREE.CanvasTexture(c);
+    }
+
+    // On place les deux panneaux sur la face AVANT de la skybox (face +Z intérieure)
+    // Rouge à gauche, bleu à droite
+    var frontTex = makeSkyFace('#0d0d1a', [
+    {
+        cx: 330, cy: 350, r: 60,
+        glowColor: 'rgba(0,0,0,0)',
+        glowMid:   'rgba(0,0,0,0)',
+        color: '#ffffff',
+        x: 815, y: 640, w: 204, h: 263,
+    },
+    {
+        cx: 410, cy: 350, r: 60,
+        glowColor: 'rgba(0,0,0,0)',
+        glowMid:   'rgba(0,0,0,0)',
+        color: '#ffffff',
+        x: 640, y: 494, w: 161, h: 234,
+    },
+]);
+
+
+    // Faces sans panneaux : fond sombre uni
+    function makeDarkFace() {
+        var c = document.createElement('canvas');
+        c.width = c.height = 64;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#0d0d1a';
+        ctx.fillRect(0, 0, 64, 64);
+        return new THREE.CanvasTexture(c);
+    }
+
+    // Skybox : BoxGeometry retourné (faces intérieures)
+    // Ordre des matériaux Three.js : +X, -X, +Y, -Y, +Z, -Z
+    var skySize = 200;
+    var skyMaterials = [
+        new THREE.MeshBasicMaterial({ map: makeDarkFace(), side: THREE.BackSide }), // +X droite
+        new THREE.MeshBasicMaterial({ map: makeDarkFace(), side: THREE.BackSide }), // -X gauche
+        new THREE.MeshBasicMaterial({ map: makeDarkFace(), side: THREE.BackSide }), // +Y haut
+        new THREE.MeshBasicMaterial({ map: makeDarkFace(), side: THREE.BackSide }), // -Y bas
+        new THREE.MeshBasicMaterial({ map: frontTex,       side: THREE.BackSide }), // +Z avant (panneaux)
+        new THREE.MeshBasicMaterial({ map: makeDarkFace(), side: THREE.BackSide }), // -Z arrière
+    ];
+
+    var skyGeo  = new THREE.BoxGeometry(skySize, skySize, skySize);
+    var skyMesh = new THREE.Mesh(skyGeo, skyMaterials);
+    reflectionScene.add(skyMesh);
+
+    // CubeCamera légère (64px) qui rend la reflectionScene
     bubbleCubeRenderTarget = new THREE.WebGLCubeRenderTarget(64, {
         format: THREE.RGBAFormat,
         generateMipmaps: true,
         minFilter: THREE.LinearMipmapLinearFilter,
     });
     bubbleCubeCamera = new THREE.CubeCamera(0.1, 500, bubbleCubeRenderTarget);
+    // La CubeCamera est dans la scène principale pour suivre la bulle,
+    // mais elle rend la reflectionScene
     scene.add(bubbleCubeCamera);
 
     window.addEventListener('resize', function() {
@@ -85,11 +163,6 @@ function makePlane(w, h, mat, px, py, pz, rx, ry, rz) {
     return m;
 }
 
-
-
-
-
-
 function makeBubble() {
     var BUBBLE_Y = 14;
     var BUBBLE_X = -2;
@@ -103,7 +176,7 @@ function makeBubble() {
         transmission:       0.95,
         thickness:          0.03,
         transparent:        true,
-        opacity:            1.0,
+        opacity:            0.22,
         side:               THREE.DoubleSide,
         envMap:             bubbleCubeRenderTarget.texture,
         envMapIntensity:    1.5,
@@ -165,17 +238,6 @@ function makeBubble() {
     };
 }
 
-
-
-
-
-
-
-
-
-
-
-
 function fillScene() {
 
     var ambient = new THREE.AmbientLight(0xffffff, 0.4);
@@ -198,70 +260,22 @@ function fillScene() {
     pointTV.position.set(6, 3, 0);
     scene.add(pointTV);
 
-
     // Sol
     makePlane(40, 60, matWood(), 0, -2, 0, -Math.PI / 2, 0, 0);
 
-    var rectColors = [
-        0xff4422,  // rouge orangé
-        0x4488ff,  // bleu
-
-    ];
-
-    var rectPositions = [
-        { x: -6,  y: 14, z:  4 },
-        { x:  2,  y: 14, z:  4 }
-    ];
-
-    rectPositions.forEach(function(pos, idx) {
-        var rLight = new THREE.RectAreaLight(rectColors[idx], 4.0, 5.5, 0.8);
-        rLight.position.set(pos.x, pos.y, pos.z);
-        rLight.lookAt(-2, 14, -2);
-        scene.add(rLight);
-
-        var panelGeo = new THREE.PlaneGeometry(1.5, 0.8);
-        var panelMat = new THREE.MeshBasicMaterial({
-            color: rectColors[idx],
-            side:  THREE.DoubleSide,
-        });
-        var panel = new THREE.Mesh(panelGeo, panelMat);
-        panel.position.set(pos.x, pos.y, pos.z);
-        panel.lookAt(-2, 14, -2);
-        scene.add(panel);
-    });
-
     makeBubble();
 }
-
-
-
-
-
 
 function animate() {
     window.requestAnimationFrame(animate);
     render();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 function render() {
     var delta = clock.getDelta();
     var t     = clock.elapsedTime;
 
     cameraControls.update(delta);
-
-
 
     if (window._bubble) {
         var b = window._bubble;
@@ -277,12 +291,11 @@ function render() {
         b.spot2.position.y = b.y + floatY + 0.65;
 
         // CubeCamera : mise à jour 1 frame sur 3 pour limiter le coût GPU
+        // Elle rend reflectionScene (la skybox), pas la scène principale
         bubbleFrameCount++;
         if (bubbleFrameCount % 3 === 0) {
             bubbleCubeCamera.position.copy(b.mesh.position);
-            b.mesh.visible = false;
-            bubbleCubeCamera.update(renderer, scene);
-            b.mesh.visible = true;
+            bubbleCubeCamera.update(renderer, reflectionScene); // ← clé du changement
             b.mat.envMap = bubbleCubeRenderTarget.texture;
             b.mat.needsUpdate = true;
         }
