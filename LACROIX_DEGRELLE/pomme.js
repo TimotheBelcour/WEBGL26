@@ -23,6 +23,15 @@ function drawPlanche() {
 
 }
 
+function drawPomme() {
+	var create = new THREE.TextureLoader().load( './texture/pomme.png' );
+	var geometry = new THREE.SphereGeometry( 20, 32, 32 );
+	var material = new THREE.MeshPhongMaterial({ map: create } );
+	var pomme = new THREE.Mesh( geometry, material );
+	pomme.position.set(0, 30, 0);
+	window.scene.add( pomme ) ;
+}
+
 function init() {
 	var canvasWidth = 846;
 	var canvasHeight = 494;
@@ -75,5 +84,6 @@ function addToDOM() {
 
 init();
 drawPlanche();
+drawPomme();
 animate();
 addToDOM()
