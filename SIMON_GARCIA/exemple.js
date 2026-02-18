@@ -39,29 +39,6 @@ function fillScene() {
 	window.scene.add(light2);
 
 
-
-
-
-
-}
-
-function init() {
-	var canvasWidth = 846;
-	var canvasHeight = 494;
-	var canvasRatio = canvasWidth / canvasHeight;
-
-	// RENDERER
-	renderer = new THREE.WebGLRenderer({ antialias: true });
-	renderer.gammaInput = true;
-	renderer.gammaOutput = true;
-	renderer.setSize(canvasWidth, canvasHeight);
-	renderer.setClearColor(0xAAAAAA, 1.0);
-
-	//var container = document.getElementById('webGL');
-	//container.appendChild( renderer.domElement );
-
-	// CAMERA
-	camera = new THREE.PerspectiveCamera(30, canvasRatio, 1, 10000);
 	const loader = new OBJLoader();
 	// Charger le fichier
 	loader.load(
@@ -78,6 +55,29 @@ function init() {
 
 		}
 	);
+
+
+
+}
+
+function init() {
+	var canvasWidth = innerWidth;
+	var canvasHeight = innerHeight;
+	var canvasRatio = canvasWidth / canvasHeight;
+
+	// RENDERER
+	renderer = new THREE.WebGLRenderer({ antialias: true });
+	renderer.gammaInput = true;
+	renderer.gammaOutput = true;
+	renderer.setSize(canvasWidth, canvasHeight);
+	renderer.setClearColor(0xAAAAAA, 1.0);
+
+	//var container = document.getElementById('webGL');
+	//container.appendChild( renderer.domElement );
+
+	// CAMERA
+	camera = new THREE.PerspectiveCamera(30, canvasRatio, 1, 10000);
+
 	// CONTROL
 	cameraControls = new OrbitControls(camera, renderer.domElement);
 	//cameraControls.target.set(0,50,0);

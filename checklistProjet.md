@@ -6,7 +6,7 @@
 - [ ] Couleur
 - [ ] Transparence
 - [ ] Eclairage
-- [ ] Ombres portées
+- [ ] Ombres portéesgirt 
 - [ ] Position de la caméra
 - [ ] Brouillard
 - [ ] Effet miroir
