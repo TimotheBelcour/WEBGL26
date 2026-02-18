@@ -26,7 +26,7 @@ window.scene.environment = skybox;
 function drawPlanche() {
 
 	var crate = new THREE.TextureLoader().load( './texture/bois.jpg' );
-	var geometry = new THREE.BoxGeometry( 400, 20, 100 ); 
+	var geometry = new THREE.BoxGeometry( 400, 20, 200 ); 
 	var material = new THREE.MeshPhongMaterial( { normalMap: crate, color: 0x8B4513 } ); 
 	var planche = new THREE.Mesh( geometry, material );
 	window.scene.add( planche ) ;
@@ -40,14 +40,38 @@ function drawPomme() {
 	var material = new THREE.MeshPhongMaterial({ map: create, normalMap : create2, shininess : 20 } );
 	material.specular.setRGB( 0.5, 0.5, 0.5 );
 	var pomme = new THREE.Mesh( geometry, material );
-	pomme.position.set(0, 30, 0);
+	pomme.position.set(-20, 30, 20);
 	window.scene.add( pomme ) ;
+}
+
+function drawPomme2() {
+	var pomme2 = new THREE.TextureLoader().load( './texture/pomme2.jpg' );
+	var create2_1 = new THREE.TextureLoader().load( './texture/pomme2_specular.png' );
+	var geometry = new THREE.SphereGeometry( 20, 32, 32 );
+	var material = new THREE.MeshPhongMaterial({ map: pomme2, normalMap : create2_1, shininess : 20 } );
+	material.specular.setRGB( 0.5, 0.5, 0.5 );
+	var pomme2 = new THREE.Mesh( geometry, material );
+	pomme2.position.set(10, 30, 40);
+	window.scene.add( pomme2 ) ;
+}
+
+function drawPomme3() {
+	var pomme3 = new THREE.TextureLoader().load( './texture/pomme2.jpg' );
+	var create3_1 = new THREE.TextureLoader().load( './texture/pomme2_specular.png' );
+	var geometry = new THREE.SphereGeometry( 20, 32, 32 );
+	var material = new THREE.MeshPhongMaterial({ map: pomme3, normalMap : create3_1, shininess : 20 } );
+	material.specular.setRGB( 0.5, 0.5, 0.5 );
+	var pomme3 = new THREE.Mesh( geometry, material );
+	pomme3.position.set(50, 30, 50);
+	pomme3.rotation.z = -Math.PI / 4;
+	pomme3.rotation.x = Math.PI / 2;
+	window.scene.add( pomme3 ) ;
 }
 
 function drawVerre() {
 	const loader = new OBJLoader();
-	loader.load('./objet/verre.obj', function (object) {
-		object.traverse(function (child) {
+	loader.load('./objet/verre.obj', function (verre) {
+		verre.traverse(function (child) {
 			if (child instanceof THREE.Mesh) {
 				child.material = new THREE.MeshPhongMaterial({ 
 					envMap: skybox,
@@ -56,11 +80,32 @@ function drawVerre() {
 				});
 			}
 		});
-		object.scale.set(2,2,2);
-		object.position.set(50, 0, 50);
-		object.rotation.x = -Math.PI / 2;
+		verre.scale.set(2,2,2);
+		verre.position.set(-50, 10, -30);
+		verre.rotation.x = -Math.PI / 2;
 
-		window.scene.add(object);
+		window.scene.add(verre);
+	});
+
+}
+
+function drawBol() {
+	const loader = new OBJLoader();
+	loader.load('./objet/bol.obj', function (bol) {
+		bol.traverse(function (child) {
+			if (child instanceof THREE.Mesh) {
+				child.material = new THREE.MeshPhongMaterial({ 
+					envMap: skybox,
+					color: 0xffffff,
+					shininess: 100,
+				});
+			}
+		});
+		bol.scale.set(10,10,10);
+		bol.position.set(80, 5, -30);
+		bol.rotation.x = -Math.PI / 2;
+
+		window.scene.add(bol);
 	});
 
 }
@@ -127,7 +172,10 @@ function setupGUI(){
 init();
 drawPlanche();
 drawPomme();
+drawPomme2();
+drawPomme3();
 drawVerre();
+drawBol();
 animate();
 addToDOM();
 setupGUI();
