@@ -15,10 +15,11 @@ var clock = new THREE.Clock();
 
 function drawSphere() {
 
-	const geometry = new THREE.SphereGeometry( 15, 32, 16 ); 
-	const material = new THREE.MeshBasicMaterial( { color: 0xffff00 } ); 
-	const sphere = new THREE.Mesh( geometry, material );
-	window.scene.add( sphere) ;
+	var crate = new THREE.TextureLoader().load( 'bois.jpg' );
+	const geometry = new THREE.BoxGeometry( 400, 20, 100 ); 
+	const material = new THREE.MeshBasicMaterial( { map: crate } ); 
+	const planche = new THREE.Mesh( geometry, material );
+	window.scene.add( planche ) ;
 
 }
 
@@ -46,12 +47,8 @@ function init() {
 	cameraControls = new OrbitControls( camera, renderer.domElement );
 	cameraControls.target.set(0,0,0);
 
-	// draw the coordinate grid
-
 	
-	Coordinates.drawGrid({size:1000,scale:0.01});
-	Coordinates.drawGrid({size:1000,scale:0.01, orientation:"y"});
-	Coordinates.drawGrid({size:1000,scale:0.01, orientation:"z"});
+	
 }
 
 function animate() {
