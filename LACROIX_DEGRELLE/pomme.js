@@ -23,14 +23,10 @@ window.scene.background = skybox;
 window.scene.fog = new THREE.FogExp2( 0xFFFFFF, 0.00025 );
 window.scene.environment = skybox;
 
-
-
-
-
 function drawPlanche() {
 
 	var crate = new THREE.TextureLoader().load( './texture/bois.jpg' );
-	var geometry = new THREE.BoxGeometry( 400, 20, 250 ); 
+	var geometry = new THREE.BoxGeometry( 400, 20, 100 ); 
 	var material = new THREE.MeshPhongMaterial( { normalMap: crate, color: 0x8B4513 } ); 
 	var planche = new THREE.Mesh( geometry, material );
 	window.scene.add( planche ) ;
@@ -92,7 +88,7 @@ function init() {
 
 	// CAMERA
 	camera = new THREE.PerspectiveCamera( 45, canvasRatio, 1, 4000 );
-	camera.position.set( -200, 200, -150 );
+	camera.position.set(0, 120, 300 );
 	// CONTROLS
 	cameraControls = new OrbitControls( camera, renderer.domElement );
 	cameraControls.target.set(0,0,0);
@@ -118,10 +114,20 @@ function addToDOM() {
 	container.appendChild( renderer.domElement );
 }
 
+function setupGUI(){
+	var gui = new dat.GUI();
+	// Button to set camera to 0, 120, 300 position
+	var cameraFolder = gui.addFolder('Camera');
+	cameraFolder.add({reset: function() {
+		camera.position.set(0, 120, 300);
+	}}, 'reset').name('Set Position');
+}
+
 
 init();
 drawPlanche();
 drawPomme();
 drawVerre();
 animate();
-addToDOM()
+addToDOM();
+setupGUI();
