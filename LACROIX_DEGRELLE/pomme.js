@@ -65,6 +65,10 @@ function drawVerre() {
 
 }
 
+function drawMarron() {
+
+}
+
 function init() {
 	var canvasWidth = 846;
 	var canvasHeight = 494;
