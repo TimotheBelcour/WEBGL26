@@ -110,6 +110,16 @@ function drawBol() {
 
 }
 
+function drawMarron() {
+	var create3 = new THREE.TextureLoader().load( './texture/marron.jpg' );
+	var geometry = new THREE.SphereGeometry(3,16,16);
+	var material = new THREE.MeshPhongMaterial({ map: create3, shininess : 10 } );
+	material.specular.setRGB( 0.2, 0.2, 0.2 );
+	var marron = new THREE.Mesh( geometry, material );
+	marron.position.set(20, 3, 20);
+	window.scene.add( marron ) ;
+}
+
 function init() {
 	var canvasWidth = 846;
 	var canvasHeight = 494;
@@ -179,3 +189,4 @@ drawBol();
 animate();
 addToDOM();
 setupGUI();
+drawMarron();

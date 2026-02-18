@@ -14,6 +14,7 @@ import { Coordinates } from "./../lib/Coordinates.js";
 
 var cameraControls;
 var timer = new THREE.Timer();
+const table = new THREE.Group();
 
 //charger l'item 3D green_apple.obj
 function drawApple() {
@@ -59,7 +60,89 @@ function drawApple() {
 
 //construire une table pour la poser sur la pomme
 function drawTable() {
-  //todo
+
+
+	//variables
+	var tablewidth;
+	var tableheight;
+	var tabledepht;
+
+	var footwidht;
+	var footheight;
+	var footdepht;
+
+	//base de la table
+	tablewidth = 13;
+	tableheight = 1;
+	tabledepht = 20;
+	const geotablebase = new THREE.BoxGeometry( tablewidth, tableheight, tabledepht );
+	const materialtablebase = new THREE.MeshBasicMaterial( { color: 0x784700 } );
+	const tablebase = new THREE.Mesh( geotablebase, materialtablebase );
+	scene.add( tablebase );
+
+	//pied de la table
+	footwidht = 1;
+	footheight = 15;
+	footdepht = 1;
+	const geotablefoot = new THREE.BoxGeometry(footwidht, footheight, footdepht);
+	const materialtablefoot = new THREE.MeshBasicMaterial( { color: 0x000000});
+	
+	
+	const foot1 = new THREE.Mesh(geotablefoot, materialtablefoot);
+	foot1.position.set(tablewidth/2 - 1, -footheight/2, tabledepht/2 - 1);
+	scene.add(foot1);
+
+	const foot2 = new THREE.Mesh(geotablefoot, materialtablefoot);
+	foot2.position.set(tablewidth/2 - 1, -footheight/2, - tabledepht/2 + 1);
+	scene.add(foot2);
+
+	const foot3 = new THREE.Mesh(geotablefoot, materialtablefoot);
+	foot3.position.set(- tablewidth/2 + 1, -footheight/2, - tabledepht/2 + 1);
+	scene.add(foot3);
+
+	const foot4 = new THREE.Mesh(geotablefoot, materialtablefoot);
+	foot4.position.set(- tablewidth/2 + 1, -footheight/2,  tabledepht/2 - 1);
+	scene.add(foot4);
+
+	const loader = new OBJLoader();
+
+
+
+
+loader.load('assets/table/draps.obj', function (object) {
+
+  object.traverse((child) => {
+    if (child.isMesh) {
+
+      // Recalculer les normales pour que la lumière fonctionne
+      child.geometry.computeVertexNormals();
+
+      // Remplacer le matériau
+      child.material = new THREE.MeshLambertMaterial({
+        color: 0xFFFFFF,
+        side: THREE.DoubleSide // très important pour un drap fin
+      });
+
+    }
+  });
+
+  object.position.set(0, -5, 0);
+  object.scale.set(0.6, 0.6, 0.6);
+
+  table.add(object);
+
+});
+
+
+table.add(tablebase, foot1,foot2,foot3,foot4);
+
+scene.add(table);
+
+//position, scale et rotation
+table.position.set(0,25,0);
+table.rotation.y = 90 * Math.PI / 180;
+
+
 }
 
 function drawClouds() {
