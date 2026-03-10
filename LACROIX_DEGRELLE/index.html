@@ -1,36 +1,251 @@
 <!DOCTYPE html>
-<html>
-	<head>
-		<meta charset="UTF-8">
-		<title>Projet LACROIX & DEGRELLE</title>
-		<style>
-			body { margin: 0; }
-			canvas { width: 100%; height: 100% }
-			.centre{text-align: center;}
-		</style>
-	</head>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Projet LACROIX & DEGRELLE</title>
 
-	<body>
-		<!-- API importé du site de Three.js -->
-		<script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
-		<script type="importmap">
-			{
-				"imports": {
-					"three": "https://threejs.org/build/three.module.js",
-					"three/addons/": "https://threejs.org/examples/jsm/"
-				}
+	<style>
+		:root{
+			--bg:#e9e6df;
+			--card:#f8f6f1;
+			--text:#222;
+			--accent:#7a3e16;
+			--accent-dark:#4d250d;
+			--border:#cfc7b8;
+			--shadow:0 8px 24px rgba(0,0,0,0.12);
+		}
+
+		*{
+			box-sizing:border-box;
+		}
+
+		body{
+			margin:0;
+			font-family: Arial, Helvetica, sans-serif;
+			background: linear-gradient(to bottom, #ece9e2, #dcd6ca);
+			color:var(--text);
+			line-height:1.6;
+		}
+
+		header{
+			background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+			color:white;
+			text-align:center;
+			padding:40px 20px;
+			box-shadow: var(--shadow);
+		}
+
+		header h1{
+			margin:0;
+			font-size:2.2rem;
+			letter-spacing:0.5px;
+		}
+
+		header p{
+			margin-top:10px;
+			font-size:1.05rem;
+			opacity:0.95;
+		}
+
+		main{
+			max-width:1200px;
+			margin:40px auto;
+			padding:0 20px 40px 20px;
+		}
+
+		.section-card{
+			background:var(--card);
+			border:1px solid var(--border);
+			border-radius:18px;
+			padding:28px;
+			margin-bottom:30px;
+			box-shadow: var(--shadow);
+		}
+
+		.section-card h2{
+			margin-top:0;
+			color:var(--accent-dark);
+			border-bottom:2px solid var(--border);
+			padding-bottom:10px;
+			margin-bottom:20px;
+		}
+
+		.webgl-container{
+			display:flex;
+			justify-content:center;
+			align-items:center;
+			padding:20px;
+			background:#d8d1c4;
+			border-radius:14px;
+			overflow:auto;
+		}
+
+		#webGL{
+			display:flex;
+			justify-content:center;
+		}
+
+		#webGL canvas{
+			border:3px solid #ffffff;
+			border-radius:12px;
+			box-shadow:0 10px 30px rgba(0,0,0,0.2);
+			max-width:100%;
+			height:auto;
+		}
+
+		.image-reference{
+			display:block;
+			margin:20px auto 0 auto;
+			max-width:100%;
+			border-radius:12px;
+			border:3px solid white;
+			box-shadow:0 8px 24px rgba(0,0,0,0.18);
+		}
+
+		.grid{
+			display:grid;
+			grid-template-columns:1fr 1fr;
+			gap:24px;
+		}
+
+		.info-box{
+			background:#fffdf8;
+			border-left:5px solid var(--accent);
+			padding:18px;
+			border-radius:12px;
+		}
+
+		footer{
+			text-align:center;
+			padding:25px 20px 35px 20px;
+			color:#4f4f4f;
+			font-size:0.95rem;
+		}
+
+		@media (max-width: 900px){
+			.grid{
+				grid-template-columns:1fr;
 			}
-		</script>
 
-		<!-- Un titre centré -->
-		<h1 class="centre">Projet modélisation DEGRELLE & LACROIX</h1>
+			header h1{
+				font-size:1.8rem;
+			}
+		}
+	</style>
+</head>
 
-		<!-- Pour mettre le rendu Web GL centré -->
-		<div id="webGL" class="centre"></div>
-		<br>
-		<!-- Mon script avec un chemin relatif -->
-		<script  type='module' src="pomme.js"></script> 
-		<img src="tableau_pomme_bol.jpg" alt="Tableau de pommes et bol" class="centre">
+<body>
 
-	</body>
-</html>	
+	<header>
+		<h1>Projet de modélisation 3D — DEGRELLE & LACROIX</h1>
+		<p>Reproduction d’une nature morte en Three.js à partir d’un tableau de référence</p>
+	</header>
+
+	<main>
+		<section class="section-card">
+			<h2>Scène 3D réalisée</h2>
+			<div class="webgl-container">
+				<div id="webGL"></div>
+			</div>
+		</section>
+
+		<section class="section-card">
+			<h2>Image de référence</h2>
+			<p>
+				Pour concevoir notre scène, nous nous sommes appuyés sur une nature morte représentant
+				un verre, un bol, plusieurs pommes et quelques marrons. Cette image nous a servi de base
+				pour le placement des objets, le choix des couleurs, l’éclairage et l’ambiance générale.
+			</p>
+			<img src="tableau_pomme_bol.jpg" alt="Tableau de pommes et bol" class="image-reference">
+		</section>
+
+		<section class="section-card">
+			<h2>Explications techniques</h2>
+
+			<div class="grid">
+				<div class="info-box">
+					<p>
+						Nous avons réalisé ce projet avec <strong>Three.js</strong>, une bibliothèque JavaScript
+						permettant de créer des scènes 3D directement dans une page web avec WebGL.
+						Nous avons choisi cette solution car elle permet de manipuler facilement une caméra,
+						des lumières, des matériaux et des objets 3D, tout en restant dans un environnement
+						que nous connaissons déjà : le web.
+					</p>
+
+					<p>
+						La scène est composée à la fois de <strong>géométries primitives</strong> et de
+						<strong>modèles importés</strong>. Les pommes, les marrons et la planche ont été
+						modélisés avec des formes simples comme des sphères et des boîtes, car cela suffisait
+						pour reproduire leur volume général. En revanche, le verre et le bol ont été importés
+						au format <strong>OBJ</strong>, car leur forme est plus complexe et il était plus
+						pratique d’utiliser un objet déjà modélisé.
+					</p>
+
+					<p>
+						Nous avons utilisé différents <strong>matériaux</strong> pour améliorer le rendu visuel.
+						Les pommes possèdent une texture classique ainsi que des <strong>normal maps</strong>
+						et des <strong>specular maps</strong>. Les normal maps servent à simuler de petits
+						reliefs sans ajouter de géométrie, tandis que les specular maps permettent de mieux
+						gérer les zones brillantes. Cela donne un aspect plus réaliste à la peau des pommes.
+					</p>
+				</div>
+
+				<div class="info-box">
+					<p>
+						Pour l’éclairage, nous avons placé une <strong>lumière directionnelle</strong> afin
+						de simuler une source lumineuse principale, un peu comme dans le tableau de départ.
+						Nous avons aussi activé les <strong>ombres portées</strong> pour donner plus de relief
+						à la scène. Sans ombres, les objets semblaient flotter ou paraissaient trop plats.
+					</p>
+
+					<p>
+						Nous avons également utilisé une <strong>skybox</strong> et un
+						<strong>environment map</strong>. La skybox permet de donner un environnement global
+						à la scène, tandis que l’environment map sert à produire des reflets sur certains
+						objets, notamment le verre. Pour renforcer cet effet, nous avons utilisé une
+						<strong>CubeCamera</strong>, ce qui permet au verre de réfléchir une partie des objets
+						placés autour de lui, comme les pommes.
+					</p>
+
+					<p>
+						Enfin, nous avons ajouté une <strong>interface graphique avec dat.GUI</strong> pour
+						interagir avec la caméra. Cela permet de remettre rapidement la vue dans sa position
+						initiale. Nous avons aussi intégré une petite <strong>animation</strong> sur un marron
+						afin de valider l’aspect dynamique demandé, tout en gardant une scène globalement
+						proche d’une nature morte.
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="section-card">
+			<h2>Conclusion</h2>
+			<p>
+				L’objectif du projet était de reconstruire en 3D une scène inspirée d’une peinture en
+				utilisant les outils vus en cours. Nous avons donc travaillé la composition, les textures,
+				les matériaux, les ombres, les reflets et l’ambiance visuelle afin d’obtenir un rendu
+				cohérent. Ce projet nous a permis de mieux comprendre comment organiser une scène 3D,
+				gérer les lumières et améliorer le réalisme avec différents types de textures.
+			</p>
+		</section>
+	</main>
+
+	<footer>
+		Projet réalisé par DEGRELLE & LACROIX — Three.js / WebGL
+	</footer>
+
+	<script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+	<script type="importmap">
+	{
+		"imports": {
+			"three": "https://threejs.org/build/three.module.js",
+			"three/addons/": "https://threejs.org/examples/jsm/"
+		}
+	}
+	</script>
+
+	<script type="module" src="pomme.js"></script>
+
+</body>
+</html>
