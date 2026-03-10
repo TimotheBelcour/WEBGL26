@@ -16,6 +16,7 @@ var clock = new THREE.Clock();
 let verreObjet = null;
 let cubeCamera = null;
 let cubeRenderTarget = null;
+let marronAnim = null;
 
 // skybox
 const skybox = new THREE.CubeTextureLoader()
@@ -141,6 +142,7 @@ function drawMarron1() {
 	marron.position.set(120, 20, 20);
 	marron.castShadow = true;
 	marron.receiveShadow = true;
+	marronAnim = marron;
 	window.scene.add( marron ) ;
 }
 
@@ -228,6 +230,10 @@ function render() {
 		verreObjet.visible = false;
 		cubeCamera.update(renderer, window.scene);
 		verreObjet.visible = true;
+	}
+
+	if (marronAnim) {
+		marronAnim.rotation.y += 0.02;
 	}
 
 	renderer.render( window.scene, camera);

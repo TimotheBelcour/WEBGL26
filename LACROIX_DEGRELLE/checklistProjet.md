@@ -18,4 +18,4 @@
 - [X] specular maps
 - [X] normal maps
 - [X] Interaction par GUI
-- [ ] Animation
+- [X] Animation
