@@ -111,14 +111,24 @@ function drawBol() {
 
 }
 
-function drawMarron() {
+function drawMarron1() {
 	var create3 = new THREE.TextureLoader().load( './texture/marronFonce.jpg' );
 	var geometry = new THREE.SphereGeometry(10,16,16);
 	var material = new THREE.MeshPhongMaterial({ map: create3, shininess : 10 } );
 	material.specular.setRGB( 0.2, 0.2, 0.2 );
 	var marron = new THREE.Mesh( geometry, material );
-	marron.position.set(3, 3, 3);
+	marron.position.set(120, 20, 20);
 	window.scene.add( marron ) ;
+}
+
+function drawMarron2() {
+	var create4 = new THREE.TextureLoader().load( './texture/marronFonce.jpg' );
+	var geometry = new THREE.SphereGeometry(10,16,16);
+	var material = new THREE.MeshPhongMaterial({ map: create4, shininess : 10 } );
+	material.specular.setRGB( 0.2, 0.2, 0.2 );
+	var marron2 = new THREE.Mesh( geometry, material );
+	marron2.position.set(135, 20, 30);
+	window.scene.add( marron2 ) ;
 }
 
 function init() {
@@ -181,13 +191,14 @@ function setupGUI(){
 
 
 init();
-//drawPlanche();
-//drawPomme();
-//drawPomme2();
-//drawPomme3();
-//drawVerre();
-//drawBol();
+drawPlanche();
+drawPomme();
+drawPomme2();
+drawPomme3();
+drawVerre();
+drawBol();
 animate();
 addToDOM();
 setupGUI();
-drawMarron();
+drawMarron1();
+drawMarron2();
