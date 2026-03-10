@@ -13,6 +13,10 @@ import {Coordinates} from './../lib/Coordinates.js';
 var cameraControls;
 var clock = new THREE.Clock();
 
+let verreObjet = null;
+let cubeCamera = null;
+let cubeRenderTarget = null;
+
 // skybox
 const skybox = new THREE.CubeTextureLoader()
     .setPath( './skybox/')
@@ -29,6 +33,9 @@ function drawPlanche() {
 	var geometry = new THREE.BoxGeometry( 400, 20, 200 ); 
 	var material = new THREE.MeshPhongMaterial( { normalMap: crate, color: 0x8B4513 } ); 
 	var planche = new THREE.Mesh( geometry, material );
+
+	planche.receiveShadow = true;
+	planche.castShadow = false;
 	window.scene.add( planche ) ;
 
 }
@@ -42,6 +49,8 @@ function drawPomme() {
 	var pomme = new THREE.Mesh( geometry, material );
 	pomme.position.set(-20, 30, 35);
 	pomme.rotation.z = Math.PI / 4;
+	pomme.castShadow = true;
+	pomme.receiveShadow = true;
 	window.scene.add( pomme ) ;
 }
 
@@ -53,6 +62,8 @@ function drawPomme2() {
 	material.specular.setRGB( 0.5, 0.5, 0.5 );
 	var pomme2 = new THREE.Mesh( geometry, material );
 	pomme2.position.set(10, 30, 60);
+	pomme2.castShadow = true;
+	pomme2.receiveShadow = true;
 	window.scene.add( pomme2 ) ;
 }
 
@@ -66,6 +77,8 @@ function drawPomme3() {
 	pomme3.position.set(45, 30, 40);
 	pomme3.rotation.z = -Math.PI / 4;
 	pomme3.rotation.x = Math.PI / 2;
+	pomme3.castShadow = true;
+	pomme3.receiveShadow = true;
 	window.scene.add( pomme3 ) ;
 }
 
@@ -75,16 +88,22 @@ function drawVerre() {
 		verre.traverse(function (child) {
 			if (child instanceof THREE.Mesh) {
 				child.material = new THREE.MeshPhongMaterial({ 
-					envMap: skybox,
-					color: 0xffffff,
-					shininess: 100,
+					envMap: cubeRenderTarget.texture,
+                    color: 0xf5f5f5,
+                    shininess: 600,
+					reflectivity: 1,
+					specular: new THREE.Color(1, 1, 1),
 				});
+				child.castShadow = true;
+				child.receiveShadow = true;
+
 			}
 		});
 		verre.scale.set(2,2,2);
 		verre.position.set(-50, 10, -30);
 		verre.rotation.x = -Math.PI / 2;
 
+		verreObjet = verre;
 		window.scene.add(verre);
 	});
 
@@ -100,6 +119,8 @@ function drawBol() {
 					color: 0xffffff,
 					shininess: 100,
 				});
+				child.castShadow = true;
+				child.receiveShadow = true;
 			}
 		});
 		bol.scale.set(10,10,10);
@@ -118,6 +139,8 @@ function drawMarron1() {
 	material.specular.setRGB( 0.2, 0.2, 0.2 );
 	var marron = new THREE.Mesh( geometry, material );
 	marron.position.set(120, 20, 20);
+	marron.castShadow = true;
+	marron.receiveShadow = true;
 	window.scene.add( marron ) ;
 }
 
@@ -128,6 +151,8 @@ function drawMarron2() {
 	material.specular.setRGB( 0.2, 0.2, 0.2 );
 	var marron2 = new THREE.Mesh( geometry, material );
 	marron2.position.set(135, 20, 30);
+	marron2.castShadow = true;
+	marron2.receiveShadow = true;
 	window.scene.add( marron2 ) ;
 }
 
@@ -137,12 +162,25 @@ function init() {
 	var canvasRatio = canvasWidth / canvasHeight;
 	// LIGHTS
 	 //window.scene.add( new THREE.AmbientLight( 0xffffff, 0.6 ) );
-	 var directionalLight = new THREE.DirectionalLight( 0xffffff, 1.4 );
-	 directionalLight.position.set( 100, 100, 50 );
-	 window.scene.add( directionalLight );
-	 
+	// LIGHTS
+	var ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+	window.scene.add(ambientLight);
 
-	// RENDERER
+	var directionalLight = new THREE.DirectionalLight(0xffffff, 1.4);
+	directionalLight.position.set(100, 150, 80);
+
+	directionalLight.castShadow = true;
+	directionalLight.shadow.mapSize.width = 2048;
+	directionalLight.shadow.mapSize.height = 2048;
+
+	directionalLight.shadow.camera.left = -300;
+	directionalLight.shadow.camera.right = 300;
+	directionalLight.shadow.camera.top = 300;
+	directionalLight.shadow.camera.bottom = -300;
+	directionalLight.shadow.camera.near = 1;
+	directionalLight.shadow.camera.far = 600;
+	window.scene.add(directionalLight);
+
 
 	renderer = new THREE.WebGLRenderer( { antialias: true } );
 	renderer.gammaInput = true;
@@ -150,7 +188,8 @@ function init() {
 	renderer.setSize(canvasWidth, canvasHeight);
 	renderer.setClearColor( 0xFFFFFF, 1 );
 
-
+	renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 	// CAMERA
 	camera = new THREE.PerspectiveCamera( 45, canvasRatio, 1, 4000 );
@@ -159,7 +198,14 @@ function init() {
 	cameraControls = new OrbitControls( camera, renderer.domElement );
 	cameraControls.target.set(0,0,0);
 
-	
+	// CubeCamera pour les reflets du verre
+	cubeRenderTarget = new THREE.WebGLCubeRenderTarget(512, {
+		generateMipmaps: true,
+		minFilter: THREE.LinearMipmapLinearFilter
+	});
+
+	cubeCamera = new THREE.CubeCamera(1, 1000, cubeRenderTarget);
+	window.scene.add(cubeCamera);
 	
 }
 
@@ -171,6 +217,19 @@ function animate() {
 function render() {
 	var delta = clock.getDelta();
 	cameraControls.update(delta);
+
+	if (verreObjet && cubeCamera) {
+		cubeCamera.position.copy(verreObjet.position);
+		// décalage vers les pommes
+		cubeCamera.position.x += 10;
+		cubeCamera.position.z += 15;
+		cubeCamera.position.y += 20;
+
+		verreObjet.visible = false;
+		cubeCamera.update(renderer, window.scene);
+		verreObjet.visible = true;
+	}
+
 	renderer.render( window.scene, camera);
 }
 

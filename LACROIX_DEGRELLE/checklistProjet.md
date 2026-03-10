@@ -6,10 +6,10 @@
 - [X] Couleur
 - [ ] Transparence
 - [X] Eclairage
-- [ ] Ombres portéesgirt 
+- [X] Ombres portéesgirt 
 - [X] Position de la caméra
 - [X] Brouillard
-- [ ] Effet miroir
+- [X] Effet miroir
 - [X] Texture classique
 - [ ] Texture avec transparence
 - [ ] Sprites
