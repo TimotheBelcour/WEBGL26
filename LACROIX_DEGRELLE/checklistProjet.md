@@ -12,7 +12,7 @@
 - [X] Effet miroir
 - [X] Texture classique
 - [ ] Texture avec transparence
-- [ ] Sprites
+- [X] Sprites
 - [X] Environment map
 - [X] Skybox
 - [X] specular maps

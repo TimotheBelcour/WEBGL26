@@ -158,6 +158,21 @@ function drawMarron2() {
 	window.scene.add( marron2 ) ;
 }
 
+function drawSpritePeinture() {
+	const map = new THREE.TextureLoader().load('tableau_pomme_bol.jpg');
+
+	const material = new THREE.SpriteMaterial({
+		map: map,
+		transparent: true
+	});
+
+	const sprite = new THREE.Sprite(material);
+	sprite.position.set(-180, 140, -220);
+	sprite.scale.set(50, 30, 1);
+
+	window.scene.add(sprite);
+}
+
 function init() {
 	var canvasWidth = 846;
 	var canvasHeight = 494;
@@ -267,3 +282,4 @@ addToDOM();
 setupGUI();
 drawMarron1();
 drawMarron2();
+drawSpritePeinture();
