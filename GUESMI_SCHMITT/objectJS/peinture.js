@@ -1,85 +1,102 @@
-"use strict"
+"use strict";
 
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import {dat} from '../../lib/dat.gui.min.js';
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { addWall } from "./wall.js";
+import { addTable } from "./table.js";
+import { addTableProps } from "./props.js";
+import { addCandleLight } from "./candle.js";
+import { loadHelmet } from "./greathelm.js";
+import { loadWineGlass } from "./wine_glass.js";
 
 var camera, renderer;
-var windowScale;
-window.scene = new THREE.Scene();
-var cameraControls, effectController;
-var clock = new THREE.Clock();
-var ground = true;
-var light;
+let cameraControls;
+const scene = new THREE.Scene();
+const clock = new THREE.Clock();
 
 function fillScene() {
-    const scene = window.scene;
-    
-    // Lumières : ambiance sombre + bougie
-    const ambientLight = new THREE.AmbientLight(0xFFFFFF, 0.4);
+    scene.background = new THREE.Color(0x1a130f);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
     scene.add(ambientLight);
 
-    
-    // Matériaux
-    const stoneMaterial = new THREE.MeshLambertMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide });
-    const woodMaterial = new THREE.MeshLambertMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide });
-    
-    // Table
-    const tableGeo = new THREE.BoxGeometry(12, 1, 8);
-    const table = new THREE.Mesh(tableGeo, woodMaterial);
-    table.position.set(0, -3, 0);
-    scene.add(table);
-    
-    // Mur en pierre
-    const wallGeo = new THREE.BoxGeometry(20, 16, 2);
-    const wall = new THREE.Mesh(wallGeo, stoneMaterial);
-    wall.position.set(0, 8, -6);
-    scene.add(wall);
+    const directionalLight = new THREE.DirectionalLight(0xf9d8ae, 0.85);
+    directionalLight.position.set(-5, 14, 10);
+    scene.add(directionalLight);
+
+    const stillLifeSpot = new THREE.SpotLight(0xffcf8f, 1.3, 28, Math.PI / 7, 0.35, 1.4);
+    stillLifeSpot.position.set(-2.2, 12.5, 5.5);
+    stillLifeSpot.target.position.set(-0.2, 5.25, -2.4);
+    scene.add(stillLifeSpot);
+    scene.add(stillLifeSpot.target);
+
+    addWall(scene);
+    addTable(scene);
+    addTableProps(scene);
+
+    addCandleLight(scene);
+    loadHelmet(scene);
+    loadWineGlass(scene);
 }
 
 function init() {
-    var canvasWidth = 846;
-    var canvasHeight = 494;
-    var canvasRatio = canvasWidth / canvasHeight;
-    
-    // RENDERER
-    renderer = new THREE.WebGLRenderer( { antialias: true } );
-    renderer.gammaInput = true;
-    renderer.gammaOutput = true;
+    const canvasWidth = 846;
+    const canvasHeight = 494;
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(canvasWidth, canvasHeight);
-    renderer.setClearColor( 0x110011, 1 );
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    // CAMERA
-    camera = new THREE.PerspectiveCamera( 45, canvasRatio, 1, 4000 );
-    camera.position.set( -15, 10, 8 );
+    camera = new THREE.PerspectiveCamera(45, canvasWidth / canvasHeight, 0.1, 2000);
+    camera.position.set(-9.4, 8.1, 9.6);
 
-    // CONTROLS
-    cameraControls = new OrbitControls( camera, renderer.domElement );
-    cameraControls.target.set(0, 0, 0);
+    cameraControls = new OrbitControls(camera, renderer.domElement);
+    cameraControls.target.set(-0.2, 5.25, -2.35);
     cameraControls.enableDamping = true;
-    cameraControls.dampingFactor = 0.05;
+    cameraControls.dampingFactor = 0.06;
+
+    window.addEventListener("resize", onWindowResize);
 }
 
-function animate() {
-    requestAnimationFrame( animate );
-    render();
+function onWindowResize() {
+    const container = document.getElementById("webGL");
+    if (!container) return;
+
+    const width = container.clientWidth || 846;
+    const height = Math.max(360, Math.round(width * 0.58));
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
 }
 
 function addToDOM() {
-    var container = document.getElementById('webGL');
-    var canvas = container.getElementsByTagName('canvas');
-    if (canvas.length > 0) {
-        container.removeChild(canvas[0]);
+    const container = document.getElementById("webGL");
+    if (!container) {
+        throw new Error("Le conteneur #webGL est introuvable dans index.html");
     }
+
+    const existingCanvas = container.querySelector("canvas");
+    if (existingCanvas) {
+        container.removeChild(existingCanvas);
+    }
+
     container.appendChild(renderer.domElement);
+    onWindowResize();
 }
 
 function render() {
-    var delta = clock.getDelta();
+    const delta = clock.getDelta();
     cameraControls.update(delta);
-    renderer.render( window.scene, camera );
+    renderer.render(scene, camera);
+}
+
+function animate() {
+    requestAnimationFrame(animate);
+    render();
 }
 
 try {
@@ -88,10 +105,5 @@ try {
     addToDOM();
     animate();
 } catch(e) {
-    var errorReport = document.getElementById('error-report');
-    if (errorReport) {
-        errorReport.innerHTML += "<li>" + e + "</li>";
-    } else {
-        console.error(e);
-    }
+    console.error(e);
 }
