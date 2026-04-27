@@ -1,0 +1,21 @@
+- [X] Esthetisme
+- [X] Mise en page de la page web
+- [X] Paragraphe(s) d'explications techniques
+- [ ] Légèreté du dossier (<3Mo)
+- [X] Géométrie
+- [X] Couleur
+- [ ] Transparence
+- [X] Eclairage
+- [X] Ombres portéesgirt 
+- [X] Position de la caméra
+- [X] Brouillard
+- [X] Effet miroir
+- [X] Texture classique
+- [ ] Texture avec transparence
+- [X] Sprites
+- [X] Environment map
+- [X] Skybox
+- [X] specular maps
+- [X] normal maps
+- [X] Interaction par GUI
+- [X] Animation
