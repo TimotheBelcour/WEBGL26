@@ -1,48 +1,269 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
-    <title>Projet WebGL</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flowers on the Windowsill - Reproduction WebGL</title>
     <style>
+        :root {
+            color-scheme: dark;
+            --fond: #12131a;
+            --surface: #1c1c24;
+            --surface-claire: #252530;
+            --texte: #f2eee6;
+            --texte-doux: #c9c1b3;
+            --accent: #e5b84d;
+            --accent-froid: #6f8dbb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 10%, #2a2630 0, var(--fond) 42rem);
+            color: var(--texte);
+            font-family: Arial, Helvetica, sans-serif;
         }
 
-        canvas {
+        header {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 20px 16px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 4.4rem);
+            line-height: 0.98;
+        }
+
+        h2 {
+            margin-top: 8px;
+            color: var(--accent);
+            font-size: 1.1rem;
+            font-style: italic;
+        }
+
+        h3 {
+            margin-bottom: 12px;
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+
+        p,
+        li {
+            color: var(--texte-doux);
+            line-height: 1.58;
+            font-size: 0.98rem;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .page {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 18px;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 20px 32px;
+            align-items: start;
+        }
+
+        .scene-panel,
+        .info-panel,
+        .reference-panel {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(28, 28, 36, 0.92);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.32);
+        }
+
+        .scene-panel {
+            min-height: 620px;
+            overflow: hidden;
+        }
+
+        #webGL {
+            position: relative;
             width: 100%;
-            height: 100%
+            min-height: 620px;
+            background: #050508;
         }
 
-        .centre {
-            text-align: center;
+        #webGL canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .side {
+            display: grid;
+            gap: 18px;
+        }
+
+        .reference-panel,
+        .info-panel {
+            padding: 16px;
+        }
+
+        #guiPanel {
+            overflow: hidden;
+        }
+
+        #guiPanel .dg {
+            float: none;
+            width: 100% !important;
+            text-shadow: none;
+        }
+
+        #guiPanel .dg .close-button {
+            position: static;
+            width: 100% !important;
+        }
+
+        #guiPanel .dg .property-name {
+            width: 46%;
+        }
+
+        #guiPanel .dg .c {
+            width: 54%;
+        }
+
+        .reference-panel img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .reference-panel p {
+            margin: 10px 0 0;
+            font-size: 0.88rem;
+        }
+
+        .technical-text {
+            max-width: 1180px;
+            margin: 0 auto 36px;
+            padding: 0 20px;
+        }
+
+        .technical-text .info-panel {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .dg.ac {
+            z-index: 10 !important;
+        }
+
+        @media (max-width: 980px) {
+            .page,
+            .technical-text .info-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .scene-panel,
+            #webGL {
+                min-height: 68vh;
+            }
+        }
+
+        @media (max-width: 620px) {
+            header,
+            .page,
+            .technical-text {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .scene-panel,
+            #webGL {
+                min-height: 520px;
+            }
         }
     </style>
 </head>
 
 <body>
-    <!-- API importe du site de Three.js -->
-    <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims
-    .js"></script>
+    <!-- API importee du site de Three.js -->
+    <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
     <script type="importmap">
     {
-    "imports": {
-    "three": "https://threejs.org/build/three.module.js",
-    "three/addons/": "https://threejs.org/examples/jsm/"
-    }
+        "imports": {
+            "three": "https://threejs.org/build/three.module.js",
+            "three/addons/": "https://threejs.org/examples/jsm/"
+        }
     }
     </script>
     <!-- JQuery pour afficher les erreurs -->
-    <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js
-    "></script>
-    <!-- Un titre centre -->
-    <h1 class="centre"> Flowers on the Windowsill</h1>
-    <h2 class="centre"><i>Henri MATISSE</i></h2>
-    <div id="webGL" class="centre"></div>
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+    <header>
+        <h1>Flowers on the Windowsill</h1>
+        <h2>Reproduction WebGL d'apres Henri Matisse</h2>
+    </header>
+
+    <main class="page">
+        <section class="scene-panel" aria-label="Scene WebGL">
+            <div id="webGL"></div>
+        </section>
+
+        <aside class="side">
+            <section class="info-panel" id="guiPanel" aria-label="Controles interactifs">
+                <h3>Interaction</h3>
+            </section>
+
+            <section class="reference-panel">
+                <h3>Tableau de reference</h3>
+                <img src="Flowers_on_the_Windowsill.webp" alt="Flowers on the Windowsill, Henri Matisse">
+                <p>La composition 3D reproduit la geometrie spatiale de l'oeuvre : la fenetre, les ombres mathematiquement, la lumiere et le bouquet reconstitue.</p>
+            </section>
+
+            <section class="info-panel">
+                <h3>Cahier des charges</h3>
+                <ul>
+                    <li><b>Esthétisme :</b> Reproduction de la géométrie, de la lumière et du style de l'œuvre.</li>
+                    <li><b>Mise en page de la page web :</b> Interface scindée avec des panneaux asymétriques.</li>
+                    <li><b>Légèreté du dossier (<3Mo) :</b> Procédures algorithmiques garantissant un poids total minimal.</li>
+                    <li><b>Interaction par GUI :</b> Contrôle dynamique depuis un panneau latéral (lumière, shaders, caméra).</li>
+                </ul>
+            </section>
+        </aside>
+    </main>
+
+    <section class="technical-text">
+        <div class="info-panel">
+            <article>
+                <h3>Paragraphes d'explications techniques : Caméra & Espace</h3>
+                <p>La <b>géométrie</b> stricte de la pièce encadre la <b>position de la caméra</b> pour simuler la perpective exacte de Matisse. L'<b>éclairage</b> de la fenêtre baigne d'une <b>couleur</b> chaude l'ambiance bleutée. Il projette des <b>ombres portées</b> orthographiques dures encadrées sur la gauche, avec un <b>brouillard</b> présent. L'<b>animation</b> globale inclut des particules lévitantes.</p>
+            </article>
+            <article>
+                <h3>Transparences & Effets Environnementaux</h3>
+                <p>La vitrification et les feuilles s'appuient sur l'usage d'une <b>texture avec transparence</b> et de <b>sprites</b> allégés orientés face écran. Les decords de dehors provient d'une <b>skybox</b> générée qui est associée à une <b>environment map</b> pour l'éclairage ambiant global.</p>
+            </article>
+            <article>
+                <h3>Matières & Optimisation (< 3Mo)</h3>
+                <p>les textures sont simples pour assurer la <b>Légèreté du dossier (<3Mo)</b>. la génération des <b>normal maps</b> et <b>specular maps</b> procédurales assurant des textures plus réel. Le panneau latéral permet une <b>interaction par GUI</b> dynamique pour explorer le projet.</p>
+            </article>
+        </div>
+    </section>
+
     <!-- Mon script avec un chemin relatif -->
     <script type="module" src="main.js"></script>
-    <h3>Description technique :</h3>
-    <p>test</p>
 </body>
 
 </html>
