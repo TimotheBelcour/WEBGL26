@@ -291,7 +291,17 @@ function init() {
 	camera.position.set(0, 500, 1500);
 	cameraControls.target.set(0, 43, -8);
 
-
+    /* A Décommenter a la fin
+  
+    // Limiter les contrôles de caméra
+    cameraControls.enablePan = false;
+    cameraControls.maxPolarAngle = Math.PI / 2.3;
+    cameraControls.minPolarAngle = Math.PI / 4;
+    cameraControls.minAzimuthAngle = -0.2;
+    cameraControls.maxAzimuthAngle = 0.2;
+    cameraControls.minDistance = 1000;
+    cameraControls.maxDistance = 2000;
+  */
 }
 
 function addToDOM() {
