@@ -113,7 +113,7 @@ function drawNoix(){
     var NoixGeom = new THREE.SphereGeometry( 5, 64, 64 );
     NoixGeom.computeVertexNormals();
 
-    var NoixPositions = [[0,230,550],[40,230,550],[80,230,550],[120,230,1000],[160,230,1000]];
+    var NoixPositions = [[100,230,580],[120,230,550],[80,230,550],[120,230,1000],[160,230,1000]];
     NoixPositions.forEach(pos => {
         var noix = new THREE.Mesh(NoixGeom, NoixMaterial);
         noix.scale.set(2.5, 2, 2);
