@@ -108,11 +108,6 @@ function fillScene() {
   murgaucheMesh.rotation.y = Math.PI / 2;
   window.scene.add(murgaucheMesh);
 
-
-
-
-
-
   //Table
   var tableTexture = textureLoader.load("textures/texture_table.png");
   tableTexture.encoding = THREE.sRGBEncoding;
@@ -170,31 +165,115 @@ function fillScene() {
   });
 
   //Tonneau
+
+  // Fonction pour créer le tonneau
+  function createProceduralBarrel(woodTexture) {
+    const barrelGroup = new THREE.Group();
+
+    const height = 50;
+    const radiusEnds = 18;
+    const radiusMiddle = 23;
+    const radialSegments = 32;
+
+    //Le corps du tonneau (Cylindre déformé)
+    const barrelGeometry = new THREE.CylinderGeometry(
+      radiusEnds,
+      radiusEnds,
+      height,
+      radialSegments,
+      15,
+      true,
+    );
+    const pos = barrelGeometry.attributes.position;
+    const v = new THREE.Vector3();
+
+    // Déformation pour créer le "ventre" du tonneau
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      const yNorm = v.y / (height / 2); // de -1 à 1
+      const bulge = 1 - yNorm * yNorm; // Parabole
+      const currentRadius = radiusEnds + (radiusMiddle - radiusEnds) * bulge;
+
+      const angle = Math.atan2(v.z, v.x);
+      v.x = Math.cos(angle) * currentRadius;
+      v.z = Math.sin(angle) * currentRadius;
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    barrelGeometry.computeVertexNormals();
+
+    const barrelMaterial = new THREE.MeshStandardMaterial({
+      map: woodTexture,
+      roughness: 0.9,
+      side: THREE.DoubleSide,
+    });
+
+    const barrelBody = new THREE.Mesh(barrelGeometry, barrelMaterial);
+    barrelGroup.add(barrelBody);
+
+    // 2. Le couvercles (Bas)
+    const lidGeometry = new THREE.CircleGeometry(
+      radiusEnds - 0.5,
+      radialSegments,
+    );
+
+    const bottomLid = new THREE.Mesh(lidGeometry, barrelMaterial);
+    bottomLid.rotation.x = Math.PI / 2;
+    bottomLid.position.y = -height / 2;
+
+    barrelGroup.add(bottomLid);
+
+    // 3. Les cerclages en bois/corde tressée
+    const hoopMaterial = new THREE.MeshStandardMaterial({
+      color: 0x5c4033,
+      roughness: 1.0,
+    });
+
+    function createHoop(yPos, radiusAtY) {
+      const hoopGeo = new THREE.TorusGeometry(
+        radiusAtY,
+        1.2,
+        8,
+        radialSegments,
+      );
+      const hoop = new THREE.Mesh(hoopGeo, hoopMaterial);
+      hoop.rotation.x = Math.PI / 2;
+      hoop.position.y = yPos;
+      return hoop;
+    }
+
+    // Ajout de plusieurs cerclages groupés en haut et en bas
+    barrelGroup.add(createHoop(20, 18.5));
+    barrelGroup.add(createHoop(17, 19.3));
+    barrelGroup.add(createHoop(14, 20.0));
+
+    barrelGroup.add(createHoop(-14, 20.0));
+    barrelGroup.add(createHoop(-17, 19.3));
+    barrelGroup.add(createHoop(-20, 18.5));
+
+    return barrelGroup;
+  }
+
+  
   const woodTexture = textureLoader.load("textures/texture_barel.png");
   woodTexture.encoding = THREE.sRGBEncoding;
   woodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   woodTexture.wrapS = THREE.RepeatWrapping;
   woodTexture.wrapT = THREE.RepeatWrapping;
-  woodTexture.repeat.set(1, 1);
+
+  // On répète un peu plus la texture pour faire l'effet des petites planches
+  woodTexture.repeat.set(3, 1);
+
+  // Création du tonneau via notre fonction
+  const proceduralBarrel = createProceduralBarrel(woodTexture);
+
+  // Positionnement
+  proceduralBarrel.position.set(0, 130, 20);
+
+  proceduralBarrel.rotation.y = -Math.PI / 5;
+
+  window.scene.add(proceduralBarrel);
 
   const objLoader = new OBJLoader();
-
-  objLoader.load("object3D/barrel.obj", function (object) {
-    object.traverse(function (child) {
-      if (child.isMesh) {
-        child.material = new THREE.MeshStandardMaterial({
-          map: woodTexture,
-          roughness: 0.8,
-        });
-      }
-    });
-
-    object.position.set(0, 105, 20);
-    object.rotation.y = -Math.PI / 2;
-    object.scale.set(25, 25, 25);
-
-    window.scene.add(object);
-  });
 
   //bol
 
