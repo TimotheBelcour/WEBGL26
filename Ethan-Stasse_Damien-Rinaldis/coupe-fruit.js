@@ -124,18 +124,18 @@ function drawNoix(){
     NoixGeom.computeVertexNormals();
 
   var NoixData = [
-    {pos: [100, 230, 580],  rot: [0.3, 0.2, 0.1] },
-    { pos: [120, 230, 550],  rot: [1.1, 0.4, 0.6] },
-    { pos: [80,  230, 550],  rot: [0.7, 1.0, 0.2] },
-    { pos: [120, 230, 1000], rot: [0.2, 0.9, 1.3] },
-    { pos: [160, 230, 1000], rot: [1.5, 0.3, 0.8] },
+    {pos: [100, 230, 580],  rot: [0.0, 0.0, -0.6] },
+    { pos: [120, 230, 550],  rot: [0.0, 0.8, -0.6] },
+    { pos: [80,  230, 550],  rot: [0.0, -0.5, -0.4] },
+    { pos: [120, 230, 1000], rot: [0.0, 0.9, 1.3] },
+    { pos: [160, 230, 1000], rot: [0.0, 0.3, 0.8] },
   ];
 
   NoixData.forEach(({ pos, rot }) => {
     var noix = new THREE.Mesh(NoixGeom, NoixMaterial);
-    noix.scale.set(2.5, 2, 2);
+    noix.scale.set(2.5, 2.2, 2);
     noix.position.set(...pos);
-    noix.rotation.set(...rot); // rotation individuelle comme les raisins
+    noix.rotation.set(...rot); 
     noix.castShadow = true;
     noix.receiveShadow = true;
     window.scene.add(noix);
