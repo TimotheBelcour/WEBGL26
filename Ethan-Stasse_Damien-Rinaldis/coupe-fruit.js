@@ -52,47 +52,31 @@ function fillScene() {
 	
 }
 
-function drawTable(){
+function drawTable() {
 
-    //tableTop
+    var tableGroup = new THREE.Group();
+    window.scene.add(tableGroup);
 
+    // Texture et matériau de la table en bois
     var Textureloader = new THREE.TextureLoader();
-    var TableTexture= Textureloader.load('./assets/wood.jpg');
+    var TableTexture = Textureloader.load('./assets/wood.jpg');
+    var material = new THREE.MeshPhongMaterial({ map: TableTexture });
 
-    var tableTop = new THREE.BoxGeometry(600, 30, 600);
-    var tableMaterial = new THREE.MeshPhongMaterial({ map: TableTexture });
-    var table = new THREE.Mesh(tableTop, tableMaterial);
-    table.position.x = 0;
-    table.position.y = 205;
-    table.position.z = 500;
-    window.scene.add(table);
+    // Surface de la table
+    var table = new THREE.Mesh(new THREE.BoxGeometry(600, 30, 600), material);
+    table.position.set(0, 205, 500);
+    tableGroup.add(table);
 
-    //tableLegs
-    var leg_one = new THREE.BoxGeometry(30, 300, 30);
-    var leg_one_material = new THREE.MeshPhongMaterial({ map: TableTexture });
-    var leg_one_mesh = new THREE.Mesh(leg_one, leg_one_material);
-    leg_one_mesh.position.set(-285, 40, 215);
-    window.scene.add(leg_one_mesh);
-
-    var leg_two = new THREE.BoxGeometry(30, 300, 30);
-    var leg_two_material = new THREE.MeshPhongMaterial({ map: TableTexture });
-    var leg_two_mesh = new THREE.Mesh(leg_two, leg_two_material);
-    leg_two_mesh.position.set(285, 40, 215);
-    window.scene.add(leg_two_mesh);
-
-    var leg_three = new THREE.BoxGeometry(30, 300, 30);
-    var leg_three_material = new THREE.MeshPhongMaterial({ map: TableTexture });
-    var leg_three_mesh = new THREE.Mesh(leg_three, leg_three_material);
-    leg_three_mesh.position.set(-285, 40, 785);
-    window.scene.add(leg_three_mesh);
-
-    var leg_four = new THREE.BoxGeometry(30, 300, 30);
-    var leg_four_material = new THREE.MeshPhongMaterial({ map: TableTexture });
-    var leg_four_mesh = new THREE.Mesh(leg_four, leg_four_material);
-    leg_four_mesh.position.set(285, 40, 785);
-    window.scene.add(leg_four_mesh);
+    // Pieds de la table (4 positions)
+    var legPositions = [[-280,40,220],[280,40,220],[-280,40,780],[280,40,780]];
+    legPositions.forEach(pos => {
+        var leg = new THREE.Mesh(new THREE.BoxGeometry(40, 300, 40), material);
+        leg.position.set(...pos);
+        tableGroup.add(leg);
+    });
 
 }
+
 
 function drawWall(){
 
