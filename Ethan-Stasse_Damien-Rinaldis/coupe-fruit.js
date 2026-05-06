@@ -19,11 +19,19 @@ var clock = new THREE.Clock();
 
 function fillScene() {
     // LIGHTS
-    //window.scene.add( new THREE.AmbientLight( 0x333333 ) );
+    window.scene.add( new THREE.AmbientLight( 0x999999 ) );
 
     var light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
-    light.position.set( -1300, 700, 1240 );
-
+    light.position.set( 1300, 700, -240 );
+    light.castShadow = true;                                   
+    light.shadow.mapSize.width  = 2048;   
+    light.shadow.mapSize.height = 2048;                    
+    light.shadow.camera.near   = 100;
+    light.shadow.camera.far    = 4000;
+    light.shadow.camera.left   = -600;
+    light.shadow.camera.right  =  600;
+    light.shadow.camera.top    =  600;
+    light.shadow.camera.bottom = -600;
     window.scene.add( light );
 
     light = new THREE.DirectionalLight( 0xFFFFFF, 0.7 );
@@ -66,6 +74,7 @@ function drawTable() {
     // Surface de la table
     var table = new THREE.Mesh(new THREE.BoxGeometry(600, 30, 600), material);
     table.position.set(0, 205, 500);
+    table.receiveShadow = true;
     tableGroup.add(table);
 
     // Pieds de la table (4 positions)
@@ -119,6 +128,8 @@ function drawNoix(){
         noix.scale.set(2.5, 2, 2);
         NoixMaterial.normalScale = new THREE.Vector2(1, 1); 
         noix.position.set(...pos);
+        noix.castShadow    = true;                    
+        noix.receiveShadow = true;
         window.scene.add(noix);
     });
 
@@ -289,6 +300,8 @@ function init() {
 
 	// RENDERER
 	renderer = new THREE.WebGLRenderer( { antialias: true } );
+  renderer.shadowMap.enabled = true;                       
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;        
 	renderer.gammaInput = true;
 	renderer.gammaOutput = true;
 	renderer.setSize(canvasWidth, canvasHeight);
