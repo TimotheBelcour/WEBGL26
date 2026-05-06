@@ -62,6 +62,15 @@ function init() {
   scene.add(pool);
   pool.receiveShadow = true;
 
+  // --- BORD DE LA PISCINE ---
+  const poolEdgeGeo = new THREE.BoxGeometry(25, 0.15, 0.3);
+  const poolEdgeMat = new THREE.MeshLambertMaterial({ color: 0xf5f0e0 }); // blanc cassé
+  const poolEdge = new THREE.Mesh(poolEdgeGeo, poolEdgeMat);
+  poolEdge.position.set(0, 0.05, 5.1); // sur le bord entre la terrasse et la piscine
+  poolEdge.castShadow = true;
+  poolEdge.receiveShadow = true;
+  scene.add(poolEdge);
+
   // La Maison (Bâtiment rose/saumon)
   const houseGeometry = new THREE.BoxGeometry(10, 5, 0.5); // Largeur, Hauteur, Épaisseur
   const houseMaterial = new THREE.MeshLambertMaterial({ color: 0xdb856d }); // couleur plus foncé que la terrasse
@@ -81,49 +90,51 @@ function init() {
   scene.add(divingBoard);
 
   // PALMIER 1 (Celui de Droite)
-  const trunkGeo = new THREE.CylinderGeometry(0.1, 0.1, 8);
+  const trunkGeo = new THREE.CylinderGeometry(0.08, 0.12, 12); // plus haut et plus fin
   const trunkMat = new THREE.MeshLambertMaterial({ color: 0xbe9b7b });
 
   const palmTrunk1 = new THREE.Mesh(trunkGeo, trunkMat);
-  palmTrunk1.position.set(8.5, 4, -6);
+  palmTrunk1.position.set(8.5, 6, -6);
+  palmTrunk1.castShadow = true;
   scene.add(palmTrunk1);
 
   const leaves1 = new THREE.Group();
-  const leafGeo = new THREE.ConeGeometry(0.5, 1.5, 5); // Tes dimensions exactes
+  const leafGeo = new THREE.ConeGeometry(0.4, 2.5, 3); // plus fin et plus long
   const leafMat = new THREE.MeshLambertMaterial({ color: 0x2d5a27 });
 
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 6; i++) {
     const leaf = new THREE.Mesh(leafGeo, leafMat);
-    leaf.rotation.z = (Math.PI / 4) * i;
-    leaf.rotation.x = 2;
+    const angle = ((Math.PI * 2) / 6) * i;
+    leaf.rotation.z = Math.PI / 2.7;
+    leaf.rotation.y = angle;
+    leaf.translateY(1.25); // pointe remontée vers le sommet du tronc
+    leaf.position.x += Math.cos(angle) * 0.5;
+    leaf.position.z += Math.sin(angle) * 0.5;
+    leaf.castShadow = true;
     leaves1.add(leaf);
   }
-  leaves1.position.set(8.5, 8, -6); // Position des feuilles sur le tronc de droite
+  leaves1.position.set(8.5, 12, -6);
   scene.add(leaves1);
 
-  // PALMIER 2 (Celui de Gauche - Le clone)
-
-  // On clone le tronc du premier et on le décale à gauche (X = 5)
+  // PALMIER 2 (Celui de Gauche)
   const palmTrunk2 = palmTrunk1.clone();
-  palmTrunk2.position.set(6.5, 4, -6); // a gauche du premier derrière la maison
+  palmTrunk2.position.set(6.5, 6, -6);
   scene.add(palmTrunk2);
 
-  // On clone les feuilles du premier
   const leaves2 = leaves1.clone();
-  leaves2.position.set(6.5, 8, -6); // Position des feuilles sur le tronc de gauche
+  leaves2.position.set(6.5, 12, -6);
   scene.add(leaves2);
-
   // --- GROUPE FENÊTRE (Baie vitrée gauche) ---
   const windowGroup = new THREE.Group();
 
   // 1. La Vitre (Le fond sombre)
   // On fait une vitre de 12 unités de large et 4 de haut
   const glass = new Reflector(new THREE.PlaneGeometry(12, 5), {
-    color: new THREE.Color(0x2c3e50),
+    color: new THREE.Color(0x1a2530), // plus sombre
     textureWidth: window.innerWidth * window.devicePixelRatio,
     textureHeight: window.innerHeight * window.devicePixelRatio,
-    mixStrength: 0.3, // 0 = miroir pur, 1 = très réfléchissant
-    clipBias: 0.003, // pour éviter les artefacts d'auto-reflection
+    mixStrength: 0.05, // reflet plus subtil
+    clipBias: 0.003,
   });
   windowGroup.add(glass);
 
