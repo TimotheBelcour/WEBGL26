@@ -154,14 +154,14 @@ function drawRaisin(){
 
   var RaisinData = [
       { pos: [135, 230, 515], rot: [0.2,  0.5,  0.0] },
-      { pos: [170, 230, 525], rot: [1.0,  0.0,  0.3] },
-      { pos: [185, 230, 550], rot: [0.0,  2.15,  0.8] }, 
+      { pos: [170, 230, 525], rot: [0.0,  0.2,  -0.7] },//fait
+      { pos: [185, 230, 550], rot: [0.0,  2.15,  0.7] }, //fait
       { pos: [-20, 230, 565], rot: [0.5,  0.3,  1.5] },
   ];
 
   RaisinData.forEach(({ pos, rot }) => {
     var raisin = new THREE.Mesh(RaisinGeom, RaisinMaterial);
-    raisin.scale.set(2.5, 2, 2);
+    raisin.scale.set(2.2, 2, 2);
     raisin.position.set(...pos);
     raisin.rotation.set(...rot);   
     raisin.castShadow    = true;
@@ -199,6 +199,17 @@ function drawTige() {
     var tige = new THREE.Mesh(geometry, material);
     tige.frustumCulled = false;  
     scene.add(tige);
+
+
+    var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(157, 243.8, 531),
+        new THREE.Vector3(160, 240, 525),
+        new THREE.Vector3(170, 230, 525),
+    ]);
+    var geometry = new THREE.TubeGeometry(curve,100,1.3,32,false);
+    var tige2 = new THREE.Mesh(geometry, material);
+    tige2.frustumCulled = false;  
+    scene.add(tige2);
 
 
 
