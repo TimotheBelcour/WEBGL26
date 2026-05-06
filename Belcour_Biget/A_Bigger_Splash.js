@@ -165,6 +165,96 @@ function init() {
     }
     scene.add(grassGroup);
 
+// --- CHAISE DE METTEUR EN SCÈNE ---
+const chairGroup = new THREE.Group();
+const metalMat = new THREE.MeshBasicMaterial({ color: 0x8B8B83 });
+const fabricMat = new THREE.MeshBasicMaterial({ color: 0xF5F0E0 });
+
+const legGeo = new THREE.CylinderGeometry(0.025, 0.025, 1.1);
+legGeo.translate(0, -0.55, 0);
+
+// Pied avant gauche - part du coin haut gauche vers bas droite
+const legFL = new THREE.Mesh(legGeo, metalMat);
+legFL.position.set(-0.15, 0.55, 0.2); // plus centré en X
+legFL.rotation.z = 0.55;
+chairGroup.add(legFL);
+
+// Pied avant droit - part du coin haut droit vers bas gauche
+const legFR = new THREE.Mesh(legGeo, metalMat);
+legFR.position.set(0.15, 0.55, 0.2); // plus centré en X
+legFR.rotation.z = -0.55;
+chairGroup.add(legFR);
+
+// Pied arrière gauche
+const legBL = new THREE.Mesh(legGeo, metalMat);
+legBL.position.set(-0.15, 0.55, -0.2);
+legBL.rotation.z = 0.55;
+chairGroup.add(legBL);
+
+// Pied arrière droit
+const legBR = new THREE.Mesh(legGeo, metalMat);
+legBR.position.set(0.15, 0.55, -0.2);
+legBR.rotation.z = -0.55;
+chairGroup.add(legBR);
+
+// Assise
+const seatGeo = new THREE.BoxGeometry(0.75, 0.05, 0.45);
+const seat = new THREE.Mesh(seatGeo, fabricMat);
+seat.position.set(0, 0.6, 0);
+chairGroup.add(seat);
+
+// Montants verticaux du dossier
+const postGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.7);
+
+const postLeft = new THREE.Mesh(postGeo, metalMat);
+postLeft.position.set(-0.35, 0.95, -0.3);
+chairGroup.add(postLeft);
+
+const postRight = new THREE.Mesh(postGeo, metalMat);
+postRight.position.set(0.35, 0.95, -0.3);
+chairGroup.add(postRight);
+
+// Dossier
+const backGeo = new THREE.BoxGeometry(0.75, 0.45, 0.04);
+const back = new THREE.Mesh(backGeo, fabricMat);
+back.position.set(0, 1.05, -0.3);
+chairGroup.add(back);
+
+// Accoudoirs
+const armGeo = new THREE.BoxGeometry(0.04, 0.04, 0.5);
+
+// Accoudoir gauche - rectangle vertical
+const armSideGeo = new THREE.BoxGeometry(0.04, 0.35, 0.04); // vertical !
+const armLeftPost = new THREE.Mesh(armSideGeo, metalMat);
+armLeftPost.position.set(-0.35, 0.77, 0.2); // montant avant
+chairGroup.add(armLeftPost);
+
+const armLeftTop = new THREE.Mesh(armGeo, metalMat); // barre horizontale du dessus
+armLeftTop.position.set(-0.35, 0.95, -0.05);
+chairGroup.add(armLeftTop);
+
+// Accoudoir droit - rectangle vertical
+const armRightPost = new THREE.Mesh(armSideGeo, metalMat);
+armRightPost.position.set(0.35, 0.77, 0.2);
+chairGroup.add(armRightPost);
+
+const armRightTop = new THREE.Mesh(armGeo, metalMat);
+armRightTop.position.set(0.35, 0.95, -0.05);
+chairGroup.add(armRightTop);
+
+// Barre horizontale centrale
+const crossBarGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.7);
+crossBarGeo.rotateZ(Math.PI / 2);
+const crossBar = new THREE.Mesh(crossBarGeo, metalMat);
+crossBar.position.set(0, 0.55, 0);
+chairGroup.add(crossBar);
+
+chairGroup.scale.set(0.8, 0.8, 0.8);
+chairGroup.position.set(-3.5, 0, -2.5);
+chairGroup.rotation.y = Math.PI * 0.15;
+scene.add(chairGroup);
+    
+
     // Chargement de la texture (utiliser une image de splash en PNG transparent)
     const loader = new THREE.TextureLoader();
     const splashTexture = loader.load('Splash.png');
