@@ -155,7 +155,7 @@ function drawRaisin(){
   var RaisinData = [
       { pos: [135, 230, 515], rot: [0.2,  0.5,  0.0] },
       { pos: [170, 230, 525], rot: [1.0,  0.0,  0.3] },
-      { pos: [185, 230, 550], rot: [0.0,  1.2,  0.8] },
+      { pos: [185, 230, 550], rot: [0.0,  1.2,  0.8] }, 
       { pos: [-20, 230, 565], rot: [0.5,  0.3,  1.5] },
   ];
 
@@ -175,6 +175,7 @@ function drawTige() {
   // Créer tige pour les 3 raisins sur la table
     // Créer la courbe de la tige principale
     var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(185, 230, 550),
         new THREE.Vector3(175, 240, 545),
         new THREE.Vector3(140, 245, 520),
         new THREE.Vector3(135, 247, 518),
@@ -198,6 +199,10 @@ function drawTige() {
     var tige = new THREE.Mesh(geometry, material);
     tige.frustumCulled = false;  
     scene.add(tige);
+
+
+
+    
 
 }
 
