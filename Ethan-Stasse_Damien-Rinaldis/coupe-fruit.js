@@ -109,15 +109,17 @@ function drawNoix(){
     var normalMap = Textureloader.load('./assets/normal_walnut.png');
     var NoixTexture= Textureloader.load('./assets/walnut.jpg');
     var NoixMaterial = new THREE.MeshPhongMaterial({ normalMap: normalMap, map: NoixTexture, flatShading: false });
-    var NoixGeom = new THREE.SphereGeometry( 5, 6.4, 6.4 );
+    var NoixGeom = new THREE.SphereGeometry( 5, 64, 64 );
     NoixGeom.computeVertexNormals();
-    var Noix = new THREE.Mesh(NoixGeom, NoixMaterial );
-    Noix.position.y = 230;
-    Noix.position.x = 0;
-    Noix.position.z = 500;
-    Noix.scale.set(2.5, 2, 2);
-    NoixMaterial.normalScale = new THREE.Vector2(1, 1); 
-    window.scene.add( Noix );
+
+    var NoixPositions = [[0,230,500],[40,230,500],[80,230,500],[120,230,500],[160,230,500]];
+    NoixPositions.forEach(pos => {
+        var noix = new THREE.Mesh(NoixGeom, NoixMaterial);
+        noix.scale.set(2.5, 2, 2);
+        NoixMaterial.normalScale = new THREE.Vector2(1, 1); 
+        noix.position.set(...pos);
+        window.scene.add(noix);
+    });
 
 }
 
@@ -288,6 +290,7 @@ function init() {
 	//cameraControls.target.set(0,50,0);
 	camera.position.set(0, 500, 1500);
 	cameraControls.target.set(0, 43, -8);
+
 
 }
 
