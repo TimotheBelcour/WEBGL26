@@ -125,10 +125,10 @@ function drawNoix(){
     var normalMap = Textureloader.load('./assets/normal_walnut.png');
     var NoixTexture= Textureloader.load('./assets/walnut.jpg');
     var NoixMaterial = new THREE.MeshPhongMaterial({ normalMap: normalMap, map: NoixTexture, flatShading: false });
-    var NoixGeom = new THREE.SphereGeometry( 50, 64, 64 );//divider par 10
+    var NoixGeom = new THREE.SphereGeometry( 5, 6.4, 6.4 );
     NoixGeom.computeVertexNormals();
     var Noix = new THREE.Mesh(NoixGeom, NoixMaterial );
-    Noix.position.y = 320;//230
+    Noix.position.y = 230;
     Noix.position.x = 0;
     Noix.position.z = 500;
     Noix.scale.set(2.5, 2, 2);
