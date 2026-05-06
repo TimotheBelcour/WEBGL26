@@ -155,13 +155,13 @@ function drawRaisin(){
   var RaisinData = [
       { pos: [135, 230, 515], rot: [0.2,  0.5,  0.0] },
       { pos: [170, 230, 525], rot: [1.0,  0.0,  0.3] },
-      { pos: [185, 230, 550], rot: [0.0,  1.2,  0.8] }, 
+      { pos: [185, 230, 550], rot: [0.0,  2.15,  0.8] }, 
       { pos: [-20, 230, 565], rot: [0.5,  0.3,  1.5] },
   ];
 
   RaisinData.forEach(({ pos, rot }) => {
     var raisin = new THREE.Mesh(RaisinGeom, RaisinMaterial);
-    raisin.scale.set(2.3, 2, 2);
+    raisin.scale.set(2.5, 2, 2);
     raisin.position.set(...pos);
     raisin.rotation.set(...rot);   
     raisin.castShadow    = true;
@@ -177,12 +177,12 @@ function drawTige() {
     var curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(185, 230, 550),
         new THREE.Vector3(175, 240, 545),
-        new THREE.Vector3(140, 245, 520),
-        new THREE.Vector3(135, 247, 518),
-        new THREE.Vector3(120, 260, 518),
-        new THREE.Vector3(118, 270, 518),
-        new THREE.Vector3(112, 275, 518),
-        new THREE.Vector3(100, 275, 528),
+        new THREE.Vector3(140, 245, 515),
+        new THREE.Vector3(135, 247, 508),
+        new THREE.Vector3(120, 260, 508),
+        new THREE.Vector3(118, 270, 508),
+        new THREE.Vector3(112, 275, 508),
+        new THREE.Vector3(100, 275, 518),
     ]);
 
     // Créer la tige principale
