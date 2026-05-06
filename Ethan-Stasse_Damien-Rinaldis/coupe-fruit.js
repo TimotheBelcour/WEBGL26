@@ -123,16 +123,23 @@ function drawNoix(){
     var NoixGeom = new THREE.SphereGeometry( 5, 64, 64 );
     NoixGeom.computeVertexNormals();
 
-    var NoixPositions = [[100,230,580],[120,230,550],[80,230,550],[120,230,1000],[160,230,1000]];
-    NoixPositions.forEach(pos => {
-        var noix = new THREE.Mesh(NoixGeom, NoixMaterial);
-        noix.scale.set(2.5, 2, 2);
-        NoixMaterial.normalScale = new THREE.Vector2(1, 1); 
-        noix.position.set(...pos);
-        noix.castShadow    = true;                    
-        noix.receiveShadow = true;
-        window.scene.add(noix);
-    });
+  var NoixData = [
+    {pos: [100, 230, 580],  rot: [0.3, 0.2, 0.1] },
+    { pos: [120, 230, 550],  rot: [1.1, 0.4, 0.6] },
+    { pos: [80,  230, 550],  rot: [0.7, 1.0, 0.2] },
+    { pos: [120, 230, 1000], rot: [0.2, 0.9, 1.3] },
+    { pos: [160, 230, 1000], rot: [1.5, 0.3, 0.8] },
+  ];
+
+  NoixData.forEach(({ pos, rot }) => {
+    var noix = new THREE.Mesh(NoixGeom, NoixMaterial);
+    noix.scale.set(2.5, 2, 2);
+    noix.position.set(...pos);
+    noix.rotation.set(...rot); // rotation individuelle comme les raisins
+    noix.castShadow = true;
+    noix.receiveShadow = true;
+    window.scene.add(noix);
+  });
 
 }
 
@@ -144,16 +151,22 @@ function drawRaisin(){
     var RaisinGeom = new THREE.SphereGeometry( 4, 64, 64 );
     RaisinGeom.computeVertexNormals();
 
-    var RaisinPositions = [[135,230,515],[170,230,525],[180,230,550],[-20,230,565]];
-    RaisinPositions.forEach(pos => {
-        var raisin = new THREE.Mesh(RaisinGeom, RaisinMaterial);
-        raisin.scale.set(2.3, 2, 2);
-        RaisinMaterial.normalScale = new THREE.Vector2(1, 1); 
-        raisin.position.set(...pos);
-        raisin.castShadow    = true;                    
-        raisin.receiveShadow = true;
-        window.scene.add(raisin);
-    });
+  var RaisinData = [
+      { pos: [135, 230, 515], rot: [0.2,  0.5,  0.0] },
+      { pos: [170, 230, 525], rot: [1.0,  0.0,  0.3] },
+      { pos: [180, 230, 550], rot: [0.0,  1.2,  0.8] },
+      { pos: [-20, 230, 565], rot: [0.5,  0.3,  1.5] },
+  ];
+
+  RaisinData.forEach(({ pos, rot }) => {
+    var raisin = new THREE.Mesh(RaisinGeom, RaisinMaterial);
+    raisin.scale.set(2.3, 2, 2);
+    raisin.position.set(...pos);
+    raisin.rotation.set(...rot);   // ← rotation individuelle en radians
+    raisin.castShadow    = true;
+    raisin.receiveShadow = true;
+    window.scene.add(raisin);
+  });
 
 }
 
