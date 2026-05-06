@@ -16,8 +16,7 @@ Projet WebGL / Three.js realise pour recreer en 3D le tableau `Automat` d'Edward
 - `assets/woman.png` : image transparente de la femme.
 - `assets/woman-legs.png` : image transparente des jambes.
 - `lib/` : bibliotheques locales utilisees par le projet.
-- `checklistProjet.md` : checklist des elements notes.
-- `support/` : archive ZIP du projet en secours si le dépôt GitLab est mal copié ou fonctionne pass.
+- `checklistProjet.md` : checklist des elements notesss
 
 ## Bibliotheques locales
 
