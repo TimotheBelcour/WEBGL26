@@ -48,6 +48,7 @@ function fillScene() {
     drawWall();   
     drawfloor();  
     drawNoix();
+    drawVase();
     
 	
 }
@@ -112,7 +113,7 @@ function drawNoix(){
     var NoixGeom = new THREE.SphereGeometry( 5, 64, 64 );
     NoixGeom.computeVertexNormals();
 
-    var NoixPositions = [[0,230,500],[40,230,500],[80,230,500],[120,230,500],[160,230,500]];
+    var NoixPositions = [[0,230,550],[40,230,550],[80,230,550],[120,230,1000],[160,230,1000]];
     NoixPositions.forEach(pos => {
         var noix = new THREE.Mesh(NoixGeom, NoixMaterial);
         noix.scale.set(2.5, 2, 2);
@@ -120,6 +121,17 @@ function drawNoix(){
         noix.position.set(...pos);
         window.scene.add(noix);
     });
+
+}
+
+
+function drawVase(){ // A remplacer par le vase en dessous, mais ça fait le job pour l'instant
+
+  var vase = new THREE.CylinderGeometry( 50, 50, 100, 32 );
+  var material = new THREE.MeshPhongMaterial( {color: 0x00ff00} );
+  var mesh = new THREE.Mesh( vase, material );
+  mesh.position.set(0, 250, 500);
+  window.scene.add( mesh );
 
 }
 
