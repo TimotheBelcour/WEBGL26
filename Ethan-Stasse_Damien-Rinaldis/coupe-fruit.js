@@ -19,11 +19,19 @@ var clock = new THREE.Clock();
 
 function fillScene() {
     // LIGHTS
-    //window.scene.add( new THREE.AmbientLight( 0x333333 ) );
+    window.scene.add( new THREE.AmbientLight( 0x999999 ) );
 
     var light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
-    light.position.set( -1300, 700, 1240 );
-
+    light.position.set( 1300, 700, -240 );
+    light.castShadow = true;                                   
+    light.shadow.mapSize.width  = 2048;   
+    light.shadow.mapSize.height = 2048;                    
+    light.shadow.camera.near   = 100;
+    light.shadow.camera.far    = 4000;
+    light.shadow.camera.left   = -600;
+    light.shadow.camera.right  =  600;
+    light.shadow.camera.top    =  600;
+    light.shadow.camera.bottom = -600;
     window.scene.add( light );
 
     light = new THREE.DirectionalLight( 0xFFFFFF, 0.7 );
@@ -48,51 +56,39 @@ function fillScene() {
     drawWall();   
     drawfloor();  
     drawNoix();
+    drawRaisin();
+    drawTige();
+    drawVase();
     
 	
 }
 
-function drawTable(){
+function drawTable() {
 
-    //tableTop
+    var tableGroup = new THREE.Group();
+    window.scene.add(tableGroup);
 
+    // Texture et matériau de la table en bois
     var Textureloader = new THREE.TextureLoader();
-    var TableTexture= Textureloader.load('./assets/wood.jpg');
+    var TableTexture = Textureloader.load('./assets/wood.jpg');
+    var material = new THREE.MeshPhongMaterial({ map: TableTexture });
 
-    var tableTop = new THREE.BoxGeometry(600, 30, 600);
-    var tableMaterial = new THREE.MeshPhongMaterial({ map: TableTexture });
-    var table = new THREE.Mesh(tableTop, tableMaterial);
-    table.position.x = 0;
-    table.position.y = 205;
-    table.position.z = 500;
-    window.scene.add(table);
+    // Surface de la table
+    var table = new THREE.Mesh(new THREE.BoxGeometry(600, 30, 600), material);
+    table.position.set(0, 205, 500);
+    table.receiveShadow = true;
+    tableGroup.add(table);
 
-    //tableLegs
-    var leg_one = new THREE.BoxGeometry(30, 300, 30);
-    var leg_one_material = new THREE.MeshPhongMaterial({ map: TableTexture });
-    var leg_one_mesh = new THREE.Mesh(leg_one, leg_one_material);
-    leg_one_mesh.position.set(-285, 40, 215);
-    window.scene.add(leg_one_mesh);
-
-    var leg_two = new THREE.BoxGeometry(30, 300, 30);
-    var leg_two_material = new THREE.MeshPhongMaterial({ map: TableTexture });
-    var leg_two_mesh = new THREE.Mesh(leg_two, leg_two_material);
-    leg_two_mesh.position.set(285, 40, 215);
-    window.scene.add(leg_two_mesh);
-
-    var leg_three = new THREE.BoxGeometry(30, 300, 30);
-    var leg_three_material = new THREE.MeshPhongMaterial({ map: TableTexture });
-    var leg_three_mesh = new THREE.Mesh(leg_three, leg_three_material);
-    leg_three_mesh.position.set(-285, 40, 785);
-    window.scene.add(leg_three_mesh);
-
-    var leg_four = new THREE.BoxGeometry(30, 300, 30);
-    var leg_four_material = new THREE.MeshPhongMaterial({ map: TableTexture });
-    var leg_four_mesh = new THREE.Mesh(leg_four, leg_four_material);
-    leg_four_mesh.position.set(285, 40, 785);
-    window.scene.add(leg_four_mesh);
+    // Pieds de la table (4 positions)
+    var legPositions = [[-280,40,220],[280,40,220],[-280,40,780],[280,40,780]];
+    legPositions.forEach(pos => {
+        var leg = new THREE.Mesh(new THREE.BoxGeometry(40, 300, 40), material);
+        leg.position.set(...pos);
+        tableGroup.add(leg);
+    });
 
 }
+
 
 function drawWall(){
 
@@ -125,15 +121,110 @@ function drawNoix(){
     var normalMap = Textureloader.load('./assets/normal_walnut.png');
     var NoixTexture= Textureloader.load('./assets/walnut.jpg');
     var NoixMaterial = new THREE.MeshPhongMaterial({ normalMap: normalMap, map: NoixTexture, flatShading: false });
-    var NoixGeom = new THREE.SphereGeometry( 50, 64, 64 );//divider par 10
+    var NoixGeom = new THREE.SphereGeometry( 5, 64, 64 );
     NoixGeom.computeVertexNormals();
-    var Noix = new THREE.Mesh(NoixGeom, NoixMaterial );
-    Noix.position.y = 320;//230
-    Noix.position.x = 0;
-    Noix.position.z = 500;
-    Noix.scale.set(2.5, 2, 2);
-    NoixMaterial.normalScale = new THREE.Vector2(1, 1); 
-    window.scene.add( Noix );
+
+  var NoixData = [
+    {pos: [100, 230, 580],  rot: [0.0, 0.0, -0.6] },
+    { pos: [120, 230, 550],  rot: [0.0, 0.8, -0.6] },
+    { pos: [80,  230, 550],  rot: [0.0, -0.5, -0.4] },
+    { pos: [120, 230, 1000], rot: [0.0, 0.9, 1.3] },
+    { pos: [160, 230, 1000], rot: [0.0, 0.3, 0.8] },
+  ];
+
+  NoixData.forEach(({ pos, rot }) => {
+    var noix = new THREE.Mesh(NoixGeom, NoixMaterial);
+    noix.scale.set(2.5, 2.2, 2);
+    noix.position.set(...pos);
+    noix.rotation.set(...rot); 
+    noix.castShadow = true;
+    noix.receiveShadow = true;
+    window.scene.add(noix);
+  });
+
+}
+
+function drawRaisin(){
+
+     var Textureloader = new THREE.TextureLoader();
+    var RaisinTexture= Textureloader.load('./assets/peau_fruit.jpg');
+    var RaisinMaterial = new THREE.MeshPhongMaterial({ map: RaisinTexture, flatShading: false });
+    var RaisinGeom = new THREE.SphereGeometry( 4, 64, 64 );
+    RaisinGeom.computeVertexNormals();
+
+  var RaisinData = [
+      { pos: [135, 230, 515], rot: [0.2,  0.5,  0.0] },
+      { pos: [170, 230, 525], rot: [0.0,  0.2,  -0.7] },//fait
+      { pos: [185, 230, 550], rot: [0.0,  2.15,  0.7] }, //fait
+      { pos: [-20, 230, 565], rot: [0.5,  0.3,  1.5] },
+  ];
+
+  RaisinData.forEach(({ pos, rot }) => {
+    var raisin = new THREE.Mesh(RaisinGeom, RaisinMaterial);
+    raisin.scale.set(2.2, 2, 2);
+    raisin.position.set(...pos);
+    raisin.rotation.set(...rot);   
+    raisin.castShadow    = true;
+    raisin.receiveShadow = true;
+    window.scene.add(raisin);
+  });
+
+}
+
+function drawTige() {
+  // Créer tige pour les 3 raisins sur la table
+    // Créer la courbe de la tige principale
+    var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(185, 230, 550),
+        new THREE.Vector3(175, 240, 545),
+        new THREE.Vector3(140, 245, 515),
+        new THREE.Vector3(135, 247, 508),
+        new THREE.Vector3(120, 260, 508),
+        new THREE.Vector3(118, 270, 508),
+        new THREE.Vector3(112, 275, 508),
+        new THREE.Vector3(100, 275, 518),
+    ]);
+
+    // Créer la tige principale
+    var geometry = new THREE.TubeGeometry(curve,100,1.5,32,false);// segments(plus y en a plus les courbe sont douce), rayon, nombre de cotés, true=les extrémité se rejoigne
+    var material = new THREE.MeshStandardMaterial({         
+        color: 0x6b4f2a,
+        transparent: false,
+        opacity: 1,
+        shininess: 10,     
+        specular: 0x222222,
+        side: THREE.DoubleSide, 
+        flatShading: false
+    });
+    var tige = new THREE.Mesh(geometry, material);
+    tige.frustumCulled = false;  
+    scene.add(tige);
+
+
+    var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(157, 243.8, 531),
+        new THREE.Vector3(160, 240, 525),
+        new THREE.Vector3(170, 230, 525),
+    ]);
+    var geometry = new THREE.TubeGeometry(curve,100,1.3,32,false);
+    var tige2 = new THREE.Mesh(geometry, material);
+    tige2.frustumCulled = false;  
+    scene.add(tige2);
+
+
+
+    
+
+}
+
+
+function drawVase(){ // A remplacer par le vase en dessous, mais ça fait le job pour l'instant
+
+  var vase = new THREE.CylinderGeometry( 50, 50, 100, 32 );
+  var material = new THREE.MeshPhongMaterial( {color: 0x00ff00} );
+  var mesh = new THREE.Mesh( vase, material );
+  mesh.position.set(0, 250, 500);
+  window.scene.add( mesh );
 
 }
 
@@ -291,6 +382,8 @@ function init() {
 
 	// RENDERER
 	renderer = new THREE.WebGLRenderer( { antialias: true } );
+  renderer.shadowMap.enabled = true;                       
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;        
 	renderer.gammaInput = true;
 	renderer.gammaOutput = true;
 	renderer.setSize(canvasWidth, canvasHeight);
@@ -305,6 +398,17 @@ function init() {
 	camera.position.set(0, 500, 1500);
 	cameraControls.target.set(0, 43, -8);
 
+    /* A Décommenter a la fin
+  
+    // Limiter les contrôles de caméra
+    cameraControls.enablePan = false;
+    cameraControls.maxPolarAngle = Math.PI / 2.3;
+    cameraControls.minPolarAngle = Math.PI / 4;
+    cameraControls.minAzimuthAngle = -0.2;
+    cameraControls.maxAzimuthAngle = 0.2;
+    cameraControls.minDistance = 1000;
+    cameraControls.maxDistance = 2000;
+  */
 }
 
 function addToDOM() {
