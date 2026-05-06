@@ -56,6 +56,7 @@ function fillScene() {
     drawWall();   
     drawfloor();  
     drawNoix();
+    drawRaisin();
     drawVase();
     
 	
@@ -126,6 +127,27 @@ function drawNoix(){
     NoixPositions.forEach(pos => {
         var noix = new THREE.Mesh(NoixGeom, NoixMaterial);
         noix.scale.set(2.5, 2, 2);
+        NoixMaterial.normalScale = new THREE.Vector2(1, 1); 
+        noix.position.set(...pos);
+        noix.castShadow    = true;                    
+        noix.receiveShadow = true;
+        window.scene.add(noix);
+    });
+
+}
+
+function drawRaisin(){
+
+     var Textureloader = new THREE.TextureLoader();
+    var NoixTexture= Textureloader.load('./assets/peau_fruit.jpg');
+    var NoixMaterial = new THREE.MeshPhongMaterial({ map: NoixTexture, flatShading: false });
+    var NoixGeom = new THREE.SphereGeometry( 4, 64, 64 );
+    NoixGeom.computeVertexNormals();
+
+    var NoixPositions = [[135,230,515],[170,230,525],[180,230,550],[-20,230,565]];
+    NoixPositions.forEach(pos => {
+        var noix = new THREE.Mesh(NoixGeom, NoixMaterial);
+        noix.scale.set(2.3, 2, 2);
         NoixMaterial.normalScale = new THREE.Vector2(1, 1); 
         noix.position.set(...pos);
         noix.castShadow    = true;                    
