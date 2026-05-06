@@ -57,6 +57,7 @@ function fillScene() {
     drawfloor();  
     drawNoix();
     drawRaisin();
+    drawTige();
     drawVase();
     
 	
@@ -154,7 +155,7 @@ function drawRaisin(){
   var RaisinData = [
       { pos: [135, 230, 515], rot: [0.2,  0.5,  0.0] },
       { pos: [170, 230, 525], rot: [1.0,  0.0,  0.3] },
-      { pos: [180, 230, 550], rot: [0.0,  1.2,  0.8] },
+      { pos: [185, 230, 550], rot: [0.0,  1.2,  0.8] },
       { pos: [-20, 230, 565], rot: [0.5,  0.3,  1.5] },
   ];
 
@@ -162,11 +163,41 @@ function drawRaisin(){
     var raisin = new THREE.Mesh(RaisinGeom, RaisinMaterial);
     raisin.scale.set(2.3, 2, 2);
     raisin.position.set(...pos);
-    raisin.rotation.set(...rot);   // ← rotation individuelle en radians
+    raisin.rotation.set(...rot);   
     raisin.castShadow    = true;
     raisin.receiveShadow = true;
     window.scene.add(raisin);
   });
+
+}
+
+function drawTige() {
+  // Créer tige pour les 3 raisins sur la table
+    // Créer la courbe de la tige principale
+    var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(175, 240, 545),
+        new THREE.Vector3(140, 245, 520),
+        new THREE.Vector3(135, 247, 518),
+        new THREE.Vector3(120, 260, 518),
+        new THREE.Vector3(118, 270, 518),
+        new THREE.Vector3(112, 275, 518),
+        new THREE.Vector3(100, 275, 528),
+    ]);
+
+    // Créer la tige principale
+    var geometry = new THREE.TubeGeometry(curve,100,1.5,32,false);// segments(plus y en a plus les courbe sont douce), rayon, nombre de cotés, true=les extrémité se rejoigne
+    var material = new THREE.MeshStandardMaterial({         
+        color: 0x6b4f2a,
+        transparent: false,
+        opacity: 1,
+        shininess: 10,     
+        specular: 0x222222,
+        side: THREE.DoubleSide, 
+        flatShading: false
+    });
+    var tige = new THREE.Mesh(geometry, material);
+    tige.frustumCulled = false;  
+    scene.add(tige);
 
 }
 
