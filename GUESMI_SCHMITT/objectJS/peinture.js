@@ -21,7 +21,9 @@ const clock = new THREE.Clock();
 const updaters = [];
 let candle, fog, ambientLight, directionalLight, stillLifeSpot, rimLight, skyLight, mirrorGroup;
 let dustPoints, dustGeom;
+let smokePoints, smokeGeom, smokeState;
 let dustToggleController; // contrôleur lil-gui à synchroniser avec le bouton HUD
+let smokeToggleController;
 let vignetteScene, vignetteCamera, vignetteMesh, vignetteUniforms;
 let sceneTarget, oilScene, oilCamera, oilMesh, oilUniforms;
 let oilToggleController;
@@ -42,6 +44,8 @@ const params = {
     showMirror: true,
     showDust: true,
     dustIntensity: 1.0,
+    showSmoke: true,
+    smokeIntensity: 1.0,
     oilPaint: true,
     oilIntensity: 0.85,
     oilRadius: 4,
@@ -149,6 +153,16 @@ function fillScene() {
     addFloor(scene);
     addMirror(scene);
     addDustParticles(scene);
+
+    // Position réelle de la flamme : la bougie est mise à l'échelle puis
+    // posée sur la table, donc on lit la position calculée par candle.js
+    // plutôt que de coder en dur (qui dérivait de ~1.5 unité).
+    // Origine décalée vers le haut : la fumée doit naître à la pointe
+    // visible du sprite flame (+0.65), pas dans le coeur lumineux —
+    // sinon les volutes apparaissent au milieu de la flamme et l'effet
+    // est cassé.
+    const flamePos = candle.pointLight.position;
+    addCandleSmoke(scene, flamePos.x, flamePos.y + 0.65, flamePos.z);
 }
 
 function addFloor(scene) {
@@ -192,10 +206,81 @@ function makeDustSpriteTexture(size = 64) {
     return new THREE.CanvasTexture(canvas);
 }
 
-// Deux populations de poussière :
-//   - ambiente : flotte dans toute la pièce, dérive Brownienne
-//   - thermique : confinée dans un cône au-dessus de la flamme, monte
-//                 plus vite (courant chaud), tourne en spirale
+// Sprite de fumée : pas un disque uniforme. On empile plusieurs blobs
+// gaussiens décalés (cumulus chaotique) et on rajoute du bruit fin pour
+// casser la symétrie circulaire — sans ça, chaque particule lit comme
+// un point lumineux, jamais comme une volute.
+function makeSmokeSpriteTexture(size = 128) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, size, size);
+
+    // Empilement de 6 blobs gaussiens autour du centre. Chaque blob
+    // utilise lighter pour s'additionner dans le canal alpha sans
+    // produire de discontinuités.
+    ctx.globalCompositeOperation = "lighter";
+    const cx = size / 2, cy = size / 2;
+    for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 + Math.random() * 0.6;
+        const off = (size * 0.10) + Math.random() * (size * 0.18);
+        const x = cx + Math.cos(ang) * off;
+        const y = cy + Math.sin(ang) * off;
+        const r = size * (0.22 + Math.random() * 0.18);
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0.0, "rgba(220, 215, 210, 0.55)");
+        g.addColorStop(0.5, "rgba(180, 175, 170, 0.18)");
+        g.addColorStop(1.0, "rgba(120, 115, 110, 0.0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    // Blob central fort pour garantir que l'opacité ne soit jamais nulle
+    // au coeur, sinon les particules naissantes (petite taille) sont
+    // invisibles.
+    ctx.globalCompositeOperation = "lighter";
+    const center = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.45);
+    center.addColorStop(0.0, "rgba(230, 225, 220, 0.45)");
+    center.addColorStop(0.6, "rgba(150, 145, 140, 0.10)");
+    center.addColorStop(1.0, "rgba(100, 95, 90, 0.0)");
+    ctx.fillStyle = center;
+    ctx.fillRect(0, 0, size, size);
+
+    // Grain : on multiplie chaque pixel par un bruit (0.6..1.0) pour
+    // hacher légèrement le sprite. Sans ça les volutes paraissent
+    // toutes identiques en sortie de WebGL.
+    ctx.globalCompositeOperation = "source-over";
+    const img = ctx.getImageData(0, 0, size, size);
+    const data = img.data;
+    for (let i = 0; i < data.length; i += 4) {
+        const n = 0.65 + Math.random() * 0.35;
+        data[i + 3] = Math.min(255, data[i + 3] * n);
+    }
+    ctx.putImageData(img, 0, 0);
+
+    // Masque circulaire doux : on tue ce qui dépasse pour que le carré
+    // du sprite ne soit jamais visible, même sur fond uni.
+    ctx.globalCompositeOperation = "destination-in";
+    const mask = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.5);
+    mask.addColorStop(0.0, "rgba(255,255,255,1)");
+    mask.addColorStop(0.7, "rgba(255,255,255,0.85)");
+    mask.addColorStop(1.0, "rgba(255,255,255,0)");
+    ctx.fillStyle = mask;
+    ctx.fillRect(0, 0, size, size);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    return tex;
+}
+
+// Poussières ambiantes : flottent dans toute la pièce avec une dérive
+// Brownienne. Plus de population « thermique » ici — la fumée de la
+// bougie vit dans son propre système (addCandleSmoke) parce qu'elle
+// suit une logique radicalement différente : naissance/mort cyclique,
+// blending normal (assombrissant) au lieu d'additif (lumineux), et
+// expansion non-linéaire avec l'âge.
 //
 // Tailles et opacités variées par particule via attributs custom →
 // ShaderMaterial minimal (PointsMaterial ne supporte pas size/opacity
@@ -214,39 +299,26 @@ function setDustVisible(visible) {
     if (dustToggleController) dustToggleController.updateDisplay();
 }
 
+function setSmokeVisible(visible) {
+    params.showSmoke = visible;
+    if (smokePoints) smokePoints.visible = visible;
+    if (smokeToggleController) smokeToggleController.updateDisplay();
+}
+
 function addDustParticles(scene) {
-    const count = 320;
+    const count = 240;
     const positions = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
     const opacities = new Float32Array(count);
     const seeds = new Float32Array(count);
-    const modes = new Uint8Array(count); // 0 = ambiente, 1 = thermique
     const velocities = new Float32Array(count * 3);
 
-    // Position de la flamme (cf. addCandleLight) — sert de cible
-    // au cône thermique.
-    const flameX = -3.3, flameZ = -2.6, flameY = 6.5;
-
     for (let i = 0; i < count; i++) {
-        const thermal = Math.random() < 0.30;
-        modes[i] = thermal ? 1 : 0;
-
-        if (thermal) {
-            // Confiné dans un cylindre autour de la flamme
-            const ang = Math.random() * Math.PI * 2;
-            const r = Math.random() * 0.7;
-            positions[i * 3]     = flameX + Math.cos(ang) * r;
-            positions[i * 3 + 1] = flameY + Math.random() * 4;
-            positions[i * 3 + 2] = flameZ + Math.sin(ang) * r;
-            sizes[i] = 0.5 + Math.random() * 0.7;
-            opacities[i] = 0.6 + Math.random() * 0.35;
-        } else {
-            positions[i * 3]     = (Math.random() - 0.5) * 13;
-            positions[i * 3 + 1] = 4 + Math.random() * 6;
-            positions[i * 3 + 2] = -5 + Math.random() * 8;
-            sizes[i] = 0.25 + Math.random() * 0.9;
-            opacities[i] = 0.25 + Math.random() * 0.55;
-        }
+        positions[i * 3]     = (Math.random() - 0.5) * 13;
+        positions[i * 3 + 1] = 4 + Math.random() * 6;
+        positions[i * 3 + 2] = -5 + Math.random() * 8;
+        sizes[i] = 0.22 + Math.random() * 0.75;
+        opacities[i] = 0.18 + Math.random() * 0.42;
         seeds[i] = Math.random() * 100;
         velocities[i * 3]     = (Math.random() - 0.5) * 0.04;
         velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.03;
@@ -304,41 +376,206 @@ function addDustParticles(scene) {
         for (let i = 0; i < count; i++) {
             const s = seeds[i];
             const ix = i * 3, iy = i * 3 + 1, iz = i * 3 + 2;
-            if (modes[i] === 1) {
-                // Thermique : monte vite, spirale autour de l'axe de la flamme
-                const dx = arr[ix] - flameX;
-                const dz = arr[iz] - flameZ;
-                // Rotation 2D autour de la flamme (vortex doux)
-                const cosT = Math.cos(0.020), sinT = Math.sin(0.020);
-                const rx = dx * cosT - dz * sinT;
-                const rz = dx * sinT + dz * cosT;
-                // Petit drift radial vers l'extérieur en montant (cône qui s'évase)
-                const expand = 1.0 + 0.0008;
-                arr[ix] = flameX + rx * expand;
-                arr[iz] = flameZ + rz * expand;
-                arr[iy] += 0.030 + Math.sin(elapsed * 2.1 + s) * 0.006;
-                // Recyclage : retombe à la base de la flamme
-                if (arr[iy] > flameY + 5) {
-                    const ang = Math.random() * Math.PI * 2;
-                    const r = Math.random() * 0.6;
-                    arr[ix] = flameX + Math.cos(ang) * r;
-                    arr[iy] = flameY;
-                    arr[iz] = flameZ + Math.sin(ang) * r;
-                }
-            } else {
-                // Ambiente : dérive Brownienne avec tournoiements horizontaux
-                arr[ix] += velocities[ix] * 0.08 + Math.sin(elapsed * 0.35 + s) * 0.0035;
-                arr[iy] += 0.0035 + Math.cos(elapsed * 0.42 + s) * 0.0018;
-                arr[iz] += velocities[iz] * 0.08 + Math.cos(elapsed * 0.30 + s * 1.3) * 0.0035;
-                if (arr[iy] > 12) arr[iy] = 4;
-                if (arr[iy] < 3) arr[iy] = 12;
-                if (arr[ix] > 7)  arr[ix] = -7;
-                if (arr[ix] < -7) arr[ix] = 7;
-                if (arr[iz] > 3)  arr[iz] = -5;
-                if (arr[iz] < -5) arr[iz] = 3;
-            }
+            // Ambiante : dérive Brownienne avec tournoiements horizontaux
+            arr[ix] += velocities[ix] * 0.08 + Math.sin(elapsed * 0.35 + s) * 0.0035;
+            arr[iy] += 0.0035 + Math.cos(elapsed * 0.42 + s) * 0.0018;
+            arr[iz] += velocities[iz] * 0.08 + Math.cos(elapsed * 0.30 + s * 1.3) * 0.0035;
+            if (arr[iy] > 12) arr[iy] = 4;
+            if (arr[iy] < 3) arr[iy] = 12;
+            if (arr[ix] > 7)  arr[ix] = -7;
+            if (arr[ix] < -7) arr[ix] = 7;
+            if (arr[iz] > 3)  arr[iz] = -5;
+            if (arr[iz] < -5) arr[iz] = 3;
         }
         dustGeom.attributes.position.needsUpdate = true;
+    });
+}
+
+// Système de fumée de la bougie. Diffère de la poussière sur trois axes :
+//   1. Cycle de vie : chaque particule naît à la flamme, vieillit, meurt,
+//      respawn. Pas de sea of points statique flottant — un flux.
+//   2. Couleur : grise (≠ chaude lumineuse). Blending pré-multiplié
+//      (alpha-over) au lieu d'additif → le gris moyen lit comme une
+//      volute, pas comme une étincelle.
+//   3. Forme dans le temps : la taille croît avec l'âge (expansion par
+//      refroidissement et dilution), et l'alpha suit un fade-in court +
+//      fade-out long. Côté CPU on ne déplace QUE position ; tout le reste
+//      (taille animée, alpha, teinte chaude→cendre) vit dans le shader.
+function addCandleSmoke(scene, originX, originY, originZ) {
+    const count = 110;
+    const positions = new Float32Array(count * 3);
+    const lifes = new Float32Array(count);     // 0 = naissance, 1 = mort
+    const seeds = new Float32Array(count);
+    const sizes = new Float32Array(count);     // facteur de taille de base
+    const lifetimes = new Float32Array(count); // durée de vie en secondes
+    const lateralAmps = new Float32Array(count);
+
+    function spawn(i, startLife = 0) {
+        // Cluster serré au sommet de la flamme — quelques mm de jitter,
+        // sinon les particules naissent en pluie alignée et le départ
+        // se voit comme une rampe. Ici on veut une seule source ponctuelle.
+        const ang = Math.random() * Math.PI * 2;
+        const r = Math.random() * 0.04;
+        positions[i * 3]     = originX + Math.cos(ang) * r;
+        positions[i * 3 + 1] = originY + Math.random() * 0.05;
+        positions[i * 3 + 2] = originZ + Math.sin(ang) * r;
+        lifes[i] = startLife;
+        seeds[i] = Math.random() * 1000;
+        sizes[i] = 0.55 + Math.random() * 0.55;
+        lifetimes[i] = 4.0 + Math.random() * 2.5;
+        lateralAmps[i] = 0.35 + Math.random() * 0.55;
+    }
+
+    // Initialisation décalée : chaque particule démarre à un âge aléatoire
+    // pour que le flux soit déjà « rempli » à la frame 0 (sans ça on voit
+    // la fumée se construire pendant 5 secondes au démarrage).
+    for (let i = 0; i < count; i++) {
+        spawn(i, Math.random());
+        // Étalement initial le long de la colonne de fumée
+        const initialAge = lifes[i];
+        positions[i * 3 + 1] += initialAge * 4.0;
+        positions[i * 3]     += (Math.random() - 0.5) * initialAge * 0.6;
+        positions[i * 3 + 2] += (Math.random() - 0.5) * initialAge * 0.6;
+    }
+
+    smokeGeom = new THREE.BufferGeometry();
+    smokeGeom.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    smokeGeom.setAttribute("aLife", new THREE.BufferAttribute(lifes, 1));
+    smokeGeom.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+    smokeGeom.setAttribute("aBaseSize", new THREE.BufferAttribute(sizes, 1));
+
+    const smokeTex = makeSmokeSpriteTexture(128);
+    const smokeMat = new THREE.ShaderMaterial({
+        uniforms: {
+            uMap:        { value: smokeTex },
+            uColorWarm:  { value: new THREE.Color(0x6a4a30) }, // base éclairée par flamme
+            uColorCool:  { value: new THREE.Color(0x4a4640) }, // cendre froide en altitude
+            uPixelRatio: { value: window.devicePixelRatio || 1 },
+            uIntensity:  { value: 1.0 },
+            uTime:       { value: 0.0 }
+        },
+        vertexShader: `
+            attribute float aLife;
+            attribute float aSeed;
+            attribute float aBaseSize;
+            uniform float uPixelRatio;
+            uniform float uTime;
+            varying float vLife;
+            varying float vSeed;
+            void main() {
+                vLife = aLife;
+                vSeed = aSeed;
+                vec4 mv = modelViewMatrix * vec4(position, 1.0);
+                // Taille : démarre petite (jet concentré), explose en
+                // milieu de vie, reste large ensuite. Ease-out cubic.
+                float growth = 1.0 - pow(1.0 - aLife, 3.0);
+                float sizeMul = mix(0.35, 2.6, growth);
+                gl_PointSize = aBaseSize * sizeMul * 110.0 * uPixelRatio / -mv.z;
+                gl_Position = projectionMatrix * mv;
+            }
+        `,
+        fragmentShader: `
+            uniform sampler2D uMap;
+            uniform vec3 uColorWarm;
+            uniform vec3 uColorCool;
+            uniform float uIntensity;
+            uniform float uTime;
+            varying float vLife;
+            varying float vSeed;
+
+            // Hash pseudo-aléatoire stable par particule, pour casser
+            // l'identité des sprites entre eux (rotation, jitter alpha).
+            float hash(float n) { return fract(sin(n) * 43758.5453); }
+
+            void main() {
+                // Rotation du sprite autour de son centre, vitesse
+                // lente individualisée par le seed → les volutes ne
+                // tournent pas toutes ensemble.
+                float rotSpeed = 0.15 + hash(vSeed) * 0.35;
+                float a = uTime * rotSpeed * (hash(vSeed + 7.0) > 0.5 ? 1.0 : -1.0);
+                float c = cos(a), s = sin(a);
+                vec2 uv = gl_PointCoord - 0.5;
+                uv = mat2(c, -s, s, c) * uv + 0.5;
+
+                vec4 t = texture2D(uMap, uv);
+
+                // Profil d'opacité : fade-in court (0→0.10), plateau,
+                // fade-out long (0.55→1). Asymétrique car la fumée
+                // d'une bougie dure visuellement bien plus longtemps
+                // qu'elle ne met à apparaître.
+                float fadeIn  = smoothstep(0.0, 0.10, vLife);
+                float fadeOut = 1.0 - smoothstep(0.55, 1.0, vLife);
+                float alpha = fadeIn * fadeOut;
+
+                // Couleur : chaude (réfléchit la flamme) à la base,
+                // glisse vers cendre froide en montant. La transition
+                // est rapide (smoothstep court) — au-dessus de 30%
+                // de vie, plus aucune lueur orange.
+                vec3 col = mix(uColorWarm, uColorCool, smoothstep(0.0, 0.30, vLife));
+
+                // Pre-multiplied alpha pour que le NormalBlending
+                // n'éclaircisse pas trop le fond aux bords.
+                float finalA = t.a * alpha * uIntensity * 0.85;
+                gl_FragColor = vec4(col * finalA, finalA);
+            }
+        `,
+        transparent: true,
+        depthWrite: false,
+        depthTest: true,
+        blending: THREE.CustomBlending,
+        // CustomBlending = ONE * src + (1-srcAlpha) * dst → premultiplied
+        // alpha. Sur fond noir, du gris moyen avec finalA ~0.3 lit
+        // exactement comme une volute de fumée traversée par la lumière.
+        blendEquation: THREE.AddEquation,
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor
+    });
+
+    smokePoints = new THREE.Points(smokeGeom, smokeMat);
+    smokePoints.renderOrder = 3; // après poussières, avant vignette
+    smokePoints.frustumCulled = false;
+    smokePoints.userData.material = smokeMat;
+    scene.add(smokePoints);
+
+    smokeState = { count, lifetimes, seeds, lateralAmps, originX, originY, originZ };
+
+    let lastElapsed = 0;
+    updaters.push(function (elapsed) {
+        const dt = Math.min(0.05, elapsed - lastElapsed); // cap dt pour éviter les sauts au focus
+        lastElapsed = elapsed;
+        smokeMat.uniforms.uTime.value = elapsed;
+
+        const pos = smokeGeom.attributes.position.array;
+        const life = smokeGeom.attributes.aLife.array;
+        for (let i = 0; i < count; i++) {
+            const ix = i * 3, iy = i * 3 + 1, iz = i * 3 + 2;
+            life[i] += dt / lifetimes[i];
+            if (life[i] >= 1.0) {
+                spawn(i, 0);
+                continue;
+            }
+            const s = seeds[i];
+            const lat = lateralAmps[i];
+            const age = life[i];
+            // Vélocité verticale : démarre à 0.55 m/s (jet thermique
+            // au-dessus de la mèche encore chaude), ralentit en
+            // altitude (la fumée perd sa flottabilité en se refroidissant).
+            const vy = 0.55 * (1.0 - age * 0.4);
+            // Drift latéral curl-like : somme de sinus à fréquences
+            // dissociées. L'amplitude croît avec l'âge → cône qui s'évase.
+            const lateralGrowth = age * age * lat;
+            const vx = (Math.sin(elapsed * 1.7 + s)
+                      + Math.sin(elapsed * 0.6 + s * 1.3) * 0.6) * 0.18 * lateralGrowth
+                     + Math.sin(elapsed * 3.3 + s * 2.1) * 0.04;
+            const vz = (Math.cos(elapsed * 1.4 + s * 0.7)
+                      + Math.cos(elapsed * 0.5 + s * 1.7) * 0.6) * 0.18 * lateralGrowth
+                     + Math.cos(elapsed * 3.1 + s * 2.5) * 0.04;
+            pos[ix] += vx * dt;
+            pos[iy] += vy * dt;
+            pos[iz] += vz * dt;
+        }
+        smokeGeom.attributes.position.needsUpdate = true;
+        smokeGeom.attributes.aLife.needsUpdate = true;
     });
 }
 
@@ -730,6 +967,14 @@ function setupGUI() {
         .onChange(v => {
             if (dustPoints && dustPoints.userData.material) {
                 dustPoints.userData.material.uniforms.uIntensity.value = v;
+            }
+        });
+    smokeToggleController = fAtmo.add(params, "showSmoke").name("Fumée bougie")
+        .onChange(v => { setSmokeVisible(v); });
+    fAtmo.add(params, "smokeIntensity", 0, 2.5, 0.05).name("Densité fumée")
+        .onChange(v => {
+            if (smokePoints && smokePoints.userData.material) {
+                smokePoints.userData.material.uniforms.uIntensity.value = v;
             }
         });
 
