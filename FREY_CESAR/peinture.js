@@ -18,20 +18,36 @@ var ground = true;
 var light;
 
 function fillScene() {
-  window.scene.fog = new THREE.Fog(0xaaaaaa, 2000, 4000);
+  window.scene.fog = new THREE.Fog(0x050505, 150, 400);
 
   // Lumières
-  // Ambiant un peu plus clair pour l'intérieur + hemisphere pour lumière diffuse
-  window.scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-  var hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 0.4);
-  window.scene.add(hemi);
+  // Ambiant sombre
+  window.scene.add(new THREE.AmbientLight(0xffffff, 0.15));
 
   // Lumière directionnelle principale
-  light = new THREE.DirectionalLight(0xffffff, 1.0);
-  light.position.set(5, 10, 5);
-  light.target.position.set(0, 10, 0);
+  light = new THREE.DirectionalLight(0xffffff, 3);
+  light.position.set(650, 600, 50);
+  light.target.position.set(0, 100, -40);
+
+  light.castShadow = true;
+  light.shadow.mapSize.width = 4096;
+  light.shadow.mapSize.height = 4096;
+  light.shadow.intensity = 0.6;
+
+  light.shadow.camera.near = 1;
+  light.shadow.camera.far = 1000;
+  light.shadow.camera.left = -300;
+  light.shadow.camera.right = 300;
+  light.shadow.camera.top = 300;
+  light.shadow.camera.bottom = -300;
+
+  const pichetSpot = new THREE.PointLight(0xffffff, 0.8, 150);
+  pichetSpot.position.set(-80, 150, -60);
+  window.scene.add(pichetSpot);
+
   window.scene.add(light);
   window.scene.add(light.target);
+  
 
   var textureLoader = new THREE.TextureLoader();
 
@@ -108,11 +124,6 @@ function fillScene() {
   murgaucheMesh.rotation.y = Math.PI / 2;
   window.scene.add(murgaucheMesh);
 
-
-
-
-
-
   //Table
   var tableTexture = textureLoader.load("textures/texture_table.png");
   tableTexture.encoding = THREE.sRGBEncoding;
@@ -124,11 +135,14 @@ function fillScene() {
     map: tableTexture,
     side: THREE.DoubleSide,
   });
-  var tableGeometry = new THREE.BoxGeometry(200, 300, 10);
+  var tableGeometry = new THREE.BoxGeometry(180, 300, 10);
   var tableMesh = new THREE.Mesh(tableGeometry, tableMaterial);
   tableMesh.position.set(0, 100, 0);
   tableMesh.rotation.x = -Math.PI / 2;
   tableMesh.rotation.z = Math.PI / 2;
+
+  tableMesh.receiveShadow = true;
+
   window.scene.add(tableMesh);
 
   //pieds de table
@@ -150,14 +164,22 @@ function fillScene() {
 
   //Assiettes
   var loader = new OBJLoader();
-  // Charger le fichier et créer 4 exemplaires (1 + 3 clones)
   loader.load("object3D/assiette.obj", function (object) {
+    object.traverse(function (child) {
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+        child.material = new THREE.MeshStandardMaterial({
+          roughness: 0.05,
+        });
+      }
+    });
     // Positions pour les 4 assiettes
     const instances = [
-      { x: -45, y: 110, z: 25 },
-      { x: -45, y: 113, z: 25 },
-      { x: -45, y: 116, z: 25 },
-      { x: -45, y: 119, z: 25 },
+      { x: -35, y: 110, z: -15 },
+      { x: -35, y: 113, z: -15 },
+      { x: -35, y: 116, z: -15 },
+      { x: -35, y: 119, z: -15 },
     ];
 
     instances.forEach((p) => {
@@ -170,31 +192,134 @@ function fillScene() {
   });
 
   //Tonneau
-  const woodTexture = textureLoader.load("textures/texture_barel.png");
-  woodTexture.encoding = THREE.sRGBEncoding;
-  woodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  woodTexture.wrapS = THREE.RepeatWrapping;
-  woodTexture.wrapT = THREE.RepeatWrapping;
-  woodTexture.repeat.set(1, 1);
 
-  const objLoader = new OBJLoader();
+  // Fonction pour créer le tonneau
+  function createProceduralBarrel(woodTexture) {
+    const barrelGroup = new THREE.Group();
 
-  objLoader.load("object3D/barrel.obj", function (object) {
-    object.traverse(function (child) {
-      if (child.isMesh) {
-        child.material = new THREE.MeshStandardMaterial({
-          map: woodTexture,
-          roughness: 0.8,
-        });
-      }
+    const height = 65;
+    const radiusEnds = 20;
+    const radiusMiddle = 25;
+    const radialSegments = 32;
+
+    //Le corps du tonneau (Cylindre déformé)
+    const barrelGeometry = new THREE.CylinderGeometry(
+      radiusEnds,
+      radiusEnds,
+      height,
+      radialSegments,
+      15,
+      true,
+    );
+    const pos = barrelGeometry.attributes.position;
+    const v = new THREE.Vector3();
+
+    // Déformation pour créer le "ventre" du tonneau
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      const yNorm = v.y / (height / 2); // de -1 à 1
+      const bulge = 1 - yNorm * yNorm; // Parabole
+      const currentRadius = radiusEnds + (radiusMiddle - radiusEnds) * bulge;
+
+      const angle = Math.atan2(v.z, v.x);
+      v.x = Math.cos(angle) * currentRadius;
+      v.z = Math.sin(angle) * currentRadius;
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    barrelGeometry.computeVertexNormals();
+
+    const barrelMaterial = new THREE.MeshStandardMaterial({
+      map: woodTexture,
+      normalMap: woodNormal,
+      normalScale: new THREE.Vector2(0.5, 0.5),
+
+      // Brillance (Roughness Map)
+      roughnessMap: woodRoughness,
+      roughness: 1.0,
+      metalness: 0.0,
+
+      side: THREE.DoubleSide,
     });
 
-    object.position.set(0, 105, 20);
-    object.rotation.y = -Math.PI / 2;
-    object.scale.set(25, 25, 25);
+    const barrelBody = new THREE.Mesh(barrelGeometry, barrelMaterial);
+    barrelGroup.add(barrelBody);
 
-    window.scene.add(object);
+    // Le couvercles (Bas)
+    const lidGeometry = new THREE.CircleGeometry(
+      radiusEnds - 0.5,
+      radialSegments,
+    );
+
+    const bottomLid = new THREE.Mesh(lidGeometry, barrelMaterial);
+    bottomLid.rotation.x = Math.PI / 2;
+    bottomLid.position.y = -height / 2;
+
+    barrelGroup.add(bottomLid);
+
+    //Les cerclages en bois/corde tressée
+    const hoopMaterial = new THREE.MeshStandardMaterial({
+      color: 0x221105,
+      roughness: 0.9,
+      metalness: 0.0,
+    });
+
+    function createHoop(yPos, radiusAtY) {
+      const hoopGeo = new THREE.TorusGeometry(
+        radiusAtY,
+        1.2,
+        8,
+        radialSegments,
+      );
+      const hoop = new THREE.Mesh(hoopGeo, hoopMaterial);
+      hoop.rotation.x = Math.PI / 2;
+      hoop.position.y = yPos;
+      return hoop;
+    }
+
+    // Ajout de plusieurs cerclages groupés en haut et en bas
+    barrelGroup.add(createHoop(20, 18.5));
+    barrelGroup.add(createHoop(17, 19.3));
+    barrelGroup.add(createHoop(14, 20.0));
+
+    barrelGroup.add(createHoop(-14, 20.0));
+    barrelGroup.add(createHoop(-17, 19.3));
+    barrelGroup.add(createHoop(-20, 18.5));
+
+    return barrelGroup;
+  }
+
+  // --- CHARGEMENT DES TEXTURES DU TONNEAU ---
+  const woodTexture = textureLoader.load("textures/texture_barel.png");
+  // La Normal Map (Violette) pour le relief des veines du bois
+  const woodNormal = textureLoader.load(
+    "textures/texture_barel_specular(2).png",
+  );
+  // La Roughness Map (Grise) pour varier la brillance entre le bois et le métal
+  const woodRoughness = textureLoader.load(
+    "textures/texture_barel_specular.png",
+  );
+
+  woodTexture.encoding = THREE.sRGBEncoding;
+
+  // On applique les réglages à toutes les textures du tonneau
+  [woodTexture, woodNormal, woodRoughness].forEach((tex) => {
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 1); // On garde ta répétition pour l'effet planches
   });
+
+  // Création du tonneau via notre fonction
+  const proceduralBarrel = createProceduralBarrel(woodTexture);
+
+  // Positionnement
+  proceduralBarrel.position.set(0, 130, 20);
+
+  proceduralBarrel.rotation.y = -Math.PI / 5;
+
+  window.scene.add(proceduralBarrel);
+
+  const objLoader = new OBJLoader();
 
   //bol
 
@@ -216,7 +341,7 @@ function fillScene() {
       }
     });
 
-    object.position.set(63, 102, 60);
+    object.position.set(55, 102, 60);
     object.rotation.y = -Math.PI / 2;
     object.scale.set(0.2, 0.2, 0.2);
 
@@ -233,38 +358,55 @@ function fillScene() {
   breadTexture.repeat.set(1, 1);
 
   objLoader.load("object3D/pain.obj", function (object) {
-    // Appliquer la texture manuellement à toutes les parties de l'objet
     object.traverse(function (child) {
       if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+
         child.material = new THREE.MeshStandardMaterial({
           map: breadTexture,
-          roughness: 0.8,
+          roughness: 1.0,
+          flatShading: false,
         });
       }
     });
 
-    object.position.set(40, 120, -20);
-
+    object.position.set(40, 120, -10);
     object.rotation.y = -Math.PI / 5;
-    object.scale.set(18, 18, 18);
+    object.scale.set(12, 20, 18);
 
     window.scene.add(object);
   });
 
   //pichet d'eau
 
+  const pichetTexture = textureLoader.load("textures/texture_pichet.jpg");
+
+  // Seule la couleur principale prend l'encodage sRGB
+  pichetTexture.encoding = THREE.sRGBEncoding;
+  pichetTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  pichetTexture.wrapS = THREE.RepeatWrapping;
+  pichetTexture.wrapT = THREE.RepeatWrapping;
+  pichetTexture.repeat.set(1, 1);
+
   objLoader.load("object3D/pichet.obj", function (object) {
-    // Appliquer la texture manuellement à toutes les parties de l'objet
     object.traverse(function (child) {
       if (child.isMesh) {
-        child.material = new THREE.MeshStandardMaterial({
-          roughness: 0.8,
+        child.castShadow = true;
+        child.receiveShadow = true;
+
+        child.material = new THREE.MeshPhongMaterial({
+          map: pichetTexture,
+
+          shininess: 80, // Brillance porcelaine
+          specular: new THREE.Color(0x444444),
+
+          flatShading: false,
         });
       }
     });
 
-    object.position.set(-35, 105, -50);
-
+    object.position.set(-25, 105, -50);
     object.rotation.x = -Math.PI / 2;
     object.rotation.z = -Math.PI / 1.2;
     object.scale.set(2, 2, 2);
@@ -279,19 +421,94 @@ function fillScene() {
   pruneTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   pruneTexture.wrapS = THREE.RepeatWrapping;
   pruneTexture.wrapT = THREE.RepeatWrapping;
-  pruneTexture.repeat.set(1, 1);
 
-  var floorMaterial = new THREE.MeshStandardMaterial({
+  var pruneMaterial = new THREE.MeshStandardMaterial({
     map: pruneTexture,
-    roughness: 0.8,
+    roughness: 0.15,
+    metalness: 0.1,
   });
 
   var pruneGeometry = new THREE.SphereGeometry(5, 32, 32);
-  var pruneMesh = new THREE.Mesh(pruneGeometry, floorMaterial);
-  pruneMesh.position.set(100, 112, 0);
-  pruneMesh.scale.set(1.5, 1.5, 1.5);
-  pruneMesh.rotation.x = -Math.PI / 2;
-  window.scene.add(pruneMesh);
+
+  const plumData = [
+    { x: 65, y: 112.5, z: -45, sx: 1.6, sy: 1.5, sz: 1.4 },
+    { x: 55, y: 110.5, z: -35, sx: 1.2, sy: 1.2, sz: 1.2 },
+    { x: 55, y: 110.5, z: -55, sx: 1.4, sy: 1.2, sz: 1.4 },
+    { x: 55, y: 110.5, z: -80, sx: 1.4, sy: 1.2, sz: 1.4 },
+    { x: 40, y: 110.5, z: -45, sx: 1.2, sy: 1, sz: 1 },
+    { x: 25, y: 110.5, z: -70, sx: 1.4, sy: 1.2, sz: 1.4 },
+    { x: 5, y: 110.5, z: -70, sx: 1.4, sy: 1.2, sz: 1.4 },
+    { x: 40, y: 110.5, z: -55, sx: 1.4, sy: 0.6, sz: 1 },
+    { x: -50, y: 112.5, z: -35, sx: 1.4, sy: 1.4, sz: 1.4 },
+    { x: 32, y: 112.5, z: -25, sx: 1.4, sy: 1.4, sz: 1.4 },
+    { x: 18, y: 112.5, z: -20, sx: 1.5, sy: 1.5, sz: 1.5 },
+    { x: 5, y: 112.5, z: -30, sx: 1.4, sy: 1.4, sz: 1.4 },
+    { x: 25, y: 112.5, z: -40, sx: 1.5, sy: 1.5, sz: 1.5 },
+    { x: 12, y: 112.5, z: -45, sx: 1.5, sy: 1.5, sz: 1.5 },
+    { x: -5, y: 112.5, z: -40, sx: 1.5, sy: 1.5, sz: 1.5 },
+    { x: 28, y: 112.5, z: -60, sx: 1.4, sy: 1.4, sz: 1.4 },
+    { x: 15, y: 112.5, z: -65, sx: 1.4, sy: 1.4, sz: 1.4 },
+    { x: 0, y: 112.5, z: -55, sx: 1.4, sy: 1.4, sz: 1.4 },
+    { x: 22, y: 120, z: -55, sx: 1.5, sy: 1.5, sz: 1.5 },
+  ];
+
+  plumData.forEach((data) => {
+    let prune = new THREE.Mesh(pruneGeometry, pruneMaterial);
+    prune.castShadow = true;
+    prune.receiveShadow = true;
+
+    prune.position.set(data.x, data.y, data.z);
+    prune.scale.set(data.sx, data.sy, data.sz);
+
+    // réalisme : on tourne un peu la texture aléatoirement (éviter effet clone)
+    prune.rotation.x = -Math.PI / 2 + (Math.random() * 0.4 - 0.2);
+    prune.rotation.y = Math.random() * Math.PI;
+    prune.rotation.z = Math.random() * Math.PI;
+
+    window.scene.add(prune);
+  });
+
+  //particule animation
+
+  const particlesCount = 100;
+  const pGeometry = new THREE.BufferGeometry();
+  const pPositions = new Float32Array(particlesCount * 3);
+
+  for (let i = 0; i < particlesCount; i++) {
+    // On les répartit surtout autour du pichet et du pain
+    pPositions[i * 3] = (Math.random() - 0.5) * 300;     // X
+    pPositions[i * 3 + 1] = Math.random() * 200 + 100;  // Y 
+    pPositions[i * 3 + 2] = (Math.random() - 0.5) * 300; // Z
+  }
+
+  pGeometry.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+
+  // On crée un petit point flou pour chaque particule
+  const pMaterial = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 2,
+    transparent: true,
+    opacity: 0.6,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false 
+  });
+
+  window.dust = new THREE.Points(pGeometry, pMaterial);
+  window.scene.add(window.dust);
+
+  // --- LE RAYON DE LUMIÈRE ---
+  const beamGeom = new THREE.CylinderGeometry(5, 80, 400, 32);
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.15,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const beam = new THREE.Mesh(beamGeom, beamMat);
+  beam.position.set(170, 250, 100);
+  beam.rotation.z = -Math.PI / 4;
+  window.scene.add(beam);
 }
 
 function init() {
@@ -302,13 +519,16 @@ function init() {
   renderer.setPixelRatio(window.devicePixelRatio);
   renderer.setSize(canvasWidth, canvasHeight);
   renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.setClearColor(0xaaaaaa, 1.0);
+  renderer.setClearColor(0x050505, 1.0);
+
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap; //flou des ombres
 
   camera = new THREE.PerspectiveCamera(35, canvasWidth / canvasHeight, 1, 4000);
-  camera.position.set(0, 300, -700);
+  camera.position.set(15, 160, -200);
 
   cameraControls = new OrbitControls(camera, renderer.domElement);
-  cameraControls.target.set(10, 10, 0);
+  cameraControls.target.set(15, 120, 10);
 }
 
 function drawHelpers() {
@@ -342,6 +562,20 @@ function addToDOM() {
 }
 
 function animate() {
+  function render() {
+  var delta = clock.getDelta();
+  var elapsed = clock.getElapsedTime();
+
+  // Animation de la poussière
+  if (window.dust) {
+    // On fait descendre et osciller les grains
+    window.dust.position.y = Math.sin(elapsed * 0.5) * 5; 
+    window.dust.rotation.y += delta * 0.05; // Rotation lente du nuage
+  }
+
+  cameraControls.update(delta);
+  renderer.render(scene, camera);
+}
   window.requestAnimationFrame(animate);
   render();
 }
@@ -349,8 +583,23 @@ function animate() {
 function render() {
   var delta = clock.getDelta();
   cameraControls.update(delta);
+  
+  // Mise à jour du brouillard
+  window.scene.fog.near = effectController.fogNear;
+  window.scene.fog.far = effectController.fogFar;
+  window.scene.fog.color.setHex(effectController.fogColor);
+  renderer.setClearColor(effectController.fogColor, 1.0);
 
-  if (
+  // Mise à jour de la lumière principale
+  light.intensity = effectController.lightIntensity;
+  light.position.x = effectController.lightPosX;
+
+  // Animation de la poussière
+  if (window.dust) {
+    window.dust.rotation.y += delta * 0.05;
+  }
+
+    if (
     effectController.newGridX !== gridX ||
     effectController.newGridY !== gridY ||
     effectController.newGridZ !== gridZ ||
@@ -377,15 +626,55 @@ function setupGui() {
     newGridZ: gridZ,
     newGround: ground,
     newAxes: axes,
+
+    fogEnabled: true,
+    fogNear: 150,
+    fogFar: 400,
+    fogColor: 0x050505,
+
+    lightIntensity: 3.0,
+    lightPosX: 650,
+    pichetLightIntensity: 0.8,
   };
 
   var gui = new dat.GUI();
-  gui.add(effectController, "newGridX").name("Show XZ grid");
-  gui.add(effectController, "newGridY").name("Show YZ grid");
-  gui.add(effectController, "newGridZ").name("Show XY grid");
-  gui.add(effectController, "newGround").name("Show ground");
-  gui.add(effectController, "newAxes").name("Show axes");
+  
+  var f1 = gui.addFolder('Aides Visuelles');
+  f1.add(effectController, "newGridX").name("Grille XZ");
+  f1.add(effectController, "newGridY").name("Grille YZ");
+  f1.add(effectController, "newGridZ").name("Grille XY");
+  f1.add(effectController, "newGround").name("Sol");
+  f1.add(effectController, "newAxes").name("Axes");
+
+  var f2 = gui.addFolder('Brouillard');
+
+  f2.add(effectController, "fogEnabled").name("Activer Brouillard").onChange(function(value) {
+    if (value) {
+      window.scene.fog = new THREE.Fog(effectController.fogColor, effectController.fogNear, effectController.fogFar);
+    } else {
+      window.scene.fog = null;
+    }
+  });
+  f2.add(effectController, "fogNear", 0, 500).name("Brouillard Proche").onChange(function(value){
+    window.scene.fog.near = value;
+  });
+  f2.add(effectController, "fogFar", 200, 1000).name("Brouillard Lointain").onChange(function(value){
+    window.scene.fog.far = value;
+  });
+  f2.addColor(effectController, "fogColor").name("Couleur Fond").onChange(function(value){
+    window.scene.fog.color.setHex(value);
+    renderer.setClearColor(value, 1.0);
+  });
+
+  var f3 = gui.addFolder('Lumières');
+  f3.add(effectController, "lightIntensity", 0, 10).name("Intensité Dir.").onChange(function(value){
+    light.intensity = value;
+  });
+  f3.add(effectController, "lightPosX", -1000, 1000).name("Position X").onChange(function(value){
+    light.position.x = value;
+  });
 }
+
 
 try {
   init();
