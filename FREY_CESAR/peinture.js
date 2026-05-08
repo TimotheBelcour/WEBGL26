@@ -18,10 +18,10 @@ var ground = true;
 var light;
 
 function fillScene() {
-  window.scene.fog = new THREE.Fog(0xaaaaaa, 2000, 4000);
+  window.scene.fog = new THREE.Fog(0x050505, 150, 400);
 
   // Lumières
-  // Ambiant un peu plus clair pour l'intérieur + hemisphere pour lumière diffuse
+  // Ambiant sombre
   window.scene.add(new THREE.AmbientLight(0xffffff, 0.15));
 
   // Lumière directionnelle principale
@@ -40,10 +40,6 @@ function fillScene() {
   light.shadow.camera.right = 300;
   light.shadow.camera.top = 300;
   light.shadow.camera.bottom = -300;
-
-  // var fillLight = new THREE.DirectionalLight(0xffffff, 0.4); 
-  // fillLight.position.set(-150, 100, -100);
-  // window.scene.add(fillLight);
 
   window.scene.add(light);
   window.scene.add(light.target);
@@ -448,7 +444,7 @@ function init() {
   renderer.setPixelRatio(window.devicePixelRatio);
   renderer.setSize(canvasWidth, canvasHeight);
   renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.setClearColor(0xaaaaaa, 1.0);
+  renderer.setClearColor(0x050505, 1.0);
 
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap; //flou des ombres
