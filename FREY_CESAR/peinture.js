@@ -22,14 +22,29 @@ function fillScene() {
 
   // Lumières
   // Ambiant un peu plus clair pour l'intérieur + hemisphere pour lumière diffuse
-  window.scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-  var hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 0.4);
-  window.scene.add(hemi);
+  window.scene.add(new THREE.AmbientLight(0xffffff, 0.15));
 
   // Lumière directionnelle principale
-  light = new THREE.DirectionalLight(0xffffff, 1.0);
-  light.position.set(5, 10, 5);
-  light.target.position.set(0, 10, 0);
+  light = new THREE.DirectionalLight(0xffffff, 1.5);
+  light.position.set(650, 600, 50);
+  light.target.position.set(0, 100, -40);
+
+  light.castShadow = true;
+  light.shadow.mapSize.width = 4096;
+  light.shadow.mapSize.height = 4096;
+  light.shadow.intensity = 0.6;
+
+  light.shadow.camera.near = 1;
+  light.shadow.camera.far = 1000;
+  light.shadow.camera.left = -300;
+  light.shadow.camera.right = 300;
+  light.shadow.camera.top = 300;
+  light.shadow.camera.bottom = -300;
+
+  // var fillLight = new THREE.DirectionalLight(0xffffff, 0.4); 
+  // fillLight.position.set(-150, 100, -100);
+  // window.scene.add(fillLight);
+
   window.scene.add(light);
   window.scene.add(light.target);
 
@@ -124,6 +139,9 @@ function fillScene() {
   tableMesh.position.set(0, 100, 0);
   tableMesh.rotation.x = -Math.PI / 2;
   tableMesh.rotation.z = Math.PI / 2;
+
+  tableMesh.receiveShadow = true;
+
   window.scene.add(tableMesh);
 
   //pieds de table
@@ -146,6 +164,15 @@ function fillScene() {
   //Assiettes
   var loader = new OBJLoader();
   loader.load("object3D/assiette.obj", function (object) {
+    object.traverse(function (child) {
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+        child.material = new THREE.MeshStandardMaterial({
+          roughness: 0.1,
+        });
+      }
+    });
     // Positions pour les 4 assiettes
     const instances = [
       { x: -35, y: 110, z: -15 },
@@ -252,7 +279,6 @@ function fillScene() {
     return barrelGroup;
   }
 
-  
   const woodTexture = textureLoader.load("textures/texture_barel.png");
   woodTexture.encoding = THREE.sRGBEncoding;
   woodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -314,6 +340,8 @@ function fillScene() {
     // Appliquer la texture manuellement à toutes les parties de l'objet
     object.traverse(function (child) {
       if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
         child.material = new THREE.MeshStandardMaterial({
           map: breadTexture,
           roughness: 0.8,
@@ -344,7 +372,7 @@ function fillScene() {
       if (child.isMesh) {
         child.material = new THREE.MeshStandardMaterial({
           map: pichetTexture,
-          roughness: 0.1, 
+          roughness: 0.1,
         });
       }
     });
@@ -368,7 +396,7 @@ function fillScene() {
 
   var pruneMaterial = new THREE.MeshStandardMaterial({
     map: pruneTexture,
-    roughness: 0.65, 
+    roughness: 0.65,
   });
 
   var pruneGeometry = new THREE.SphereGeometry(5, 32, 32);
@@ -383,28 +411,31 @@ function fillScene() {
     { x: 5, y: 110.5, z: -70, sx: 1.4, sy: 1.2, sz: 1.4 },
     { x: 40, y: 110.5, z: -55, sx: 1.4, sy: 0.6, sz: 1 },
     { x: -50, y: 112.5, z: -35, sx: 1.4, sy: 1.4, sz: 1.4 },
-    { x: 32, y: 112.5, z: -25, sx: 1.4, sy: 1.4, sz: 1.4 }, 
-    { x: 18, y: 112.5, z: -20, sx: 1.5, sy: 1.5, sz: 1.5 }, 
-    { x: 5,  y: 112.5, z: -30, sx: 1.4, sy: 1.4, sz: 1.4 },  
-    { x: 25, y: 112.5, z: -40, sx: 1.5, sy: 1.5, sz: 1.5 }, 
-    { x: 12, y: 112.5, z: -45, sx: 1.5, sy: 1.5, sz: 1.5 }, 
+    { x: 32, y: 112.5, z: -25, sx: 1.4, sy: 1.4, sz: 1.4 },
+    { x: 18, y: 112.5, z: -20, sx: 1.5, sy: 1.5, sz: 1.5 },
+    { x: 5, y: 112.5, z: -30, sx: 1.4, sy: 1.4, sz: 1.4 },
+    { x: 25, y: 112.5, z: -40, sx: 1.5, sy: 1.5, sz: 1.5 },
+    { x: 12, y: 112.5, z: -45, sx: 1.5, sy: 1.5, sz: 1.5 },
     { x: -5, y: 112.5, z: -40, sx: 1.5, sy: 1.5, sz: 1.5 },
-    { x: 28, y: 112.5, z: -60, sx: 1.4, sy: 1.4, sz: 1.4 }, 
-    { x: 15, y: 112.5, z: -65, sx: 1.4, sy: 1.4, sz: 1.4 }, 
-    { x: 0,  y: 112.5, z: -55, sx: 1.4, sy: 1.4, sz: 1.4 },
-    { x: 22, y: 120, z: -55, sx: 1.5, sy: 1.5, sz: 1.5 },  
+    { x: 28, y: 112.5, z: -60, sx: 1.4, sy: 1.4, sz: 1.4 },
+    { x: 15, y: 112.5, z: -65, sx: 1.4, sy: 1.4, sz: 1.4 },
+    { x: 0, y: 112.5, z: -55, sx: 1.4, sy: 1.4, sz: 1.4 },
+    { x: 22, y: 120, z: -55, sx: 1.5, sy: 1.5, sz: 1.5 },
   ];
 
   plumData.forEach((data) => {
     let prune = new THREE.Mesh(pruneGeometry, pruneMaterial);
+    prune.castShadow = true;
+    prune.receiveShadow = true;
+
     prune.position.set(data.x, data.y, data.z);
     prune.scale.set(data.sx, data.sy, data.sz);
-    
+
     // réalisme : on tourne un peu la texture aléatoirement (éviter effet clone)
     prune.rotation.x = -Math.PI / 2 + (Math.random() * 0.4 - 0.2);
     prune.rotation.y = Math.random() * Math.PI;
     prune.rotation.z = Math.random() * Math.PI;
-    
+
     window.scene.add(prune);
   });
 }
@@ -418,6 +449,9 @@ function init() {
   renderer.setSize(canvasWidth, canvasHeight);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.setClearColor(0xaaaaaa, 1.0);
+
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap; //flou des ombres
 
   camera = new THREE.PerspectiveCamera(35, canvasWidth / canvasHeight, 1, 4000);
   camera.position.set(15, 160, -200);
