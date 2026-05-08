@@ -8,14 +8,14 @@
 - [X] Eclairage
 - [X] Ombres portées
 - [X] Position de la caméra
-- [ ] Brouillard
+- [X] Brouillard
 - [ ] Effet miroir
 - [X] Texture classique
 - [ ] Texture avec transparence
 - [ ] Sprites
 - [ ] Environment map
 - [ ] Skybox
-- [ ] specular maps
-- [ ] normal maps
+- [X] specular maps
+- [X] normal maps
 - [ ] Interaction par GUI
 - [ ] Animation

@@ -25,7 +25,7 @@ function fillScene() {
   window.scene.add(new THREE.AmbientLight(0xffffff, 0.15));
 
   // Lumière directionnelle principale
-  light = new THREE.DirectionalLight(0xffffff, 1.5);
+  light = new THREE.DirectionalLight(0xffffff, 3);
   light.position.set(650, 600, 50);
   light.target.position.set(0, 100, -40);
 
@@ -41,8 +41,13 @@ function fillScene() {
   light.shadow.camera.top = 300;
   light.shadow.camera.bottom = -300;
 
+  const pichetSpot = new THREE.PointLight(0xffffff, 0.8, 150);
+  pichetSpot.position.set(-80, 150, -60);
+  window.scene.add(pichetSpot);
+
   window.scene.add(light);
   window.scene.add(light.target);
+  
 
   var textureLoader = new THREE.TextureLoader();
 
@@ -165,7 +170,7 @@ function fillScene() {
         child.castShadow = true;
         child.receiveShadow = true;
         child.material = new THREE.MeshStandardMaterial({
-          roughness: 0.1,
+          roughness: 0.05,
         });
       }
     });
@@ -225,7 +230,14 @@ function fillScene() {
 
     const barrelMaterial = new THREE.MeshStandardMaterial({
       map: woodTexture,
-      roughness: 0.9,
+      normalMap: woodNormal,
+      normalScale: new THREE.Vector2(0.5, 0.5),
+
+      // Brillance (Roughness Map)
+      roughnessMap: woodRoughness,
+      roughness: 1.0,
+      metalness: 0.0,
+
       side: THREE.DoubleSide,
     });
 
@@ -246,8 +258,9 @@ function fillScene() {
 
     //Les cerclages en bois/corde tressée
     const hoopMaterial = new THREE.MeshStandardMaterial({
-      color: 0x5c4033,
-      roughness: 1.0,
+      color: 0x221105,
+      roughness: 0.9,
+      metalness: 0.0,
     });
 
     function createHoop(yPos, radiusAtY) {
@@ -275,14 +288,26 @@ function fillScene() {
     return barrelGroup;
   }
 
+  // --- CHARGEMENT DES TEXTURES DU TONNEAU ---
   const woodTexture = textureLoader.load("textures/texture_barel.png");
-  woodTexture.encoding = THREE.sRGBEncoding;
-  woodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  woodTexture.wrapS = THREE.RepeatWrapping;
-  woodTexture.wrapT = THREE.RepeatWrapping;
+  // La Normal Map (Violette) pour le relief des veines du bois
+  const woodNormal = textureLoader.load(
+    "textures/texture_barel_specular(2).png",
+  );
+  // La Roughness Map (Grise) pour varier la brillance entre le bois et le métal
+  const woodRoughness = textureLoader.load(
+    "textures/texture_barel_specular.png",
+  );
 
-  // On répète un peu plus la texture pour faire l'effet des petites planches
-  woodTexture.repeat.set(3, 1);
+  woodTexture.encoding = THREE.sRGBEncoding;
+
+  // On applique les réglages à toutes les textures du tonneau
+  [woodTexture, woodNormal, woodRoughness].forEach((tex) => {
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 1); // On garde ta répétition pour l'effet planches
+  });
 
   // Création du tonneau via notre fonction
   const proceduralBarrel = createProceduralBarrel(woodTexture);
@@ -333,20 +358,20 @@ function fillScene() {
   breadTexture.repeat.set(1, 1);
 
   objLoader.load("object3D/pain.obj", function (object) {
-    // Appliquer la texture manuellement à toutes les parties de l'objet
     object.traverse(function (child) {
       if (child.isMesh) {
         child.castShadow = true;
         child.receiveShadow = true;
+
         child.material = new THREE.MeshStandardMaterial({
           map: breadTexture,
-          roughness: 0.8,
+          roughness: 1.0,
+          flatShading: false,
         });
       }
     });
 
     object.position.set(40, 120, -10);
-
     object.rotation.y = -Math.PI / 5;
     object.scale.set(12, 20, 18);
 
@@ -356,6 +381,8 @@ function fillScene() {
   //pichet d'eau
 
   const pichetTexture = textureLoader.load("textures/texture_pichet.jpg");
+
+  // Seule la couleur principale prend l'encodage sRGB
   pichetTexture.encoding = THREE.sRGBEncoding;
   pichetTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   pichetTexture.wrapS = THREE.RepeatWrapping;
@@ -363,18 +390,23 @@ function fillScene() {
   pichetTexture.repeat.set(1, 1);
 
   objLoader.load("object3D/pichet.obj", function (object) {
-    // Appliquer la texture manuellement à toutes les parties de l'objet
     object.traverse(function (child) {
       if (child.isMesh) {
-        child.material = new THREE.MeshStandardMaterial({
+        child.castShadow = true;
+        child.receiveShadow = true;
+
+        child.material = new THREE.MeshPhongMaterial({
           map: pichetTexture,
-          roughness: 0.1,
+
+          shininess: 80, // Brillance porcelaine
+          specular: new THREE.Color(0x444444),
+
+          flatShading: false,
         });
       }
     });
 
     object.position.set(-25, 105, -50);
-
     object.rotation.x = -Math.PI / 2;
     object.rotation.z = -Math.PI / 1.2;
     object.scale.set(2, 2, 2);
@@ -392,7 +424,8 @@ function fillScene() {
 
   var pruneMaterial = new THREE.MeshStandardMaterial({
     map: pruneTexture,
-    roughness: 0.65,
+    roughness: 0.15,
+    metalness: 0.1,
   });
 
   var pruneGeometry = new THREE.SphereGeometry(5, 32, 32);
@@ -434,6 +467,48 @@ function fillScene() {
 
     window.scene.add(prune);
   });
+
+  //particule animation
+
+  const particlesCount = 100;
+  const pGeometry = new THREE.BufferGeometry();
+  const pPositions = new Float32Array(particlesCount * 3);
+
+  for (let i = 0; i < particlesCount; i++) {
+    // On les répartit surtout autour du pichet et du pain
+    pPositions[i * 3] = (Math.random() - 0.5) * 300;     // X
+    pPositions[i * 3 + 1] = Math.random() * 200 + 100;  // Y 
+    pPositions[i * 3 + 2] = (Math.random() - 0.5) * 300; // Z
+  }
+
+  pGeometry.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+
+  // On crée un petit point flou pour chaque particule
+  const pMaterial = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 2,
+    transparent: true,
+    opacity: 0.6,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false 
+  });
+
+  window.dust = new THREE.Points(pGeometry, pMaterial);
+  window.scene.add(window.dust);
+
+  // --- LE RAYON DE LUMIÈRE ---
+  const beamGeom = new THREE.CylinderGeometry(5, 80, 400, 32);
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.15,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const beam = new THREE.Mesh(beamGeom, beamMat);
+  beam.position.set(170, 250, 100);
+  beam.rotation.z = -Math.PI / 4;
+  window.scene.add(beam);
 }
 
 function init() {
@@ -487,6 +562,20 @@ function addToDOM() {
 }
 
 function animate() {
+  function render() {
+  var delta = clock.getDelta();
+  var elapsed = clock.getElapsedTime();
+
+  // Animation de la poussière
+  if (window.dust) {
+    // On fait descendre et osciller les grains
+    window.dust.position.y = Math.sin(elapsed * 0.5) * 5; 
+    window.dust.rotation.y += delta * 0.05; // Rotation lente du nuage
+  }
+
+  cameraControls.update(delta);
+  renderer.render(scene, camera);
+}
   window.requestAnimationFrame(animate);
   render();
 }
