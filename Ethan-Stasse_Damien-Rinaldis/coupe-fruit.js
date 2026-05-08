@@ -187,19 +187,19 @@ function drawTige() {
 
     // Créer la tige principale
     var geometry = new THREE.TubeGeometry(curve,100,1.5,32,false);// segments(plus y en a plus les courbe sont douce), rayon, nombre de cotés, true=les extrémité se rejoigne
-    var material = new THREE.MeshStandardMaterial({         
-        color: 0x6b4f2a,
-        transparent: false,
-        opacity: 1,
-        shininess: 10,     
-        specular: 0x222222,
-        side: THREE.DoubleSide, 
-        flatShading: false
-    });
+    var Textureloader = new THREE.TextureLoader();
+    var TigeTexture= Textureloader.load('./assets/walnut.jpg');
+    var material = new THREE.MeshPhongMaterial({         
+      map: TigeTexture,
+      shininess: 10,
+      specular: 0x222222,
+      side: THREE.DoubleSide,
+  });
     var tige = new THREE.Mesh(geometry, material);
     tige.frustumCulled = false;  
+    tige.castShadow    = true;
+    tige.receiveShadow = true;
     scene.add(tige);
-
 
     var curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(157, 243.8, 531),
@@ -207,10 +207,23 @@ function drawTige() {
         new THREE.Vector3(170, 230, 525),
     ]);
     var geometry = new THREE.TubeGeometry(curve,100,1.3,32,false);
-    var tige2 = new THREE.Mesh(geometry, material);
-    tige2.frustumCulled = false;  
-    scene.add(tige2);
+    var tige = new THREE.Mesh(geometry, material);
+    tige.frustumCulled = false;  
+    tige.castShadow    = true;
+    tige.receiveShadow = true;
+    scene.add(tige);
 
+    var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(135, 247, 508),
+        new THREE.Vector3(125, 243, 517),
+        new THREE.Vector3(135, 230, 515),
+    ]);
+    var geometry = new THREE.TubeGeometry(curve,100,1.3,32,false);
+    var tige = new THREE.Mesh(geometry, material);
+    tige.frustumCulled = false;  
+    tige.castShadow    = true;
+    tige.receiveShadow = true;
+    scene.add(tige);
 
 
     
