@@ -4,18 +4,18 @@
 - [ ] Légèreté du dossier (<3Mo)
 - [X] Géométrie
 - [X] Couleur
-- [ ] Transparence
+- [X] Transparence
 - [X] Eclairage
 - [X] Ombres portées
 - [X] Position de la caméra
 - [X] Brouillard
 - [ ] Effet miroir
 - [X] Texture classique
-- [ ] Texture avec transparence
+- [X] Texture avec transparence
 - [ ] Sprites
 - [ ] Environment map
 - [ ] Skybox
 - [X] specular maps
 - [X] normal maps
 - [ ] Interaction par GUI
-- [ ] Animation
+- [X] Animation

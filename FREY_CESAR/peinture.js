@@ -583,8 +583,23 @@ function animate() {
 function render() {
   var delta = clock.getDelta();
   cameraControls.update(delta);
+  
+  // Mise à jour du brouillard
+  window.scene.fog.near = effectController.fogNear;
+  window.scene.fog.far = effectController.fogFar;
+  window.scene.fog.color.setHex(effectController.fogColor);
+  renderer.setClearColor(effectController.fogColor, 1.0);
 
-  if (
+  // Mise à jour de la lumière principale
+  light.intensity = effectController.lightIntensity;
+  light.position.x = effectController.lightPosX;
+
+  // Animation de la poussière
+  if (window.dust) {
+    window.dust.rotation.y += delta * 0.05;
+  }
+
+    if (
     effectController.newGridX !== gridX ||
     effectController.newGridY !== gridY ||
     effectController.newGridZ !== gridZ ||
@@ -611,15 +626,55 @@ function setupGui() {
     newGridZ: gridZ,
     newGround: ground,
     newAxes: axes,
+
+    fogEnabled: true,
+    fogNear: 150,
+    fogFar: 400,
+    fogColor: 0x050505,
+
+    lightIntensity: 3.0,
+    lightPosX: 650,
+    pichetLightIntensity: 0.8,
   };
 
   var gui = new dat.GUI();
-  gui.add(effectController, "newGridX").name("Show XZ grid");
-  gui.add(effectController, "newGridY").name("Show YZ grid");
-  gui.add(effectController, "newGridZ").name("Show XY grid");
-  gui.add(effectController, "newGround").name("Show ground");
-  gui.add(effectController, "newAxes").name("Show axes");
+  
+  var f1 = gui.addFolder('Aides Visuelles');
+  f1.add(effectController, "newGridX").name("Grille XZ");
+  f1.add(effectController, "newGridY").name("Grille YZ");
+  f1.add(effectController, "newGridZ").name("Grille XY");
+  f1.add(effectController, "newGround").name("Sol");
+  f1.add(effectController, "newAxes").name("Axes");
+
+  var f2 = gui.addFolder('Brouillard');
+
+  f2.add(effectController, "fogEnabled").name("Activer Brouillard").onChange(function(value) {
+    if (value) {
+      window.scene.fog = new THREE.Fog(effectController.fogColor, effectController.fogNear, effectController.fogFar);
+    } else {
+      window.scene.fog = null;
+    }
+  });
+  f2.add(effectController, "fogNear", 0, 500).name("Brouillard Proche").onChange(function(value){
+    window.scene.fog.near = value;
+  });
+  f2.add(effectController, "fogFar", 200, 1000).name("Brouillard Lointain").onChange(function(value){
+    window.scene.fog.far = value;
+  });
+  f2.addColor(effectController, "fogColor").name("Couleur Fond").onChange(function(value){
+    window.scene.fog.color.setHex(value);
+    renderer.setClearColor(value, 1.0);
+  });
+
+  var f3 = gui.addFolder('Lumières');
+  f3.add(effectController, "lightIntensity", 0, 10).name("Intensité Dir.").onChange(function(value){
+    light.intensity = value;
+  });
+  f3.add(effectController, "lightPosX", -1000, 1000).name("Position X").onChange(function(value){
+    light.position.x = value;
+  });
 }
+
 
 try {
   init();
