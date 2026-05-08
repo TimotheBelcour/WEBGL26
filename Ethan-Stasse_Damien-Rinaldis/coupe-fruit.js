@@ -422,9 +422,8 @@ const onMove = (x, y)  => {
 }*/
 
 function init() {
-	var canvasWidth = 846;
-	var canvasHeight = 494;
-	var canvasRatio = canvasWidth / canvasHeight;
+
+	var canvasRatio = 846 / 494;
 
 	// RENDERER
 	renderer = new THREE.WebGLRenderer( { antialias: true } );
@@ -432,7 +431,7 @@ function init() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;        
 	renderer.gammaInput = true;
 	renderer.gammaOutput = true;
-	renderer.setSize(canvasWidth, canvasHeight);
+	//renderer.setSize(canvasWidth, canvasHeight);
 	renderer.setClearColor( 0x999999, 1.0 );
 
 	// CAMERA
@@ -455,6 +454,7 @@ function init() {
     cameraControls.minDistance = 1000;
     cameraControls.maxDistance = 2000;
   */
+    window.addEventListener('resize', resizeRendererToDisplaySize);
 }
 
 function addToDOM() {
@@ -464,6 +464,7 @@ function addToDOM() {
 		container.removeChild(canvas[0]);
 	}
 	container.appendChild( renderer.domElement );
+  resizeRendererToDisplaySize()
 }
 
 function animate() {
@@ -485,6 +486,24 @@ function drawHelpers() {
 
 function setupGui() {
 
+}
+
+
+function resizeRendererToDisplaySize() {
+    if (!renderer || !camera) {
+        return;
+    }
+
+    var container = document.getElementById('webGL');
+    if (!container) {
+        return;
+    }
+
+    var width = Math.max(320, container.clientWidth || 846);
+    var height = Math.max(420, container.clientHeight || 494);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
 }
 
 try {
