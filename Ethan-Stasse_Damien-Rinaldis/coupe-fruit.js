@@ -34,11 +34,6 @@ function fillScene() {
     light.shadow.camera.bottom = -600;
     window.scene.add( light );
 
-    light = new THREE.DirectionalLight( 0xFFFFFF, 0.7 );
-    light.position.set( 1000, -500, -1200 );
-
-    window.scene.add( light );
-
     var Textureloader = new THREE.TextureLoader();
 
     var cubeLoader = new THREE.CubeTextureLoader().setPath('assets/skybox/');
@@ -58,6 +53,7 @@ function fillScene() {
     drawNoix();
     drawRaisin();
     drawTige();
+    drawPomme();
     drawVase();
     
 	
@@ -148,15 +144,15 @@ function drawRaisin(){
 
      var Textureloader = new THREE.TextureLoader();
     var RaisinTexture= Textureloader.load('./assets/peau_fruit.jpg');
-    var RaisinMaterial = new THREE.MeshPhongMaterial({ map: RaisinTexture, flatShading: false });
+    var RaisinMaterial = new THREE.MeshPhongMaterial({ map: RaisinTexture, flatShading: false, shininess: 20, specular: 0xffffff });
     var RaisinGeom = new THREE.SphereGeometry( 4, 64, 64 );
     RaisinGeom.computeVertexNormals();
 
   var RaisinData = [
-      { pos: [135, 230, 515], rot: [0.2,  0.5,  0.0] },
-      { pos: [170, 230, 525], rot: [0.0,  0.2,  -0.7] },//fait
-      { pos: [185, 230, 550], rot: [0.0,  2.15,  0.7] }, //fait
-      { pos: [-20, 230, 565], rot: [0.5,  0.3,  1.5] },
+      { pos: [135, 228, 515], rot: [0.2,  0.5,  0.0] },
+      { pos: [170, 228, 525], rot: [0.0,  0.2,  -0.7] },//fait
+      { pos: [185, 228, 550], rot: [0.0,  2.15,  0.7] }, //fait
+      { pos: [-20, 228, 565], rot: [0.5,  0.3,  1.5] },
   ];
 
   RaisinData.forEach(({ pos, rot }) => {
@@ -226,10 +222,45 @@ function drawTige() {
     scene.add(tige);
 
 
-    
+    //tige de la pome
+    var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(90, 243, 500),
+        new THREE.Vector3(75, 270, 500),
+    ]);
+    var geometry = new THREE.TubeGeometry(curve,100,1.5,32,false);
+    var tige = new THREE.Mesh(geometry, material);
+    tige.frustumCulled = false;  
+    tige.castShadow    = true;
+    tige.receiveShadow = true;
+    scene.add(tige);
+ 
 
 }
 
+function drawPomme() {
+
+  var Textureloader = new THREE.TextureLoader();
+  var PommeTexture= Textureloader.load('./assets/peau_fruit.jpg');
+  var PommeMaterial = new THREE.MeshPhongMaterial({ 
+    map: PommeTexture, 
+    flatShading: false, 
+    color: 0x88ffaa, 
+    shininess: 20, 
+    emissive: 0x112211,
+    specular: 0xffffff 
+  });
+  var PommeGeom = new THREE.SphereGeometry( 5, 64, 64 );
+  PommeGeom.computeVertexNormals();
+
+  var pomme = new THREE.Mesh(PommeGeom, PommeMaterial);
+  pomme.scale.set(5, 4.7, 4.7);
+  pomme.position.set(90, 243, 500);
+  pomme.rotation.set(0.0, 0.0, -0.6); 
+  pomme.castShadow = true;
+  pomme.receiveShadow = true;
+  window.scene.add(pomme);
+
+}
 
 function drawVase(){ // A remplacer par le vase en dessous, mais ça fait le job pour l'instant
 
@@ -237,6 +268,8 @@ function drawVase(){ // A remplacer par le vase en dessous, mais ça fait le job
   var material = new THREE.MeshPhongMaterial( {color: 0x00ff00} );
   var mesh = new THREE.Mesh( vase, material );
   mesh.position.set(0, 250, 500);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
   window.scene.add( mesh );
 
 }
