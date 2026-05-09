@@ -512,7 +512,7 @@ function animate() {
 function render() {
 	var delta = clock.getDelta();
 	cameraControls.update(delta);
-
+  updateLight();
 	
 	renderer.render(window.scene, camera);
 }
@@ -521,36 +521,71 @@ function drawHelpers() {
 
 }
 
+function updateLight() {
+    if (!light || !effectController) return;
+
+    var distance = 1000;
+    var azRad  = effectController.azimuth  * Math.PI / 180;
+    var altRad = effectController.altitude * Math.PI / 180;
+
+    light.position.set(
+        distance * Math.cos(altRad) * Math.sin(azRad),
+        distance * Math.sin(altRad),
+        distance * Math.cos(altRad) * Math.cos(azRad)
+    );
+    light.intensity = effectController.intensiteLumiere;
+}
+
 function setupGui() {
-    effectController = {
+
+    var defaultLight = {
         intensiteLumiere: 0.9,
-        azimuth:   45,
-        altitude:  30,
+        azimuth: 90,
+        altitude: 45,
+    };
+
+    var gui;
+    var ctrlIntensity, ctrlAzimuth, ctrlAltitude;
+
+    effectController = {
+        intensiteLumiere: defaultLight.intensiteLumiere,
+        azimuth:   defaultLight.azimuth,
+        altitude:  defaultLight.altitude,
         ombres: true,
         pommeVisible: true,
         raisinsVisible: true,
         noixVisible: true,
+        resetLumiere: function() {
+          effectController.intensiteLumiere = defaultLight.intensiteLumiere;
+          effectController.azimuth          = defaultLight.azimuth;
+          effectController.altitude         = defaultLight.altitude; 
+          ctrlIntensity.updateDisplay();
+          ctrlAzimuth.updateDisplay();
+          ctrlAltitude.updateDisplay();
+          updateLight();                  
+        }
     };
 
     var guiContainer = document.getElementById('guiPanel');
-    var gui = new dat.GUI({ autoPlace: false, width: 300 });
+    gui = new dat.GUI({ autoPlace: false, width: 300 });
     if (guiContainer) {
         guiContainer.appendChild(gui.domElement);
     }
 
     var lumiereFolder = gui.addFolder('Lumiere');
-    lumiereFolder.add(effectController, 'intensiteLumiere', 0.0, 10.0).name('Intensite').onChange(function(val) {
+    ctrlIntensity = lumiereFolder.add(effectController, 'intensiteLumiere', 0.0, 10.0).name('Intensite').onChange(function(val) {
         window.scene.children.forEach(function(obj) {
             if (obj.isDirectionalLight) obj.intensity = val;
         });
     });
-    lumiereFolder.add(effectController, 'azimuth', -180, 180).name('Azimuth').onChange(function(val) {
+    ctrlAzimuth = lumiereFolder.add(effectController, 'azimuth', -180, 180).name('Azimuth').onChange(function(val) {
         light.position.x = Math.sin(val * Math.PI / 180) * 1000;
         light.position.z = Math.cos(val * Math.PI / 180) * 1000;
     });
-    lumiereFolder.add(effectController, 'altitude', -90, 90).name('Altitude').onChange(function(val) {
+    ctrlAltitude = lumiereFolder.add(effectController, 'altitude', -90, 90).name('Altitude').onChange(function(val) {
         light.position.y = Math.sin(val * Math.PI / 180) * 1000;
     });
+    lumiereFolder.add(effectController, 'resetLumiere').name('Reset lumiere');
     lumiereFolder.open();
 
     var objetsFolder = gui.addFolder('Objets');
