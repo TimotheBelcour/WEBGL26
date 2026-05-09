@@ -447,6 +447,51 @@ function fillScene() {
     });
 
 
+    //Courges
+
+    const courgTexture = textureLoader.load("textures/courge.png");
+    courgTexture.repeat.set(1, 1);
+    var figMaterial = new THREE.MeshStandardMaterial({
+        map: courgTexture,
+        roughness: 0.3,
+        metalness: 0.9,
+    });
+
+    var figGeometry = new THREE.SphereGeometry(5, 32, 32);
+    const courgData = [
+        { x: -25, y: 110, z: -80, s: [1.1, 1.5, 1.2], r: [-1.8, -0.5, 1.8] }, // devant
+        { x: -36, y: 111, z: -75, s: [0.9, 1.3, 0.9], r: [-0.5, 0, -0.3] }, // au millieu 
+        { x: -40, y: 111, z: -80, s: [1.1, 1.5, 1.2], r: [-0.3, 0, 0] } // à droite
+    ];
+
+    courgData.forEach(data => {
+        let fig = new THREE.Mesh(figGeometry, figMaterial);
+        fig.castShadow = true;
+        fig.receiveShadow = true;
+
+        // Application des transformations
+        fig.position.set(data.x, data.y, data.z);
+        fig.scale.set(data.s[0], data.s[1], data.s[2]);
+        fig.rotation.set(data.r[0], data.r[1], data.r[2]);
+
+        window.scene.add(fig);
+
+        // Ajout d'une petite tige
+        const points = [];
+        points.push(new THREE.Vector2(0.5, 6)); // Sommet fin
+        points.push(new THREE.Vector2(0.5, 5)); // entre
+        points.push(new THREE.Vector2(1.4, 4)); // Milieu
+        points.push(new THREE.Vector2(2.2, 2));
+        points.push(new THREE.Vector2(2.5, 0)); // Base large qui s'enfonce
+
+        const stemGeo = new THREE.LatheGeometry(points, 16);
+        const stemMat = new THREE.MeshStandardMaterial({ color: 0x726A28 });
+        const stem = new THREE.Mesh(stemGeo, stemMat);
+        //enfoncement dans le fruit 
+        stem.position.set(0, 3, 0);
+        fig.add(stem);
+    });
+
 
     //Prunes
 
@@ -502,8 +547,8 @@ function fillScene() {
         window.scene.add(prune);
     });
 
-    //particule animation
 
+    //particule animation
     const particlesCount = 100;
     const pGeometry = new THREE.BufferGeometry();
     const pPositions = new Float32Array(particlesCount * 3);
