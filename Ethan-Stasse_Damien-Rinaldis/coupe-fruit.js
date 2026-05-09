@@ -15,6 +15,8 @@ window.scene = new THREE.Scene();
 import {Coordinates} from '../lib/Coordinates.js';
 var cameraControls, effectController;
 var clock = new THREE.Clock();
+var troisraisinGroup = new THREE.Group();
+window.scene.add(troisraisinGroup);
 
 
 function fillScene() {
@@ -55,6 +57,7 @@ function fillScene() {
     drawTige();
     drawPomme();
     drawVase();
+    troisraisinGroup.position.set(0, 0, 0);
     
 	
 }
@@ -149,10 +152,23 @@ function drawRaisin(){
     RaisinGeom.computeVertexNormals();
 
   var RaisinData = [
-      { pos: [135, 228, 515], rot: [0.2,  0.5,  0.0] },
+      { pos: [135, 228, 515], rot: [0.2,  0.5,  0.0] },//fait
       { pos: [170, 228, 525], rot: [0.0,  0.2,  -0.7] },//fait
       { pos: [185, 228, 550], rot: [0.0,  2.15,  0.7] }, //fait
-      { pos: [-20, 228, 565], rot: [0.5,  0.3,  1.5] },
+  ];
+
+  RaisinData.forEach(({ pos, rot }) => {
+    var raisin = new THREE.Mesh(RaisinGeom, RaisinMaterial);
+    raisin.scale.set(2.2, 2, 2);
+    raisin.position.set(...pos);
+    raisin.rotation.set(...rot);   
+    raisin.castShadow    = true;
+    raisin.receiveShadow = true;
+    troisraisinGroup.add(raisin);
+  });
+
+  var RaisinData = [
+          { pos: [-20, 228, 565], rot: [0.5,  0.3,  1.5] },
   ];
 
   RaisinData.forEach(({ pos, rot }) => {
@@ -195,7 +211,7 @@ function drawTige() {
     tige.frustumCulled = false;  
     tige.castShadow    = true;
     tige.receiveShadow = true;
-    scene.add(tige);
+    troisraisinGroup.add(tige);
 
     var curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(157, 243.8, 531),
@@ -207,7 +223,7 @@ function drawTige() {
     tige.frustumCulled = false;  
     tige.castShadow    = true;
     tige.receiveShadow = true;
-    scene.add(tige);
+    troisraisinGroup.add(tige);
 
     var curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(135, 247, 508),
@@ -219,10 +235,10 @@ function drawTige() {
     tige.frustumCulled = false;  
     tige.castShadow    = true;
     tige.receiveShadow = true;
-    scene.add(tige);
+    troisraisinGroup.add(tige);
 
 
-    //tige de la pome
+    //tige de la pomme
     var curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(90, 243, 500),
         new THREE.Vector3(75, 270, 500),
