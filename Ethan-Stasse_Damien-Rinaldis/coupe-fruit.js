@@ -572,6 +572,9 @@ function setupGui() {
         guiContainer.appendChild(gui.domElement);
     }
 
+    var cameraFolder = gui.addFolder('Camera');
+
+    
     var lumiereFolder = gui.addFolder('Lumiere');
     lumiereFolder.add(effectController, 'resetLumiere').name('Reset lumiere');
     ctrlIntensity = lumiereFolder.add(effectController, 'intensiteLumiere', 0.0, 10.0).name('Intensite').onChange(function(val) {
