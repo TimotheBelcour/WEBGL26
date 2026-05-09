@@ -15,8 +15,14 @@ window.scene = new THREE.Scene();
 import {Coordinates} from '../lib/Coordinates.js';
 var cameraControls, effectController;
 var clock = new THREE.Clock();
+var noixtableGroup = new THREE.Group();
 var troisraisinGroup = new THREE.Group();
+var raisinGroup = new THREE.Group();
+var pommetableGroup = new THREE.Group();
+window.scene.add(noixtableGroup);
 window.scene.add(troisraisinGroup);
+window.scene.add(raisinGroup);
+window.scene.add(pommetableGroup);
 
 
 function fillScene() {
@@ -57,7 +63,10 @@ function fillScene() {
     drawTige();
     drawPomme();
     drawVase();
+    noixtableGroup.position.set(0, 0, 0);
     troisraisinGroup.position.set(0, 0, 0);
+    raisinGroup.position.set(0, 0, 0);
+    pommetableGroup.position.set(0, 0, 0);
     
 	
 }
@@ -123,12 +132,11 @@ function drawNoix(){
     var NoixGeom = new THREE.SphereGeometry( 5, 64, 64 );
     NoixGeom.computeVertexNormals();
 
+    //les noix sur la table
   var NoixData = [
     {pos: [100, 230, 580],  rot: [0.0, 0.0, -0.6] },
     { pos: [120, 230, 550],  rot: [0.0, 0.8, -0.6] },
     { pos: [80,  230, 550],  rot: [0.0, -0.5, -0.4] },
-    { pos: [120, 230, 1000], rot: [0.0, 0.9, 1.3] },
-    { pos: [160, 230, 1000], rot: [0.0, 0.3, 0.8] },
   ];
 
   NoixData.forEach(({ pos, rot }) => {
@@ -138,7 +146,7 @@ function drawNoix(){
     noix.rotation.set(...rot); 
     noix.castShadow = true;
     noix.receiveShadow = true;
-    window.scene.add(noix);
+    noixtableGroup.add(noix);
   });
 
 }
@@ -178,7 +186,7 @@ function drawRaisin(){
     raisin.rotation.set(...rot);   
     raisin.castShadow    = true;
     raisin.receiveShadow = true;
-    window.scene.add(raisin);
+    raisinGroup.add(raisin);
   });
 
 }
@@ -247,7 +255,7 @@ function drawTige() {
     tige.frustumCulled = false;  
     tige.castShadow    = true;
     tige.receiveShadow = true;
-    window.scene.add(tige);
+    raisinGroup.add(tige);
 
 
     //tige de la pomme
@@ -260,7 +268,7 @@ function drawTige() {
     tige.frustumCulled = false;  
     tige.castShadow    = true;
     tige.receiveShadow = true;
-    scene.add(tige);
+    pommetableGroup.add(tige);
  
 
 }
@@ -286,7 +294,7 @@ function drawPomme() {
   pomme.rotation.set(0.0, 0.0, -0.6); 
   pomme.castShadow = true;
   pomme.receiveShadow = true;
-  window.scene.add(pomme);
+  pommetableGroup.add(pomme);
 
 }
 
@@ -513,7 +521,40 @@ function drawHelpers() {
 }
 
 function setupGui() {
+    effectController = {
+        intensiteLumiere: 0.9,
+        ombres: true,
+        pommeVisible: true,
+        raisinsVisible: true,
+        noixVisible: true,
+    };
 
+    var guiContainer = document.getElementById('guiPanel');
+    var gui = new dat.GUI({ autoPlace: false, width: 300 });
+    if (guiContainer) {
+        guiContainer.appendChild(gui.domElement);
+    }
+
+    var lumiereFolder = gui.addFolder('Lumiere');
+    lumiereFolder.add(effectController, 'intensiteLumiere', 0.0, 10.0).name('Intensite').onChange(function(val) {
+        window.scene.children.forEach(function(obj) {
+            if (obj.isDirectionalLight) obj.intensity = val;
+        });
+    });
+    lumiereFolder.open();
+
+    var objetsFolder = gui.addFolder('Objets');
+    objetsFolder.add(effectController, 'pommeVisible').name('Pomme').onChange(function(val) {
+        pommetableGroup.visible = val;
+    });
+    objetsFolder.add(effectController, 'raisinsVisible').name('Raisins').onChange(function(val) {
+        troisraisinGroup.visible = val;
+        raisinGroup.visible = val;
+    });
+    objetsFolder.add(effectController, 'noixVisible').name('Noix').onChange(function(val) {
+        noixtableGroup.visible = val;
+    });
+    objetsFolder.open();
 }
 
 
