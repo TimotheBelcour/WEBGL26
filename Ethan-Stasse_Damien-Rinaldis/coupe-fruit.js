@@ -10,18 +10,27 @@ import {dat} from '../lib/dat.gui.min.js';
 var camera, renderer;
 var windowScale;
 var ground = true;
+var light; 
 
 window.scene = new THREE.Scene();
 import {Coordinates} from '../lib/Coordinates.js';
 var cameraControls, effectController;
 var clock = new THREE.Clock();
+var noixtableGroup = new THREE.Group();
+var troisraisinGroup = new THREE.Group();
+var raisinGroup = new THREE.Group();
+var pommetableGroup = new THREE.Group();
+window.scene.add(noixtableGroup);
+window.scene.add(troisraisinGroup);
+window.scene.add(raisinGroup);
+window.scene.add(pommetableGroup);
 
 
 function fillScene() {
     // LIGHTS
     window.scene.add( new THREE.AmbientLight( 0x999999 ) );
 
-    var light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
+    light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
     light.position.set( 1300, 700, -240 );
     light.castShadow = true;                                   
     light.shadow.mapSize.width  = 2048;   
@@ -55,6 +64,10 @@ function fillScene() {
     drawTige();
     drawPomme();
     drawVase();
+    noixtableGroup.position.set(0, 0, 0);
+    troisraisinGroup.position.set(0, 0, 0);
+    raisinGroup.position.set(0, 0, 0);
+    pommetableGroup.position.set(0, 0, 0);
     
 	
 }
@@ -120,12 +133,11 @@ function drawNoix(){
     var NoixGeom = new THREE.SphereGeometry( 5, 64, 64 );
     NoixGeom.computeVertexNormals();
 
+    //les noix sur la table
   var NoixData = [
     {pos: [100, 230, 580],  rot: [0.0, 0.0, -0.6] },
     { pos: [120, 230, 550],  rot: [0.0, 0.8, -0.6] },
     { pos: [80,  230, 550],  rot: [0.0, -0.5, -0.4] },
-    { pos: [120, 230, 1000], rot: [0.0, 0.9, 1.3] },
-    { pos: [160, 230, 1000], rot: [0.0, 0.3, 0.8] },
   ];
 
   NoixData.forEach(({ pos, rot }) => {
@@ -135,7 +147,7 @@ function drawNoix(){
     noix.rotation.set(...rot); 
     noix.castShadow = true;
     noix.receiveShadow = true;
-    window.scene.add(noix);
+    noixtableGroup.add(noix);
   });
 
 }
@@ -149,10 +161,9 @@ function drawRaisin(){
     RaisinGeom.computeVertexNormals();
 
   var RaisinData = [
-      { pos: [135, 228, 515], rot: [0.2,  0.5,  0.0] },
+      { pos: [135, 228, 515], rot: [0.2,  0.5,  0.0] },//fait
       { pos: [170, 228, 525], rot: [0.0,  0.2,  -0.7] },//fait
       { pos: [185, 228, 550], rot: [0.0,  2.15,  0.7] }, //fait
-      { pos: [-20, 228, 565], rot: [0.5,  0.3,  1.5] },
   ];
 
   RaisinData.forEach(({ pos, rot }) => {
@@ -162,7 +173,21 @@ function drawRaisin(){
     raisin.rotation.set(...rot);   
     raisin.castShadow    = true;
     raisin.receiveShadow = true;
-    window.scene.add(raisin);
+    troisraisinGroup.add(raisin);
+  });
+
+  var RaisinData = [
+    { pos: [-20, 228, 565], rot: [0.5,  0.3,  1.5] }
+  ];
+
+  RaisinData.forEach(({ pos, rot }) => {
+    var raisin = new THREE.Mesh(RaisinGeom, RaisinMaterial);
+    raisin.scale.set(2.2, 2, 2);
+    raisin.position.set(...pos);
+    raisin.rotation.set(...rot);   
+    raisin.castShadow    = true;
+    raisin.receiveShadow = true;
+    raisinGroup.add(raisin);
   });
 
 }
@@ -195,7 +220,7 @@ function drawTige() {
     tige.frustumCulled = false;  
     tige.castShadow    = true;
     tige.receiveShadow = true;
-    scene.add(tige);
+    troisraisinGroup.add(tige);
 
     var curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(157, 243.8, 531),
@@ -207,7 +232,7 @@ function drawTige() {
     tige.frustumCulled = false;  
     tige.castShadow    = true;
     tige.receiveShadow = true;
-    scene.add(tige);
+    troisraisinGroup.add(tige);
 
     var curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(135, 247, 508),
@@ -219,10 +244,22 @@ function drawTige() {
     tige.frustumCulled = false;  
     tige.castShadow    = true;
     tige.receiveShadow = true;
-    scene.add(tige);
+    troisraisinGroup.add(tige);
+
+    //tige raisin seul
+    var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-20, 228, 565),
+        new THREE.Vector3(-32, 233, 560),
+    ]);
+    var geometry = new THREE.TubeGeometry(curve,100,1.5,32,false);
+    var tige = new THREE.Mesh(geometry, material);
+    tige.frustumCulled = false;  
+    tige.castShadow    = true;
+    tige.receiveShadow = true;
+    raisinGroup.add(tige);
 
 
-    //tige de la pome
+    //tige de la pomme
     var curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(90, 243, 500),
         new THREE.Vector3(75, 270, 500),
@@ -232,7 +269,7 @@ function drawTige() {
     tige.frustumCulled = false;  
     tige.castShadow    = true;
     tige.receiveShadow = true;
-    scene.add(tige);
+    pommetableGroup.add(tige);
  
 
 }
@@ -258,7 +295,7 @@ function drawPomme() {
   pomme.rotation.set(0.0, 0.0, -0.6); 
   pomme.castShadow = true;
   pomme.receiveShadow = true;
-  window.scene.add(pomme);
+  pommetableGroup.add(pomme);
 
 }
 
@@ -475,7 +512,7 @@ function animate() {
 function render() {
 	var delta = clock.getDelta();
 	cameraControls.update(delta);
-
+  updateLight();
 	
 	renderer.render(window.scene, camera);
 }
@@ -484,8 +521,91 @@ function drawHelpers() {
 
 }
 
+function updateLight() {
+    if (!light || !effectController) return;
+
+    var distance = 1000;
+    var azRad  = effectController.azimuth  * Math.PI / 180;
+    var altRad = effectController.altitude * Math.PI / 180;
+
+    light.position.set(
+        distance * Math.cos(altRad) * Math.sin(azRad),
+        distance * Math.sin(altRad),
+        distance * Math.cos(altRad) * Math.cos(azRad)
+    );
+    light.intensity = effectController.intensiteLumiere;
+}
+
 function setupGui() {
 
+    var defaultLight = {
+        intensiteLumiere: 0.9,
+        azimuth: 90,
+        altitude: 45,
+    };
+
+    var gui;
+    var ctrlIntensity, ctrlAzimuth, ctrlAltitude;
+
+    effectController = {
+        intensiteLumiere: defaultLight.intensiteLumiere,
+        azimuth:   defaultLight.azimuth,
+        altitude:  defaultLight.altitude,
+        ombres: true,
+        pommeVisible: true,
+        raisinsVisible: true,
+        noixVisible: true,
+        resetLumiere: function() {
+          effectController.intensiteLumiere = defaultLight.intensiteLumiere;
+          effectController.azimuth          = defaultLight.azimuth;
+          effectController.altitude         = defaultLight.altitude; 
+          ctrlIntensity.updateDisplay();
+          ctrlAzimuth.updateDisplay();
+          ctrlAltitude.updateDisplay();
+          updateLight();                  
+        }
+    };
+
+    var guiContainer = document.getElementById('guiPanel');
+    gui = new dat.GUI({ autoPlace: false, width: 300 });
+    if (guiContainer) {
+        guiContainer.appendChild(gui.domElement);
+    }
+
+    var cameraFolder = gui.addFolder('Camera');
+
+    
+    var lumiereFolder = gui.addFolder('Lumiere');
+    lumiereFolder.add(effectController, 'resetLumiere').name('Reset lumiere');
+    ctrlIntensity = lumiereFolder.add(effectController, 'intensiteLumiere', 0.0, 10.0).name('Intensite').onChange(function(val) {
+        window.scene.children.forEach(function(obj) {
+            if (obj.isDirectionalLight) obj.intensity = val;
+        });
+    });
+    ctrlAzimuth = lumiereFolder.add(effectController, 'azimuth', -180, 180).name('Azimuth').onChange(function(val) {
+        light.position.x = Math.sin(val * Math.PI / 180) * 1000;
+        light.position.z = Math.cos(val * Math.PI / 180) * 1000;
+    });
+    ctrlAltitude = lumiereFolder.add(effectController, 'altitude', -90, 90).name('Altitude').onChange(function(val) {
+        light.position.y = Math.sin(val * Math.PI / 180) * 1000;
+    });
+    lumiereFolder.add(effectController, 'ombres').name('Ombres').onChange(function(val) {
+        light.castShadow = val;
+    });
+    lumiereFolder.open();
+
+    var objetsFolder = gui.addFolder('Objets');
+    objetsFolder.add(effectController, 'pommeVisible').name('Pomme').onChange(function(val) {
+        pommetableGroup.visible = val;
+    });
+    objetsFolder.add(effectController, 'raisinsVisible').name('Raisins').onChange(function(val) {
+        troisraisinGroup.visible = val;
+        raisinGroup.visible = val;
+    });
+    objetsFolder.add(effectController, 'noixVisible').name('Noix').onChange(function(val) {
+        noixtableGroup.visible = val;
+    });
+    objetsFolder.open();
 }
 
 
