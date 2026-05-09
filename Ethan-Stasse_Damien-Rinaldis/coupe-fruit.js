@@ -168,7 +168,7 @@ function drawRaisin(){
   });
 
   var RaisinData = [
-          { pos: [-20, 228, 565], rot: [0.5,  0.3,  1.5] },
+    { pos: [-20, 228, 565], rot: [0.5,  0.3,  1.5] }
   ];
 
   RaisinData.forEach(({ pos, rot }) => {
@@ -236,6 +236,18 @@ function drawTige() {
     tige.castShadow    = true;
     tige.receiveShadow = true;
     troisraisinGroup.add(tige);
+
+    //tige raisin seul
+    var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-20, 228, 565),
+        new THREE.Vector3(-32, 233, 560),
+    ]);
+    var geometry = new THREE.TubeGeometry(curve,100,1.5,32,false);
+    var tige = new THREE.Mesh(geometry, material);
+    tige.frustumCulled = false;  
+    tige.castShadow    = true;
+    tige.receiveShadow = true;
+    window.scene.add(tige);
 
 
     //tige de la pomme
