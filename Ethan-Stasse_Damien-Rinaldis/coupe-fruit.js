@@ -573,6 +573,7 @@ function setupGui() {
     }
 
     var lumiereFolder = gui.addFolder('Lumiere');
+    lumiereFolder.add(effectController, 'resetLumiere').name('Reset lumiere');
     ctrlIntensity = lumiereFolder.add(effectController, 'intensiteLumiere', 0.0, 10.0).name('Intensite').onChange(function(val) {
         window.scene.children.forEach(function(obj) {
             if (obj.isDirectionalLight) obj.intensity = val;
@@ -585,7 +586,9 @@ function setupGui() {
     ctrlAltitude = lumiereFolder.add(effectController, 'altitude', -90, 90).name('Altitude').onChange(function(val) {
         light.position.y = Math.sin(val * Math.PI / 180) * 1000;
     });
-    lumiereFolder.add(effectController, 'resetLumiere').name('Reset lumiere');
+    lumiereFolder.add(effectController, 'ombres').name('Ombres').onChange(function(val) {
+        light.castShadow = val;
+    });
     lumiereFolder.open();
 
     var objetsFolder = gui.addFolder('Objets');
