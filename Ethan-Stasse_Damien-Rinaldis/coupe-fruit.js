@@ -10,6 +10,7 @@ import {dat} from '../lib/dat.gui.min.js';
 var camera, renderer;
 var windowScale;
 var ground = true;
+var light; 
 
 window.scene = new THREE.Scene();
 import {Coordinates} from '../lib/Coordinates.js';
@@ -29,7 +30,7 @@ function fillScene() {
     // LIGHTS
     window.scene.add( new THREE.AmbientLight( 0x999999 ) );
 
-    var light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
+    light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
     light.position.set( 1300, 700, -240 );
     light.castShadow = true;                                   
     light.shadow.mapSize.width  = 2048;   
@@ -523,6 +524,8 @@ function drawHelpers() {
 function setupGui() {
     effectController = {
         intensiteLumiere: 0.9,
+        azimuth:   45,
+        altitude:  30,
         ombres: true,
         pommeVisible: true,
         raisinsVisible: true,
@@ -540,6 +543,13 @@ function setupGui() {
         window.scene.children.forEach(function(obj) {
             if (obj.isDirectionalLight) obj.intensity = val;
         });
+    });
+    lumiereFolder.add(effectController, 'azimuth', -180, 180).name('Azimuth').onChange(function(val) {
+        light.position.x = Math.sin(val * Math.PI / 180) * 1000;
+        light.position.z = Math.cos(val * Math.PI / 180) * 1000;
+    });
+    lumiereFolder.add(effectController, 'altitude', -90, 90).name('Altitude').onChange(function(val) {
+        light.position.y = Math.sin(val * Math.PI / 180) * 1000;
     });
     lumiereFolder.open();
 
