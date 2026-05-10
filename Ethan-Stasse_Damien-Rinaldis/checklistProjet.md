@@ -1,21 +1,21 @@
 - [ ] Esthetisme
-- [ ] Mise en page de la page web
+- [X] Mise en page de la page web
 - [ ] Paragraphe(s) d'explications techniques
 - [ ] Légèreté du dossier (<3Mo)
 - [ ] Géométrie
 - [ ] Couleur
 - [ ] Transparence
 - [X] Eclairage
-- [ ] Ombres portéesgirt 
+- [X] Ombres portéesgirt 
 - [X] Position de la caméra
 - [ ] Brouillard
-- [ ] Effet miroir
-- [ ] Texture classique
+- [X] Effet miroir
+- [X] Texture classique
 - [ ] Texture avec transparence
 - [ ] Sprites
 - [ ] Environment map
 - [X] Skybox
 - [ ] specular maps
 - [ ] normal maps
-- [ ] Interaction par GUI
+- [X] Interaction par GUI
 - [ ] Animation
