@@ -315,7 +315,6 @@ function drawMirror(){
   
   // Positionnement
   mirror.position.set(0, 350, 300);
-  //mirror.rotation.x = Math.PI / 64;
   mirror.castShadow = true;
   mirror.receiveShadow = true;
   mirrorGroup.add(mirror);
@@ -559,7 +558,7 @@ function render() {
 	var delta = clock.getDelta();
 	cameraControls.update(delta);
   updateLight();
-	
+
 	renderer.render(window.scene, camera);
 }
 
@@ -656,6 +655,8 @@ function setupGui() {
         mirrorGroup.visible = val;
     });
     objetsFolder.open();
+
+    var effetsFolder = gui.addFolder('Effets');
 }
 
 
