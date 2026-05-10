@@ -83,7 +83,7 @@
             align-items: start;
         }
 
-        /* Nouvelle enveloppe pour la colonne de gauche (3D + Liste) */
+        /* Enveloppe pour la colonne de gauche (3D + Liste + Cahier des charges) */
         .left-col {
             display: grid;
             gap: 18px;
@@ -276,22 +276,32 @@
                         <li><input type="checkbox" checked disabled> Texture classique</li>
                         <li><input type="checkbox" checked disabled> Sprites</li>
                         <li><input type="checkbox" checked disabled> Skybox</li>
-                        <li><input type="checkbox" disabled> Normal maps</li>
+                        <li><input type="checkbox" checked disabled> Normal maps</li>
                         <li><input type="checkbox" checked disabled> Animation</li>
                     </ul>
                     <ul class="check-col">
                         <li><input type="checkbox" checked disabled> Mise en page de la page web</li>
-                        <li><input type="checkbox" disabled> Légèreté du dossier (&lt;2Mo)</li>
+                        <li><input type="checkbox" checked disabled> Légèreté du dossier (&lt;2Mo)</li>
                         <li><input type="checkbox" checked disabled> Couleur</li>
                         <li><input type="checkbox" checked disabled> Éclairage</li>
                         <li><input type="checkbox" checked disabled> Position de la caméra</li>
                         <li><input type="checkbox" checked disabled> Effet miroir</li>
                         <li><input type="checkbox" checked disabled> Texture avec transparence</li>
-                        <li><input type="checkbox" disabled> Environment map</li>
+                        <li><input type="checkbox" checked disabled> Environment map</li>
                         <li><input type="checkbox" checked disabled> Specular maps</li>
                         <li><input type="checkbox" checked disabled> Interaction par GUI</li>
                     </ul>
                 </div>
+            </section>
+
+            <section class="info-panel">
+                <h3>Cahier des charges</h3>
+                <ul>
+                    <li><b>Esthétisme :</b> Reproduction de la géométrie, de la lumière et du style de l'œuvre.</li>
+                    <li><b>Mise en page de la page web :</b> Interface scindée avec des panneaux asymétriques.</li>
+                    <li><b>Légèreté du dossier (&lt;3Mo) :</b> Procédures algorithmiques garantissant un poids total minimal.</li>
+                    <li><b>Interaction par GUI :</b> Contrôle dynamique depuis un panneau latéral (lumière, shaders, caméra).</li>
+                </ul>
             </section>
         </div>
         <aside class="side">
@@ -303,16 +313,6 @@
                 <h3>Tableau de reference</h3>
                 <img src="Flowers_on_the_Windowsill.webp" alt="Flowers on the Windowsill, Henri Matisse">
                 <p>La composition 3D reproduit la geometrie spatiale de l'oeuvre : la fenetre, les ombres mathematiquement, la lumiere et le bouquet reconstitue.</p>
-            </section>
-
-            <section class="info-panel">
-                <h3>Cahier des charges</h3>
-                <ul>
-                    <li><b>Esthétisme :</b> Reproduction de la géométrie, de la lumière et du style de l'œuvre.</li>
-                    <li><b>Mise en page de la page web :</b> Interface scindée avec des panneaux asymétriques.</li>
-                    <li><b>Légèreté du dossier (&lt;3Mo) :</b> Procédures algorithmiques garantissant un poids total minimal.</li>
-                    <li><b>Interaction par GUI :</b> Contrôle dynamique depuis un panneau latéral (lumière, shaders, caméra).</li>
-                </ul>
             </section>
         </aside>
     </main>

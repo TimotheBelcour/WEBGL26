@@ -20,7 +20,7 @@ var clock = {
     getElapsed: function() {
         return (performance.now() - this.startTime) / 1000;
     },
-    update: function() {} // Dummy update to prevent errors
+    update: function() {}
 };
 var gridX = false;
 var gridY = false;
@@ -168,10 +168,10 @@ function createFlowerSpriteTexture() {
 function createSkyTexture() {
     return makeCanvasTexture(512, 256, function(context, width, height) {
         var gradient = context.createLinearGradient(0, 0, 0, height);
-        gradient.addColorStop(0, '#226aa8'); // Vivid bright blue
-        gradient.addColorStop(0.35, '#4db6d9'); // Bright cyan
-        gradient.addColorStop(0.65, '#f0d06b'); // Warm glowing horizon
-        gradient.addColorStop(1, '#cd845c'); // Deep orange/pink lower
+        gradient.addColorStop(0, '#226aa8'); 
+        gradient.addColorStop(0.35, '#4db6d9'); 
+        gradient.addColorStop(0.65, '#f0d06b'); 
+        gradient.addColorStop(1, '#cd845c'); 
         context.fillStyle = gradient;
         context.fillRect(0, 0, width, height);
 
@@ -180,8 +180,7 @@ function createSkyTexture() {
         context.arc(width * 0.62, height * 0.43, 62, 0, Math.PI * 2);
         context.fill();
 
-        // Stylized painterly clouds
-        context.fillStyle = 'rgba(255,235,240,0.5)'; // Brighter clouds
+        context.fillStyle = 'rgba(255,235,240,0.5)'; 
         for (var i = 0; i < 40; i++) {
             var cx = Math.random() * width;
             var cy = height * 0.1 + Math.random() * height * 0.4;
@@ -233,11 +232,9 @@ function createEnvironmentMap() {
 
 function createBrushTexture(baseColor, brushColor, width, height) {
     return makeCanvasTexture(width || 512, height || 512, function(context, w, h) {
-        // Base coat
         context.fillStyle = baseColor;
         context.fillRect(0, 0, w, h);
         
-        // Helper to vary hex color slightly to simulate paint mixing
         function varyColor(hex, variance) {
             var r = parseInt(hex.slice(1, 3), 16);
             var g = parseInt(hex.slice(3, 5), 16);
@@ -248,17 +245,16 @@ function createBrushTexture(baseColor, brushColor, width, height) {
             return 'rgb(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ')';
         }
 
-        // Layer 1: Broad background strokes (Matisse style flat-ish filling)
         context.lineCap = 'round';
         context.lineJoin = 'round';
         
         for (var l = 0; l < 3; l++) {
-            var count = (l === 0) ? 200 : (l === 1 ? 300 : 400); // More strokes for top layers
+            var count = (l === 0) ? 200 : (l === 1 ? 300 : 400);
             var maxLen = (l === 0) ? 150 : (l === 1 ? 100 : 50);
             var maxThick = (l === 0) ? 30 : (l === 1 ? 15 : 6);
             var alpha = (l === 0) ? 0.3 : (l === 1 ? 0.5 : 0.7);
             var colorBase = (l === 0) ? baseColor : brushColor;
-            var variance = (l === 0) ? 20 : 40; // More color variety on top
+            var variance = (l === 0) ? 20 : 40; 
 
             context.globalAlpha = alpha;
 
@@ -268,7 +264,6 @@ function createBrushTexture(baseColor, brushColor, width, height) {
                 var len = 10 + Math.random() * maxLen;
                 var thick = 2 + Math.random() * maxThick;
                 
-                // Matisse often painted with distinct directional but slightly chaotic strokes
                 var angle = (Math.random() - 0.5) * 0.8;
                 
                 context.save();
@@ -279,7 +274,6 @@ function createBrushTexture(baseColor, brushColor, width, height) {
                 context.lineWidth = thick;
                 
                 context.beginPath();
-                // Curved sweeping brush stroke
                 var curveY = (Math.random() - 0.5) * 20;
                 context.moveTo(-len/2, 0);
                 context.quadraticCurveTo(0, curveY, len/2, 0);
@@ -289,7 +283,6 @@ function createBrushTexture(baseColor, brushColor, width, height) {
             }
         }
         
-        // Add minimal canvas texture noise (faint weave)
         context.fillStyle = 'rgba(0,0,0,0.015)';
         for(var nx=0; nx<w; nx+=4) {
             context.fillRect(nx, 0, 1, h);
@@ -315,8 +308,6 @@ function createDustTexture() {
 
 function createProceduralTextures() {
     textures.dust = createDustTexture();
-
-
     textures.normal = createNormalTexture();
     textures.woodNormal = createWoodNormalTexture();
     textures.specular = createSpecularTexture();
@@ -325,12 +316,8 @@ function createProceduralTextures() {
     textures.sky = createSkyTexture();
     environmentMap = createEnvironmentMap();
     
-    // Matisse style painted textures
-    // Wall: pale blue/green with subtle tone variations
     textures.wallPaint = createBrushTexture('#859db5', '#577c95');
-    // Floor/windowsill: warm terracotta/coral
     textures.floorPaint = createBrushTexture('#d7836d', '#bc614c');
-    // Window frames: bright vivid teal
     textures.framePaint = createBrushTexture('#3e7d8d', '#295b68');
 }
 
@@ -449,7 +436,7 @@ function createMur(bmur) {
         normalScale: new THREE.Vector2(0.12, 0.12)
     });
     var darkWallMaterial = wallMaterial.clone();
-    darkWallMaterial.color.set(0xaaaaaa); // Darker base to darken the paint texture
+    darkWallMaterial.color.set(0xaaaaaa);
 
     addBox(bmur, 25, 1000, 1200, -510, 500, 0, darkWallMaterial, true, true);
     addBox(bmur, 25, 1000, 1200, 520, 500, 0, wallMaterial, true, true);
@@ -461,7 +448,6 @@ function createMur(bmur) {
 }
 
 function createWindow(bwindow) {
-    // Window frames: bright vivid teal
     var windowMaterial = new THREE.MeshPhongMaterial({
         color: 0xffffff,
         specular: 0xd5b16a,
@@ -475,7 +461,7 @@ function createWindow(bwindow) {
     });
 
     glassMaterial = new THREE.MeshPhongMaterial({
-        color: 0xaaccff, // Cool blue/cyan tint for the glass based on the painting
+        color: 0xaaccff,
         specular: 0xffffff,
         specularMap: textures.specular,
         shininess: 110,
@@ -581,19 +567,15 @@ function DrawChest() {
 
     addBox(window.scene, 810, 240, 250, 75, 120, 345, chestMaterial, true, true);
     
-    // Overhanging lid to make it look like a real trunk
     addBox(window.scene, 840, 30, 270, 75, 255, 345, chestMaterial, true, true);
     
-    // Iron straps / bands wrapping around the chest
     addBox(window.scene, 26, 272, 260, -200, 136, 345, ironMaterial, true, true);
     addBox(window.scene, 26, 272, 260, 350, 136, 345, ironMaterial, true, true);
-    
-
 
     var lock = addBox(window.scene, 36, 56, 12, 75, 230, 222, ironMaterial, true, false);
     lock.rotation.z = -0.04;
 
-    createBasket(400, 304, 336); // Basket properly on the far left (+X)
+    createBasket(400, 304, 336);
 }
 
 function createFlowerBox() {
@@ -626,11 +608,11 @@ function createFlowerBox() {
 
 function createBasket(x, y, z) {
     var basketMaterial = new THREE.MeshPhongMaterial({
-        color: 0xf1c65b, // More vibrant yellow/ochre
+        color: 0xf1c65b, 
         specular: 0x8a7032,
         shininess: 12,
         normalMap: textures.normal,
-        normalScale: new THREE.Vector2(0.5, 0.5), // Accentuated to give woven feel
+        normalScale: new THREE.Vector2(0.5, 0.5), 
         side: THREE.DoubleSide
     });
     var insideMaterial = new THREE.MeshPhongMaterial({ color: 0x221a10, specular: 0x1f1711, shininess: 8 });
@@ -653,8 +635,7 @@ function createBasket(x, y, z) {
     window.scene.add(rim);
 
     var handle = new THREE.Mesh(new THREE.TorusGeometry(46, 4, 8, 32, Math.PI), basketMaterial);
-    handle.position.set(x, y + 36, z); // Adjusted height
-    // No rotation.z = Math.PI to keep it upright
+    handle.position.set(x, y + 36, z); 
     handle.rotation.y = Math.PI / 2;
     handle.castShadow = true;
     window.scene.add(handle);
@@ -733,7 +714,6 @@ function createFlower(x, z, height, petalColor, phase) {
 }
 
 function createFlowers() {
-    // Shifting flowers to match the flowerbox at X=-40
     var flowerData = [
         [60, 342, 96, 0xe4bd46],
         [-15, 381, 118, 0xf0cf58],
@@ -757,7 +737,6 @@ function createFlowers() {
 
     for (var spriteIndex = 0; spriteIndex < 22; spriteIndex++) {
         var sprite = new THREE.Sprite(spriteMaterial.clone());
-        // Position inside the large flower box (Center X ~ 100, Z ~ 366, width ~ 380)
         var x = -70 + Math.random() * 340; 
         var z = 345 + Math.random() * 40;
         sprite.position.set(x, 370 + Math.random() * 35, z);
@@ -791,8 +770,8 @@ function createMirror() {
     frame.position.z = -2;
     mirrorSurface.add(frame);
 
-mirrorSurface.position.set(-135, 335, 350);
-mirrorSurface.rotation.set(0.9, -2.0, 0.9);
+    mirrorSurface.position.set(-135, 335, 350);
+    mirrorSurface.rotation.set(0.9, -2.0, 0.9);
 
     window.scene.add(mirrorSurface);
 }
@@ -832,10 +811,7 @@ function createDustParticles() {
 window.godRaysList = [];
 
 function createGodRays() {
-    // 400 is the window width, 630 is height, 2000 is the ray length
-    // We only need the side planes of the beam, so we can use 4 planes forms a hollow tube
     var geometry = new THREE.BoxGeometry(390, 620, 2000);
-    // Extrude towards +Z so origin is at the window face
     geometry.translate(0, 0, 1000);
     
     var material = new THREE.MeshBasicMaterial({
@@ -847,7 +823,6 @@ function createGodRays() {
         side: THREE.DoubleSide
     });
     
-    // Create a gradient that fades out along the length of the ray
     material.map = makeCanvasTexture(256, 256, function(ctx, w, h) {
         var grad = ctx.createLinearGradient(0, 0, 0, h);
         grad.addColorStop(0, 'rgba(255,255,255,1)');
@@ -956,18 +931,15 @@ function updateLightFromGui() {
     light.intensity = effectController.sunIntensity;
     ambientLight.intensity = effectController.enableSpot ? 0.86 : 2.2;
 
-    var distance = 2400; // Far outside
+    var distance = 2400; 
     var azimuthRad = effectController.azimuth * Math.PI / 180;
     var altitudeRad = effectController.altitude * Math.PI / 180;
 
-    // Window is at X=240, Z=502. 
-    // Target the inner LEFT Wall perfectly straight
     var x = -500 + distance * Math.cos(altitudeRad) * Math.sin(azimuthRad);
     var y = 300 + distance * Math.sin(altitudeRad);
     var z = 502 + distance * Math.cos(altitudeRad) * Math.cos(azimuthRad);
     light.position.set(x, y, z);
     
-    // Project sharply at the inner LEFT Wall
     light.target.position.set(520, 200, 300);
     light.target.updateMatrixWorld();
     
@@ -1063,7 +1035,7 @@ function setupGui() {
         newGridZ: gridZ,
         newGround: ground,
         newAxes: axes,
-        azimuth: -20, // Perfect angle for lighting the left wall
+        azimuth: -20, 
         altitude: 10, 
         sunIntensity: 5.5,
         glassOpacity: 0.35,
