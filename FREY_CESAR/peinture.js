@@ -4,6 +4,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Coordinates } from "../lib/Coordinates.js";
 import { dat } from "../lib/dat.gui.min.js";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { Reflector } from "three/addons/objects/Reflector.js"; // pour le miroir
 
 var camera, renderer;
 var windowScale;
@@ -589,6 +590,21 @@ function fillScene() {
     beam.rotation.z = -Math.PI / 4;
     window.scene.add(beam);
 }
+
+// Miroir
+
+const mirrorGeometry = new THREE.PlaneGeometry(150, 200);
+const mirror = new Reflector(mirrorGeometry, {
+    clipBias: 0.003, //marge de sécurité pour le calcul des reflets
+    textureWidth: window.innerWidth * window.devicePixelRatio,
+    textureHeight: window.innerHeight * window.devicePixelRatio,
+});
+
+// Positionnement
+mirror.position.set(-248, 200, 0);
+mirror.rotation.y = Math.PI / 2; // Orienté vers le centre de la scène
+window.scene.add(mirror);
+
 
 function init() {
     var canvasWidth = 846;
