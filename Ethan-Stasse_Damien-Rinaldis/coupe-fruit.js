@@ -5,6 +5,7 @@ import * as THREE from 'three';
 
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import {dat} from '../lib/dat.gui.min.js';
 
 var camera, renderer;
@@ -20,10 +21,12 @@ var noixtableGroup = new THREE.Group();
 var troisraisinGroup = new THREE.Group();
 var raisinGroup = new THREE.Group();
 var pommetableGroup = new THREE.Group();
+var mirrorGroup = new THREE.Group();
 window.scene.add(noixtableGroup);
 window.scene.add(troisraisinGroup);
 window.scene.add(raisinGroup);
 window.scene.add(pommetableGroup);
+window.scene.add(mirrorGroup);
 
 
 function fillScene() {
@@ -63,11 +66,13 @@ function fillScene() {
     drawRaisin();
     drawTige();
     drawPomme();
+    drawMirror();
     drawVase();
     noixtableGroup.position.set(0, 0, 0);
     troisraisinGroup.position.set(0, 0, 0);
     raisinGroup.position.set(0, 0, 0);
     pommetableGroup.position.set(0, 0, 0);
+    mirrorGroup.position.set(0, 0, 0);
     
 	
 }
@@ -299,6 +304,45 @@ function drawPomme() {
 
 }
 
+function drawMirror(){
+
+  const mirrorGeometry = new THREE.PlaneGeometry(400, 100);
+  const mirror = new Reflector(mirrorGeometry, {
+      clipBias: 0.003,
+      textureWidth: window.innerWidth * window.devicePixelRatio,
+      textureHeight: window.innerHeight * window.devicePixelRatio,
+  });
+  
+  // Positionnement
+  mirror.position.set(0, 350, 300);
+  //mirror.rotation.x = Math.PI / 64;
+  mirror.castShadow = true;
+  mirror.receiveShadow = true;
+  mirrorGroup.add(mirror);
+  window.scene.add(mirrorGroup);
+
+  var Textureloader = new THREE.TextureLoader();
+  var TableTexture = Textureloader.load('./assets/wood.jpg');
+  var material = new THREE.MeshPhongMaterial({ map: TableTexture });
+
+  //porte miroir
+  var legPositions = [[-195,319,284],[195,319,284]];
+  legPositions.forEach(pos => {
+    var leg = new THREE.Mesh(new THREE.BoxGeometry(20, 200, 20), material);
+    leg.position.set(...pos);
+    leg.castShadow = true;
+    leg.receiveShadow = true;
+    mirrorGroup.add(leg);
+  });
+
+  var dossier = new THREE.Mesh(new THREE.BoxGeometry(400, 140, 30), material);
+  dossier.position.set(0, 350, 284);
+  dossier.castShadow = true;
+  dossier.receiveShadow = true;
+  mirrorGroup.add(dossier);
+
+}
+
 function drawVase(){ // A remplacer par le vase en dessous, mais ça fait le job pour l'instant
 
   var vase = new THREE.CylinderGeometry( 50, 50, 100, 32 );
@@ -308,6 +352,8 @@ function drawVase(){ // A remplacer par le vase en dessous, mais ça fait le job
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   window.scene.add( mesh );
+
+
 
 }
 
@@ -480,7 +526,7 @@ function init() {
 	camera.position.set(0, 500, 1500);
 	cameraControls.target.set(0, 43, -8);
 
-    /* A Décommenter a la fin
+ 
   
     // Limiter les contrôles de caméra
     cameraControls.enablePan = false;
@@ -490,7 +536,7 @@ function init() {
     cameraControls.maxAzimuthAngle = 0.2;
     cameraControls.minDistance = 1000;
     cameraControls.maxDistance = 2000;
-  */
+  
     window.addEventListener('resize', resizeRendererToDisplaySize);
 }
 
@@ -555,6 +601,7 @@ function setupGui() {
         pommeVisible: true,
         raisinsVisible: true,
         noixVisible: true,
+        miroirVisible: true,
         resetLumiere: function() {
           effectController.intensiteLumiere = defaultLight.intensiteLumiere;
           effectController.azimuth          = defaultLight.azimuth;
@@ -574,7 +621,7 @@ function setupGui() {
 
     var cameraFolder = gui.addFolder('Camera');
 
-    
+
     var lumiereFolder = gui.addFolder('Lumiere');
     lumiereFolder.add(effectController, 'resetLumiere').name('Reset lumiere');
     ctrlIntensity = lumiereFolder.add(effectController, 'intensiteLumiere', 0.0, 10.0).name('Intensite').onChange(function(val) {
@@ -604,6 +651,9 @@ function setupGui() {
     });
     objetsFolder.add(effectController, 'noixVisible').name('Noix').onChange(function(val) {
         noixtableGroup.visible = val;
+    });
+    objetsFolder.add(effectController, 'miroirVisible').name('Miroir').onChange(function(val) {
+        mirrorGroup.visible = val;
     });
     objetsFolder.open();
 }
