@@ -2,6 +2,8 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 
 let camera, renderer, scene, controls, clock;
 const textureLoader = new THREE.TextureLoader();
@@ -43,9 +45,13 @@ function init() {
 
 	// Create all objects
 	createSkybox();
+	createTable();
 	createWoodenBox();
 	createBook();
 	createBlackBoxAssembly();
+	createSkull();
+	createVerre();
+	createFiole();
 
 	
 
@@ -190,7 +196,7 @@ function createWoodenBox() {
 	base.castShadow = true;
 	base.receiveShadow = true;
 	base.rotation.x = -Math.PI / 2;
-	base.position.set(0, baseDepth / 2, -100);
+	base.position.set(-150, 128, 80);
 	scene.add(base);
 
 	// Couvercle extérieur
@@ -208,7 +214,7 @@ function createWoodenBox() {
 	outerLid.castShadow = true;
 	outerLid.receiveShadow = true;
 	outerLid.rotation.x = -Math.PI / 2;
-	outerLid.position.set(0, baseDepth + (outerLidDepth / 2) + 5, -100);
+	outerLid.position.set(-150, 128 + baseDepth + (outerLidDepth / 2), 80);
 	scene.add(outerLid);
 
 	// Couvercle intérieur
@@ -224,14 +230,14 @@ function createWoodenBox() {
 	innerLid.castShadow = true;
 	innerLid.receiveShadow = true;
 	innerLid.rotation.x = -Math.PI / 2;
-	innerLid.position.set(0, baseDepth + (innerLidDepth / 2) + 0.6, -100);
+	innerLid.position.set(-150, 128 + baseDepth + (innerLidDepth / 2), 80);
 	scene.add(innerLid);
 
 	// Couture décorative
 	const seamGeom = new THREE.BoxGeometry(Math.max(10, W - 40), 1, 2);
 	const seamMesh = new THREE.Mesh(seamGeom, seamMaterial);
 	seamMesh.rotation.x = -Math.PI / 2;
-	seamMesh.position.set(0, baseDepth + 1.2, (H / 2) - Math.max(8, Math.round(12 * scaleFactor)) - 100);
+	seamMesh.position.set(-150, 128 + baseDepth + 1.2, (H / 2) - Math.max(8, Math.round(12 * scaleFactor)) + 80);
 	scene.add(seamMesh);
 
 	// Fermeture décorative
@@ -241,7 +247,7 @@ function createWoodenBox() {
 		Math.max(3, Math.round(6 * scaleFactor))
 	);
 	const clasp = new THREE.Mesh(claspGeom, claspMaterial);
-	clasp.position.set(0, baseDepth + Math.max(2, Math.round(4 * scaleFactor)), (H / 2) - Math.max(6, Math.round(8 * scaleFactor)) - 100);
+	clasp.position.set(-150, 128 + baseDepth + Math.max(2, Math.round(4 * scaleFactor)), (H / 2) - Math.max(6, Math.round(8 * scaleFactor)) + 80);
 	scene.add(clasp);
 }
 
@@ -275,7 +281,8 @@ function createBook() {
 	const book = new THREE.Mesh(geometry, materials);
 	book.castShadow = true;
 	book.receiveShadow = true;
-	book.position.set(150, 8 / 2, 0);
+	book.position.set(-30, 132, 80);
+	book.rotation.z = 0;
 	scene.add(book);
 
 	
@@ -288,15 +295,15 @@ function createBook() {
  */
 function createBlackBoxAssembly() {
 	// Restore a solid black box (like before) and place the decorative elements
-	const boxW = 80, boxH = 50, boxD = 50;
+	const boxW = 80, boxH = 25, boxD = 50;
 	const blackMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, metalness: 0.2, roughness: 0.35 });
 	const boxGeom = new THREE.BoxGeometry(boxW, boxH, boxD);
 	const blackBox = new THREE.Mesh(boxGeom, blackMat);
 	blackBox.castShadow = true;
 	blackBox.receiveShadow = true;
 	// position box to the left of the scene (adjust boxX to move it)
-	const boxX = -320;
-	blackBox.position.set(boxX, boxH / 2, 0);
+	const boxX = 150;
+	blackBox.position.set(boxX, 140, 60);
 	scene.add(blackBox);
 
 	// Place cylinders so they "stick out" at the top-left of the box
@@ -309,7 +316,7 @@ function createBlackBoxAssembly() {
 		cyl.receiveShadow = true;
 		const zOffset = (i - 1) * 10; // -10, 0, +10 along depth
 		// Position cylinders at left side (slightly outside) and up near the top
-		cyl.position.set(boxX - boxW / 2 - 6, boxH - 6, zOffset);
+		cyl.position.set(boxX - boxW / 2 - 6, 172, zOffset + 60);
 		// rotate so cylinder axis is horizontal (along X)
 		cyl.rotation.z = Math.PI / 2;
 		scene.add(cyl);
@@ -326,8 +333,179 @@ function createBlackBoxAssembly() {
 	yellowPlane.rotation.y = Math.PI;
     yellowPlane.rotation.x = -Math.PI / 2; // make it horizontal (flat on the ground)
 	// position the plane to the left-bottom of the box
-	yellowPlane.position.set(boxX - boxW / 2 - 8, 8, -6);
+	yellowPlane.position.set(boxX - boxW / 2 - 8, 128, -6 + 60);
 	scene.add(yellowPlane);
+}
+
+/**
+ * Crée une table/plateau pour poser les objets de la nature morte
+ */
+function createTable() {
+	const tableWidth = 400;
+	const tableDepth = 300;
+	const tableHeight = 15;
+	const tableLegHeight = 120;
+
+	// Plateau de la table
+	const topMat = new THREE.MeshStandardMaterial({ 
+		color: 0x8B7355,
+		metalness: 0.1,
+		roughness: 0.7
+	});
+	const topGeom = new THREE.BoxGeometry(tableWidth, tableHeight, tableDepth);
+	const tableTop = new THREE.Mesh(topGeom, topMat);
+	tableTop.castShadow = true;
+	tableTop.receiveShadow = true;
+	tableTop.position.set(0, tableLegHeight, 0);
+	scene.add(tableTop);
+
+	// Pieds de la table
+	const legWidth = 15;
+	const legDepth = 15;
+	const legMat = new THREE.MeshStandardMaterial({ 
+		color: 0x654321,
+		metalness: 0.05,
+		roughness: 0.8
+	});
+	
+	const legPositions = [
+		[-tableWidth / 2 + 20, tableLegHeight / 2, -tableDepth / 2 + 20],
+		[tableWidth / 2 - 20, tableLegHeight / 2, -tableDepth / 2 + 20],
+		[-tableWidth / 2 + 20, tableLegHeight / 2, tableDepth / 2 - 20],
+		[tableWidth / 2 - 20, tableLegHeight / 2, tableDepth / 2 - 20]
+	];
+
+	const legGeom = new THREE.BoxGeometry(legWidth, tableLegHeight, legDepth);
+	legPositions.forEach(pos => {
+		const leg = new THREE.Mesh(legGeom, legMat);
+		leg.castShadow = true;
+		leg.receiveShadow = true;
+		leg.position.set(pos[0], pos[1], pos[2]);
+		scene.add(leg);
+	});
+}
+
+/**
+ * Charge et crée le crâne à partir du fichier STL
+ */
+function createSkull() {
+	const loader = new STLLoader();
+	loader.load(
+		'crâne.stl',
+		function(geometry) {
+			if (!geometry.hasAttribute('normal')) {
+				geometry.computeVertexNormals();
+			}
+			const material = new THREE.MeshStandardMaterial({ 
+				color: 0xD4AF37, // Or/golden
+				metalness: 0.3,
+				roughness: 0.6
+			});
+			const mesh = new THREE.Mesh(geometry, material);
+			mesh.castShadow = true;
+			mesh.receiveShadow = true;
+
+			// Ajuster l'échelle et position pour la nature morte - crâne au centre, au-dessus du livre
+			mesh.scale.set(1.2, 1.2, 1.2);
+			mesh.position.set(-30, 132, 80);
+			mesh.rotation.y = 0;
+			mesh.rotation.x = -Math.PI / 2;
+
+			scene.add(mesh);
+			console.log('crâne.stl chargé et ajouté à la scène');
+		},
+		function(xhr) {
+			if (xhr && xhr.lengthComputable) {
+				const percent = (xhr.loaded / xhr.total) * 100;
+				console.log('crâne.stl ' + Math.round(percent) + '% chargé');
+			}
+		},
+		function(error) {
+			console.error('Erreur lors du chargement de crâne.stl', error);
+		}
+	);
+}
+
+/**
+ * Charge et crée le verre (fiole) à partir du fichier OBJ
+ */
+function createVerre() {
+	const loader = new OBJLoader();
+	loader.load(
+		'verre.obj',
+		function(object) {
+			object.traverse(function(child) {
+				if (child.isMesh) {
+					child.material = new THREE.MeshStandardMaterial({ 
+						color: 0xFFD700, // Or liquide
+						metalness: 0.2,
+						roughness: 0.4,
+						transparent: true,
+						opacity: 0.8
+					});
+					child.castShadow = true;
+					child.receiveShadow = true;
+				}
+			});
+
+		object.scale.set(1.8, 1.8, 1.8);
+		object.position.set(-150, 170, 80);
+		object.rotation.y = 0;
+		object.rotation.x = Math.PI / 2;
+		object.rotation.z = 0;
+			scene.add(object);
+			console.log('verre.obj chargé et ajouté à la scène');
+		},
+		function(xhr) {
+			if (xhr && xhr.lengthComputable) {
+				const percent = (xhr.loaded / xhr.total) * 100;
+				console.log('verre.obj ' + Math.round(percent) + '% chargé');
+			}
+		},
+		function(error) {
+			console.error('Erreur lors du chargement de verre.obj', error);
+		}
+	);
+}
+
+/**
+ * Charge et crée la fiole à partir du fichier OBJ
+ */
+function createFiole() {
+	const loader = new OBJLoader();
+	loader.load(
+		'fiole.obj',
+		function(object) {
+			object.traverse(function(child) {
+				if (child.isMesh) {
+					child.material = new THREE.MeshStandardMaterial({ 
+						color: 0xD4AF37, // Or/golden
+						metalness: 0.4,
+						roughness: 0.3
+					});
+					child.castShadow = true;
+					child.receiveShadow = true;
+				}
+			});
+
+		object.scale.set(2.2, 2.2, 2.2);
+		object.position.set(100, 128, -40);
+		object.rotation.y = 0;
+		object.rotation.x = -Math.PI / 2;
+		object.rotation.z = 0;
+			scene.add(object);
+			console.log('fiole.obj chargé et ajouté à la scène');
+		},
+		function(xhr) {
+			if (xhr && xhr.lengthComputable) {
+				const percent = (xhr.loaded / xhr.total) * 100;
+				console.log('fiole.obj ' + Math.round(percent) + '% chargé');
+			}
+		},
+		function(error) {
+			console.error('Erreur lors du chargement de fiole.obj', error);
+		}
+	);
 }
 
 function addToDOM() {
