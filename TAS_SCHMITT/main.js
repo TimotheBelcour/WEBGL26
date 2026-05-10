@@ -391,7 +391,7 @@ function fillScene() {
     createFlowers();
     createMirror();
     createDustParticles();
-        createHelpers();
+    createHelpers();
 }
 
 function init() {
@@ -459,7 +459,6 @@ function createMur(bmur) {
     addBox(bmur, 400, 120, 35, 240, 960, 520, wallMaterial, true, true);
     addBox(bmur, 400, 280, 35, 240, 130, 520, wallMaterial, true, true);
 }
-
 
 function createWindow(bwindow) {
     // Window frames: bright vivid teal
@@ -771,17 +770,30 @@ function createFlowers() {
 }
 
 function createMirror() {
-    mirrorSurface = new Reflector(new THREE.PlaneGeometry(74, 42), {
+    var mirrorGeometry = new THREE.CircleGeometry(100, 64);
+    mirrorGeometry.scale(0.45, 0.65, 1);
+
+    mirrorSurface = new Reflector(mirrorGeometry, {
         clipBias: 0.003,
         textureWidth: Math.min(1024, window.innerWidth * (window.devicePixelRatio || 1)),
         textureHeight: Math.min(1024, window.innerHeight * (window.devicePixelRatio || 1)),
         color: 0x8899aa
     });
-    mirrorSurface.position.set(330, 162, 231);
-    mirrorSurface.rotation.x = 0;
-    mirrorSurface.rotation.y = 0;
-    mirrorSurface.rotation.z = -0.03;
-    mirrorSurface.receiveShadow = true;
+
+    var frameGeometry = new THREE.TorusGeometry(100, 6, 16, 64);
+    frameGeometry.scale(0.45, 0.65, 1);
+    var frameMaterial = new THREE.MeshPhongMaterial({
+        color: 0x111111,
+        specular: 0x333333,
+        shininess: 15
+    });
+    var frame = new THREE.Mesh(frameGeometry, frameMaterial);
+    frame.position.z = -2;
+    mirrorSurface.add(frame);
+
+mirrorSurface.position.set(-135, 335, 350);
+mirrorSurface.rotation.set(0.9, -2.0, 0.9);
+
     window.scene.add(mirrorSurface);
 }
 
