@@ -110,6 +110,8 @@ function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
 }
 
 function test(x, y, z, largeur, hauteur) {
+  // Fonction de test : non utilisée dans la scène principale.
+  // (Conserver mais éviter un code redondant / potentiellement trompeur.)
   const box = new THREE.BoxGeometry(20, 50, 20);
   const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
   const door = new THREE.Mesh(box, material);
@@ -119,6 +121,7 @@ function test(x, y, z, largeur, hauteur) {
   window.scene.add(door);
   window.scene.add(open);
 }
+
 
 //function drawWindows()
 
@@ -267,7 +270,7 @@ function drawCheminee(diametreBase, diametreHaut, hauteur, x, y, z) {
 
 function drawLowWall() {
   const wall = new THREE.Mesh(
-    new THREE.BoxGeometry(400, 10, 5),
+    new THREE.BoxGeometry(400, 15, 5),
     new THREE.MeshPhongMaterial({
       map: wallTexture,
       normalMap: wallNormalTexture,
@@ -280,18 +283,58 @@ function drawLowWall() {
   window.scene.add(wall);
 }
 
+// Texture argile (sol/platform) : diffuse + normal + specular
+const argileTexture = textureLoader.load("textures/sol.png");
+const argileNormalTexture = textureLoader.load("textures/sol_normal.png");
+const argileSpecularTexture = textureLoader.load("textures/sol_specular.png");
+
 function drawPlatform() {
+  // Sol long et horizontal => tiling surtout en X (sur la largeur / longueur du plateau)
+  const platformMat = new THREE.MeshPhongMaterial({
+    map: argileTexture,
+    normalMap: argileNormalTexture,
+    specularMap: argileSpecularTexture,
+    shininess: 20,
+  });
+
+  argileTexture.wrapS = argileTexture.wrapT = THREE.RepeatWrapping;
+  argileNormalTexture.wrapS = argileNormalTexture.wrapT = THREE.RepeatWrapping;
+  argileSpecularTexture.wrapS = argileSpecularTexture.wrapT = THREE.RepeatWrapping;
+
+  // Ajustable : sol très long => plus de répétitions sur X
+  // IMPORTANT : repeat cohérent pour map / normalMap / specularMap.
+  const repeatX = 8;
+  const repeatY = 1;
+  argileTexture.repeat.set(repeatX, repeatY);
+  argileNormalTexture.repeat.set(repeatX, repeatY);
+  argileSpecularTexture.repeat.set(repeatX, repeatY);
+
+
+  // Filtrage/aniso cohérents
+  platformMat.map.minFilter = THREE.LinearMipMapLinearFilter;
+  platformMat.normalMap.minFilter = THREE.LinearMipMapLinearFilter;
+  platformMat.specularMap.minFilter = THREE.LinearMipMapLinearFilter;
+  platformMat.map.magFilter = THREE.LinearFilter;
+  platformMat.normalMap.magFilter = THREE.LinearFilter;
+  platformMat.specularMap.magFilter = THREE.LinearFilter;
+  platformMat.map.generateMipmaps = true;
+  platformMat.normalMap.generateMipmaps = true;
+  platformMat.specularMap.generateMipmaps = true;
+
+  const maxAniso = renderer?.capabilities?.getMaxAnisotropy?.() ?? 8;
+  platformMat.map.anisotropy = Math.min(8, maxAniso);
+  platformMat.normalMap.anisotropy = Math.min(8, maxAniso);
+  platformMat.specularMap.anisotropy = Math.min(8, maxAniso);
+
   const platform = new THREE.Mesh(
     new THREE.BoxGeometry(400, 2, 1000),
-    new THREE.MeshPhongMaterial({
-      color: 0xc08805,
-      shininess: 15,
-    }),
+    platformMat,
   );
   platform.position.set(0, -1, 0);
   platform.receiveShadow = true;
   window.scene.add(platform);
 }
+
 
 function addSkyboxPlaceholder() {
   const urls = [
