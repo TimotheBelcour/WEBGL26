@@ -153,10 +153,10 @@ function drawCuillere() {
 	const cuillere = new THREE.Group();
 
 	// Point bas : dans le bol
-	const base = new THREE.Vector3(82, 18, -30);
+	const base = new THREE.Vector3(82, 8, -55);
 
 	// Point haut : cuillère qui dépasse du bol
-	const haut = new THREE.Vector3(112, 105, -55);
+	const haut = new THREE.Vector3(108, 92, 20);
 
 	const direction = new THREE.Vector3().subVectors(haut, base);
 	const longueur = direction.length();
