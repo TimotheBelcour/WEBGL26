@@ -414,7 +414,6 @@ function buildBuilding(cx, cz, mirrorX) {
     g.add(outerMesh);
 });
 
-  addBox(BW + 0.4, 0.38, BD + 0.22, mCornice, 0, 8.0 + 0.55, 0, g);
   addBox(BW + 0.6, 0.55, BD + 0.35, mCornice, 0, BH + 0.27, 0, g);
   addBox(BW + 0.4, 0.32, BD + 0.15, mRoof, 0, BH + 0.72, 0, g);
 
