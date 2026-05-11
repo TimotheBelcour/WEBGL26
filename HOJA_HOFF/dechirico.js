@@ -307,7 +307,7 @@ const CREAM = 0xF2EAD8;
 const CORNICE_COL = 0xD4B896;
 const ROOF_TILE = 0xC87028;
 const SHUTTER = 0x3D5C3A;
-const ARCH_INNER = 0x4A9890;
+const ARCH_INNER = CREAM;
 const GLASS_COL = 0x80C0B8;
 const STEP_COL = 0xE8DFC8;
 const GROUND = 0xC8A020;
@@ -341,7 +341,6 @@ function buildBuilding(cx, cz, mirrorX) {
   const by = BH / 2;
 
   const archIW = 2.0;
-  const archIH = 8.0;
   const edgePier = 2;
 
   const archSpacing = (BW - 2 * edgePier - 2 * archIW) / 1;
@@ -356,8 +355,8 @@ function buildBuilding(cx, cz, mirrorX) {
   addBox(BW, bottomHeight, BD, mCream, 0, bottomHeight / 2, 0, g);
   
   // Partie haute du bâtiment (au-dessus des arches)
-  const topHeight = BH - archMiddleY - archIH / 2;
-  addBox(BW, topHeight, BD, mCream, 0, archMiddleY + archIH / 2 + topHeight / 2, 0, g);
+  const topHeight = BH - archMiddleY - 8.0 / 2;
+  addBox(BW, topHeight, BD, mCream, 0, archMiddleY + 8.0 / 2 + topHeight / 2, 0, g);
   
   // Poutres latérales pour les arches
   addBox(edgePier, BH, BD, mCream, -BW / 2 + edgePier / 2, by, 0, g);
@@ -367,11 +366,11 @@ function buildBuilding(cx, cz, mirrorX) {
     const px = (archXs[i] + archXs[i + 1]) / 2;
     addBox(
       archSpacing,
-      archIH + 0.2,
+      8.0 + 0.2,
       BD + 0.05,
       mCream,
       px,
-      (archIH + 0.2) / 2,
+      (8.0 + 0.2) / 2,
       0,
       g,
     );
@@ -379,62 +378,43 @@ function buildBuilding(cx, cz, mirrorX) {
 
   addBox(
     BW,
-    BH - archIH - 0.2,
+    BH - 8.0 - 0.2,
     BD + 0.02,
     mCream,
     0,
-    archIH + 0.2 + (BH - archIH - 0.2) / 2,
+    8.0 + 0.2 + (BH - 8.0 - 0.2) / 2,
     0,
     g,
   );
 
   archXs.forEach((ax) => {
-    const archShape = makeArchPanel(archIW, archIH);
+    const archShape = makeArchPanel(archIW, 8.0);
 
+    // --- LE FOND BLEU ---
     const backMesh = new THREE.Mesh(new THREE.ShapeGeometry(archShape), mArch);
-    backMesh.position.set(ax, 0.2, -BD / 2 + 0.06);
+    // On augmente Y (ici à 8.0) car la rotation Z à 180° fait basculer la forme vers le haut
+    backMesh.position.set(ax, 13.5 + 0.5, BD / 2);
+    backMesh.rotation.z = Math.PI; // Rotation 180° pour mettre le haut en bas
     backMesh.receiveShadow = true;
     g.add(backMesh);
 
-    const r = archIW / 2,
-      ft = 2;
-
-    // Cadre haut (arc de cercle) : on construit un “anneau” pour l’épaisseur
-    // en découpant un 2e shape intérieur.
-    const arcPadding = 0.28; // épaisseur visuelle du cadre
-    const innerIW = archIW - 2 * arcPadding;
-    const innerIH = archIH - arcPadding;
-
+    // --- LE PANNEAU CRÈME ---
     const outerShape = archShape;
-    const innerShape = makeArchPanel(innerIW, innerIH);
-
     const outerGeom = new THREE.ShapeGeometry(outerShape);
-    const innerGeom = new THREE.ShapeGeometry(innerShape);
-
-    // On crée un groupe pour bien contrôler la rotation et l’orientation
-    const frameArc = new THREE.Group();
-
-    // L’arc externe
     const outerMesh = new THREE.Mesh(outerGeom, mCream);
-    outerMesh.position.set(ax, 0.2, 0);
+    
+    // Même logique pour Y : on compense le basculement
+    outerMesh.position.set(ax, 8.0 + 0.2, 0);
     outerMesh.castShadow = true;
 
-    // L’arc interne (anneau intérieur). Pour éviter que le "trou" paraisse aller
-    // jusqu’au fond du bâtiment, on l’écarte plus franchement de l’extérieur.
-    // (Sinon, selon l’angle/culling, la zone vide est perçue sur toute la profondeur.)
-    const innerMesh = new THREE.Mesh(innerGeom, mCream);
-    innerMesh.position.set(ax, 0.2, 0);
+    // On garde ta rotation Y à 90° et on ajoute 180° sur Z
+    outerMesh.rotation.y = Math.PI / 2;
+    outerMesh.rotation.z = Math.PI; 
 
+    g.add(outerMesh);
+});
 
-    frameArc.add(outerMesh);
-    frameArc.add(innerMesh);
-
-    // Rotation pour que la forme soit dans le bon plan (XZ) du bâtiment
-    frameArc.rotation.y = Math.PI / 2;
-
-  });
-
-  addBox(BW + 0.4, 0.38, BD + 0.22, mCornice, 0, archIH + 0.55, 0, g);
+  addBox(BW + 0.4, 0.38, BD + 0.22, mCornice, 0, 8.0 + 0.55, 0, g);
   addBox(BW + 0.6, 0.55, BD + 0.35, mCornice, 0, BH + 0.27, 0, g);
   addBox(BW + 0.4, 0.32, BD + 0.15, mRoof, 0, BH + 0.72, 0, g);
 
@@ -444,52 +424,66 @@ function buildBuilding(cx, cz, mirrorX) {
     winY = BH - 3.0;
 
   winXs.forEach((wx) => {
+    // 1. Le fond sombre (reste derrière)
     addBox(winW, winH, 0.1, mWinDark, wx, winY, BD / 2 + 0.01, g);
+
+    // LARGEUR D'UN VOLET : on va les faire un tout petit peu plus larges 
+    // pour qu'ils couvrent bien la fenêtre (winW / 2)
+    const shutterW = winW / 2; 
+
+    // 2. LES VOLETS FERMÉS (Positionnés au centre de chaque moitié de fenêtre)
+    // Volet Gauche
     addBox(
-      0.54,
+      shutterW,
       winH,
-      0.09,
+      0.12, // Légèrement plus épais pour être devant le fond sombre
       mShutter,
-      wx - winW / 2 - 0.27,
+      wx - shutterW / 2, // Positionné sur la moitié gauche
       winY,
-      BD / 2 + 0.09,
+      BD / 2 + 0.08,
       g,
     );
+    // Volet Droit
     addBox(
-      0.54,
+      shutterW,
       winH,
-      0.09,
+      0.12,
       mShutter,
-      wx + winW / 2 + 0.27,
+      wx + shutterW / 2, // Positionné sur la moitié droite
       winY,
-      BD / 2 + 0.09,
+      BD / 2 + 0.08,
       g,
     );
 
+    // 3. LES LAMELLES (centrées sur les volets fermés)
     for (let i = 0; i < 7; i++) {
       const sy = winY - winH / 2 + 0.1 + i * (winH / 7);
+      
+      // Lamelles volet gauche
       addBox(
-        0.54,
+        shutterW * 0.9, // Un peu moins large que le volet pour le relief
         0.045,
-        0.055,
+        0.06,
         mSlat,
-        wx - winW / 2 - 0.27,
+        wx - shutterW / 2,
         sy,
         BD / 2 + 0.14,
         g,
       );
+      // Lamelles volet droit
       addBox(
-        0.54,
+        shutterW * 0.9,
         0.045,
-        0.055,
+        0.06,
         mSlat,
-        wx + winW / 2 + 0.27,
+        wx + shutterW / 2,
         sy,
         BD / 2 + 0.14,
         g,
       );
     }
 
+    // 4. LES ENCADREMENTS (haut et bas)
     addBox(
       winW + 0.18,
       0.13,
