@@ -153,10 +153,10 @@ function drawCuillere() {
 	const cuillere = new THREE.Group();
 
 	// Point bas : dans le bol
-	const base = new THREE.Vector3(82, 45, -30);
+	const base = new THREE.Vector3(82, 18, -30);
 
 	// Point haut : cuillère qui dépasse du bol
-	const haut = new THREE.Vector3(125, 135, -60);
+	const haut = new THREE.Vector3(112, 105, -55);
 
 	const direction = new THREE.Vector3().subVectors(haut, base);
 	const longueur = direction.length();
@@ -188,8 +188,8 @@ function drawCuillere() {
 	// Partie ovale de la cuillère
 	const teteGeo = new THREE.SphereGeometry(1, 32, 16);
 	const tete = new THREE.Mesh(teteGeo, metal);
-	tete.scale.set(9, 14, 2.6);
-	tete.position.y = longueur + 12;
+	tete.scale.set(7.5, 11.5, 2.3);
+	tete.position.y = longueur + 9;
 	tete.castShadow = true;
 	tete.receiveShadow = true;
 	cuillere.add(tete);
@@ -197,8 +197,8 @@ function drawCuillere() {
 	// Creux visuel de la cuillère
 	const creuxGeo = new THREE.SphereGeometry(1, 32, 16);
 	const creux = new THREE.Mesh(creuxGeo, metalFonce);
-	creux.scale.set(6.5, 10.5, 1.2);
-	creux.position.y = longueur + 12;
+	creux.scale.set(5.5, 8.5, 1.1);
+	creux.position.y = longueur + 9;
 	creux.position.z = 1.5;
 	creux.castShadow = true;
 	creux.receiveShadow = true;
