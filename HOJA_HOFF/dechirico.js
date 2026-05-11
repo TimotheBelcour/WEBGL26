@@ -15,15 +15,25 @@ const textureLoader = new THREE.TextureLoader();
 // Textures MUR + NORMAL MAP
 const wallTexture = textureLoader.load("textures/muret.png", (tex) => {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 1); // Réduit de 40 à 4 pour éviter l'effet "bizarre"
+  tex.repeat.set(15, 1);
+  // Évite les artefacts de filtrage quand on “zoome”/réutilise des tuiles
+  tex.minFilter = THREE.LinearMipMapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  // Réduit les artefacts de bordure lors du tiling (lignes/“seams”)
+  tex.anisotropy = Math.min(8, renderer?.capabilities?.getMaxAnisotropy?.() ?? 8);
+
 });
+
 const wallNormalTexture = textureLoader.load(
   "textures/muret_normal.png",
   (tex) => {
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(4, 1);
+    tex.repeat.set(15, 1);
+    // Normal map: rester en linéaire (pas de colorSpace sRGB)
   },
 );
+
 
 // Charger l'item 3D de la statue
 function drawStatue() {
@@ -582,6 +592,10 @@ function init() {
 
   const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
   dirLight.position.set(100, 200, 100);
+  // Pointer la lumière depuis le haut à droite vers le bas à gauche
+  dirLight.target.position.set(-50, 0, -50);
+  window.scene.add(dirLight.target);
+
   dirLight.castShadow = true;
   dirLight.shadow.mapSize.width = dirLight.shadow.mapSize.height = 2048;
   window.scene.add(dirLight);
