@@ -336,28 +336,37 @@ function buildBuilding(cx, cz, mirrorX) {
   const BUILDING_SCALE = 5.5;
 
   const BW = 13.0;
-  const BH = 16.0;
-  const BD = 3.8;
+  const BH = 14.0;
+  const BD = 20;
   const by = BH / 2;
 
-  const archIW = 1.7;
-  const archIH = 6.0;
-  const edgePier = 1.1;
+  const archIW = 2.0;
+  const archIH = 8.0;
+  const edgePier = 2;
 
-  const archSpacing = (BW - 2 * edgePier - 4 * archIW) / 3;
+  const archSpacing = (BW - 2 * edgePier - 2 * archIW) / 1;
   const firstArchX = -BW / 2 + edgePier + archIW / 2;
-  const archXs = [0, 1, 2, 3].map(
-    (i) => firstArchX + i * (archIW + archSpacing + 0.05),
+  const archXs = [0, 1].map(
+    (i) => firstArchX + i * (archIW + archSpacing),
   );
 
-  addBox(BW, BH, BD, mCream, 0, by, 0, g);
+  // Partie basse du bâtiment (sous les arches)
+  const archMiddleY = BH / 2;
+  const bottomHeight = 1.0;
+  addBox(BW, bottomHeight, BD, mCream, 0, bottomHeight / 2, 0, g);
+  
+  // Partie haute du bâtiment (au-dessus des arches)
+  const topHeight = BH - archMiddleY - archIH / 2;
+  addBox(BW, topHeight, BD, mCream, 0, archMiddleY + archIH / 2 + topHeight / 2, 0, g);
+  
+  // Poutres latérales pour les arches
   addBox(edgePier, BH, BD, mCream, -BW / 2 + edgePier / 2, by, 0, g);
   addBox(edgePier, BH, BD, mCream, BW / 2 - edgePier / 2, by, 0, g);
 
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 1; i++) {
     const px = (archXs[i] + archXs[i + 1]) / 2;
     addBox(
-      archSpacing + 0.05,
+      archSpacing,
       archIH + 0.2,
       BD + 0.05,
       mCream,
@@ -387,37 +396,42 @@ function buildBuilding(cx, cz, mirrorX) {
     backMesh.receiveShadow = true;
     g.add(backMesh);
 
-    const glassMesh = new THREE.Mesh(
-      new THREE.ShapeGeometry(archShape),
-      mGlass,
-    );
-    glassMesh.position.set(ax, 0.2, -BD / 2 + 0.35);
-    g.add(glassMesh);
-
     const r = archIW / 2,
-      ft = 0.16;
-    const fs = new THREE.Shape();
-    fs.moveTo(-r - ft, 0);
-    fs.lineTo(-r - ft, archIH - r);
-    fs.absarc(0, archIH - r, r + ft, Math.PI, 0, false);
-    fs.lineTo(r + ft, 0);
-    fs.lineTo(r, 0);
+      ft = 2;
 
-    const fh = new THREE.Path();
-    fh.moveTo(-r, 0);
-    fh.lineTo(-r, archIH - r);
-    fh.absarc(0, archIH - r, r, Math.PI, 0, false);
-    fh.lineTo(r, 0);
-    fs.holes.push(fh);
+    // Cadre haut (arc de cercle) : on construit un “anneau” pour l’épaisseur
+    // en découpant un 2e shape intérieur.
+    const arcPadding = 0.28; // épaisseur visuelle du cadre
+    const innerIW = archIW - 2 * arcPadding;
+    const innerIH = archIH - arcPadding;
 
-    const fGeo = new THREE.ExtrudeGeometry(fs, {
-      depth: 0.24,
-      bevelEnabled: false,
-    });
-    const fMesh = new THREE.Mesh(fGeo, mCream);
-    fMesh.position.set(ax, 0.2, BD / 2 - 0.22);
-    fMesh.castShadow = true;
-    g.add(fMesh);
+    const outerShape = archShape;
+    const innerShape = makeArchPanel(innerIW, innerIH);
+
+    const outerGeom = new THREE.ShapeGeometry(outerShape);
+    const innerGeom = new THREE.ShapeGeometry(innerShape);
+
+    // On crée un groupe pour bien contrôler la rotation et l’orientation
+    const frameArc = new THREE.Group();
+
+    // L’arc externe
+    const outerMesh = new THREE.Mesh(outerGeom, mCream);
+    outerMesh.position.set(ax, 0.2, 0);
+    outerMesh.castShadow = true;
+
+    // L’arc interne (anneau intérieur). Pour éviter que le "trou" paraisse aller
+    // jusqu’au fond du bâtiment, on l’écarte plus franchement de l’extérieur.
+    // (Sinon, selon l’angle/culling, la zone vide est perçue sur toute la profondeur.)
+    const innerMesh = new THREE.Mesh(innerGeom, mCream);
+    innerMesh.position.set(ax, 0.2, 0);
+
+
+    frameArc.add(outerMesh);
+    frameArc.add(innerMesh);
+
+    // Rotation pour que la forme soit dans le bon plan (XZ) du bâtiment
+    frameArc.rotation.y = Math.PI / 2;
+
   });
 
   addBox(BW + 0.4, 0.38, BD + 0.22, mCornice, 0, archIH + 0.55, 0, g);
@@ -506,7 +520,7 @@ function buildBuilding(cx, cz, mirrorX) {
 
   const stairsGroup = new THREE.Group();
   for (let i = 0; i < numSteps; i++) {
-    const sw = BW * 1.04;
+    const sw = BW * 1.03;
     addBox(
       sw,
       sH,
@@ -532,8 +546,8 @@ function fillScene() {
   drawPlatform();
   drawHouse(0, 50, 0, 50, 20, 14);
   drawLowWall();
-  const leftB = buildBuilding(-50, 160, false);
-  const rightB = buildBuilding(50, 160, true);
+  const leftB = buildBuilding(-100, 190, false);
+  const rightB = buildBuilding(100, 190, true);
 
   // Pivoter de 90° : gauche vers la gauche, droite vers la droite
   leftB.rotation.y += Math.PI / 2;
@@ -545,10 +559,10 @@ function fillScene() {
 
   // Décaler l'escalier du building gauche vers la droite
   leftB.stairsGroup.position.y -=0.1 ;
-  leftB.stairsGroup.position.z += 5.2;
-
+  leftB.stairsGroup.position.z += 21.5;
+  // Décaler l'escalier du building droit vers la gauche
   rightB.stairsGroup.position.y -=0.1 ;
-  rightB.stairsGroup.position.z += 5.2;
+  rightB.stairsGroup.position.z += 21.5;
 
 }
 
@@ -557,7 +571,7 @@ function init() {
     canvasHeight = 494,
     canvasRatio = canvasWidth / canvasHeight;
 
-  // ✅ HemisphereLight (Phong-like, textures normales)
+  // HemisphereLight (Phong-like, textures normales)
   const hemiLight = new THREE.HemisphereLight(0xcccccc, 0x444444, 0.6);
   hemiLight.position.set(0, 20, 0);
   window.scene.add(hemiLight);
@@ -573,7 +587,7 @@ function init() {
   renderer.shadowMap.enabled = renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(0xaaaaaa, 1);
 
-  camera = new THREE.PerspectiveCamera(45, canvasRatio, 1, 4000);
+  camera = new THREE.PerspectiveCamera(60, canvasRatio, 1, 4000);
   camera.position.set(0, 30, 240);
   cameraControls = new OrbitControls(camera, renderer.domElement);
   cameraControls.target.set(0, 0, 0);
