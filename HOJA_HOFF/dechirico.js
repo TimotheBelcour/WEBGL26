@@ -12,14 +12,13 @@ const textureLoader = new THREE.TextureLoader();
 // Textures MUR + NORMAL MAP
 const wallTexture = textureLoader.load("textures/muret.png", (tex) => {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(40, 2);
-  console.log("✅ Mur texture chargée");
+  tex.repeat.set(4, 1); // Réduit de 40 à 4 pour éviter l'effet "bizarre"
 });
 const wallNormalTexture = textureLoader.load("textures/muret_normal.png", (tex) => {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(40, 2);
-  console.log("✅ Mur normalMap chargée");
+  tex.repeat.set(4, 1);
 });
+
 
 // Charger l'item 3D de la statue
 function drawStatue() {
@@ -54,16 +53,23 @@ function drawStatue() {
   });
 }
 
-function drawHouse(x, y, z, longeur, largeur, hauteur) {
+function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
   const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
-  const material = new THREE.MeshPhongMaterial({
-    color: 0xF0E4C5,
-    shininess: 10
-  });
+  const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
   const house = new THREE.Mesh(box, material);
+  
   house.position.set(x, y + hauteur/2, z);
   house.receiveShadow = true;
-  house.add(drawRoof(longeur, largeur, hauteur));
+  house.castShadow = true;
+
+  // Ajout du toit
+  const roof = drawRoof(longeur, largeur, hauteurToit, hauteur);
+  house.add(roof);
+
+  const door = drawDoor(-longeur/2, -hauteur/2, 0, largeur/3, hauteur*0.75);
+  house.add(door);
+  
+  house.rotation.y = rotation * Math.PI / 180;
   window.scene.add(house);
 }
 
@@ -106,55 +112,54 @@ function drawDoor(x, y, z, largeur, hauteur) {
  * @param {float} largeur : largeur du toit (largeur de la maison)
  * @param {float} hauteur : hauteur du toit (distance entre le sommet du toit et la base de la maison)
  * @param {float} hauteurMaison : hauteur de la maison (pour positionner correctement le toit)
- * @returns 
+ * @returns
  */
-function drawRoof(longeur, largeur, hauteur, hauteurMaison) {
-	const geometry = new THREE.BufferGeometry();
-	const tiles = new THREE.BufferGeometry();
-	const vertices = new Float32Array( [
-		-largeur/2, 0.0,  -longeur/2,	//point gauche haut
-		largeur/2, 0.0,  -longeur/2,	//point droite haut
-		0.0,  hauteur,  -longeur/2,		//point milieu haut
+function drawRoof(longeur, largeur, hauteurToit, hauteurMaison) {
+  const roofGroup = new THREE.Group();
 
-		-largeur/2, 0.0,  longeur/2,	//point gauche bas
-		largeur/2, 0.0,  longeur/2,		//point droite bas
-		0.0,  hauteur,  longeur/2,		//point milieu bas
-	] );
+  // MATÉRIAUX
+  const materialTuiles = new THREE.MeshPhongMaterial({ color: 0x80130b, side: THREE.DoubleSide });
+  const materialPignons = new THREE.MeshPhongMaterial({ color: 0xF0E4C5, side: THREE.DoubleSide });
 
-	const vertices2 = new Float32Array( [
-		-largeur/2, 0.0,  -longeur/2, 	//point gauche haut
-		-largeur/2, 0.0,  longeur/2,	//point gauche bas
-		0.0,  hauteur,  -longeur/2, 	//point milieu haut
+  // --- LES TUILES (LES PENTES) ---
+  const geometryTuiles = new THREE.BufferGeometry();
+  const verticesTuiles = new Float32Array([
+    -largeur/2, 0, -longeur/2,  // 0
+     largeur/2, 0, -longeur/2,  // 1
+     0, hauteurToit, -longeur/2, // 2
+    -largeur/2, 0,  longeur/2,  // 3
+     largeur/2, 0,  longeur/2,  // 4
+     0, hauteurToit,  longeur/2, // 5
+  ]);
+  // On ne dessine que les deux grands pans de toit
+  const indicesTuiles = [
+    0, 2, 3, 2, 5, 3, // Pente gauche
+    1, 4, 2, 4, 5, 2  // Pente droite
+  ];
+  geometryTuiles.setAttribute('position', new THREE.BufferAttribute(verticesTuiles, 3));
+  geometryTuiles.setIndex(indicesTuiles);
+  geometryTuiles.computeVertexNormals();
+  const tuilesMesh = new THREE.Mesh(geometryTuiles, materialTuiles);
+  roofGroup.add(tuilesMesh);
 
+  // --- LES PIGNONS (LES TRIANGLES) ---
+  const geometryPignons = new THREE.BufferGeometry();
+  const indicesPignons = [
+    0, 1, 2, // Triangle Arrière
+    3, 5, 4  // Triangle Avant
+  ];
+  geometryPignons.setAttribute('position', new THREE.BufferAttribute(verticesTuiles, 3));
+  geometryPignons.setIndex(indicesPignons);
+  geometryPignons.computeVertexNormals();
+  const pignonsMesh = new THREE.Mesh(geometryPignons, materialPignons);
+  roofGroup.add(pignonsMesh);
 
-		-largeur/2, 0.0,  longeur/2,	//point gauche bas
-		0.0,  hauteur,  -longeur/2, 	//point milieu haut
-		0.0,  hauteur,  longeur/2,		//point milieu bas
+  // POSITIONNEMENT GLOBAL
+  roofGroup.position.set(0, hauteurMaison / 2, 0);
+  // Rotation pour aligner le faîtage avec la longueur de la maison
+  roofGroup.rotation.y = Math.PI / 2;
 
-		0.0,  hauteur,  longeur/2,		//point milieu bas
-		0.0,  hauteur,  -longeur/2, 	//point milieu haut
-		largeur/2, 0.0,  -longeur/2, 	//point droite haut
-
-		largeur/2, 0.0,  longeur/2,	//point droite bas
-		0.0,  hauteur,  longeur/2,		//point milieu bas
-		largeur/2, 0.0,  -longeur/2, 	//point droite haut
-	] );
-	
-	geometry.setAttribute( 'position', new THREE.BufferAttribute( vertices, 3 ) );
-	tiles.setAttribute( 'position', new THREE.BufferAttribute( vertices2, 3 ) );
-
-	const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5, side: THREE.DoubleSide });
-	const mesh = new THREE.Mesh( geometry, material );
-
-	const material2 = new THREE.MeshPhongMaterial({ color: 0x80130b, side: THREE.DoubleSide });
-	const mesh2 = new THREE.Mesh( tiles, material2 );
-	mesh.add(mesh2);
-
-	mesh.position.set(0, hauteurMaison/2, 0);
-	mesh.rotation.y = Math.PI / 2;
-	mesh.receiveShadow = true;
-	return mesh;
-
+  return roofGroup;
 }
 
 /**
@@ -168,7 +173,7 @@ function drawRoof(longeur, largeur, hauteur, hauteurMaison) {
  */
 function drawCheminee(diametreBase, diametreHaut, hauteur, x, y, z) {
 	const geometry = new THREE.CylinderGeometry(diametreHaut/2, diametreBase/2, hauteur, 32);
-	//const geometryTop = new THREE.CylinderGeometry(diametreHaut/2, diametreHaut/2, hauteur, 32);
+	const geometryTop = new THREE.CylinderGeometry(diametreHaut/2, diametreHaut/2, hauteur, 32);
 	const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
 	const chimney = new THREE.Mesh(geometry, material);
 
@@ -257,8 +262,17 @@ function addToDOM() {
   document.getElementById("webGL").appendChild(renderer.domElement);
 }
 
-// ✅ Exécution propre
+
 init();
 fillScene();
+drawStatue();
+drawPlatform();
+drawHouse(-95, 0, -140, 65, 24, 16, 8, 145);
+drawHouse(-50, 0, -450, 50, 20, 12, 6, 200);
+drawCheminee(50, 40, 200, -80, 0, -280);
+drawDoor(0, 0, 10, 10, 20);
+drawLowWall();
+drawStatue();
 animate();
 addToDOM();
+

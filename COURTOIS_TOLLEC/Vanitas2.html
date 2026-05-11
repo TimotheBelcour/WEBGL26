@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Vanitas — WebGL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0e0c0a;
+            color: #c8b89a;
+            font-family: 'EB Garamond', serif;
+            min-height: 100vh;
+        }
+
+        /* ── EN-TÊTE ── */
+        header {
+            text-align: center;
+            padding: 2.5rem 1rem 1.5rem;
+            border-bottom: 1px solid #3a3020;
+            position: relative;
+        }
+
+        header::before, header::after {
+            content: '❧';
+            font-size: 1.4rem;
+            color: #7a6040;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-60%);
+        }
+        header::before { left: 2rem; }
+        header::after  { right: 2rem; }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 400;
+            letter-spacing: 0.12em;
+            color: #e8d8b8;
+            text-shadow: 0 0 40px rgba(200, 140, 60, 0.3);
+        }
+
+        .subtitle {
+            font-style: italic;
+            font-size: 1.05rem;
+            color: #7a6848;
+            margin-top: 0.4rem;
+            letter-spacing: 0.06em;
+        }
+
+        /* ── CANVAS ── */
+        #webGL-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            margin: 2rem auto;
+            border: 1px solid #3a3020;
+            box-shadow:
+                0 0 0 1px #1a1508,
+                0 8px 40px rgba(0,0,0,0.7),
+                inset 0 0 60px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        #webGL-wrapper canvas {
+            display: block;
+            width: 100% !important;
+            height: auto !important;
+        }
+
+        /* Coins décoratifs */
+        #webGL-wrapper::before,
+        #webGL-wrapper::after {
+            content: '';
+            position: absolute;
+            width: 24px; height: 24px;
+            border-color: #7a6040;
+            border-style: solid;
+            z-index: 10;
+        }
+        #webGL-wrapper::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        #webGL-wrapper::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+        /* ── SECTION TECHNIQUE ── */
+        .tech-section {
+            max-width: 900px;
+            margin: 0 auto 3rem;
+            padding: 0 2rem;
+        }
+
+        .tech-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            font-weight: 400;
+            color: #d8c8a0;
+            border-bottom: 1px solid #3a3020;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.08em;
+        }
+
+        .tech-section p {
+            font-size: 1.05rem;
+            line-height: 1.85;
+            color: #a89878;
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+
+        .tech-section p em {
+            color: #c8a860;
+            font-style: italic;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .tech-card {
+            background: #16120e;
+            border: 1px solid #2a2218;
+            padding: 1rem 1.2rem;
+        }
+
+        .tech-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            color: #c8a860;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .tech-card p {
+            font-size: 0.9rem;
+            color: #806850;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            border-top: 1px solid #2a2218;
+            font-size: 0.85rem;
+            color: #4a3828;
+            font-style: italic;
+        }
+
+        @media (max-width: 640px) {
+            .tech-grid { grid-template-columns: 1fr; }
+            header::before, header::after { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Vanitas</h1>
+        <p class="subtitle">Nature morte flamande — Scène interactive WebGL / Three.js</p>
+    </header>
+
+    <div id="webGL-wrapper">
+        <!-- Le canvas Three.js est injecté ici par le script -->
+    </div>
+
+    <section class="tech-section">
+        <h2>Notes techniques</h2>
+
+        <p>
+            Cette scène reproduit en temps réel une <em>nature morte de type Vanitas</em>,
+            genre pictural flamand du XVII<sup>e</sup> siècle symbolisant la vanité de l'existence.
+            Elle est entièrement construite avec <em>Three.js</em> (WebGL) sans aucun modèle 3D externe :
+            tous les objets sont générés par des géométries et textures procédurales.
+        </p>
+
+        <p>
+            La <em>flamme</em> repose sur un système de particules (<code>THREE.Points</code>) de 150 éléments
+            dont le cycle de vie, la couleur et la taille sont interpolés à chaque frame.
+            Une lumière ponctuelle (<code>PointLight</code>) scintille en suivant une somme de sinusoïdes.
+            La <em>bulle de savon</em> utilise <code>MeshPhysicalMaterial</code> avec transmission,
+            iridescence et une <code>CubeCamera</code> qui capture l'environnement en temps réel
+            pour produire des reflets dynamiques.
+        </p>
+
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h3>Textures &amp; Matériaux</h3>
+                <p>Textures procédurales canvas (bois, pierre, os). Normal maps et specular maps générées dynamiquement. Textures avec canal alpha pour les sprites de fleurs et de flamme.</p>
+            </div>
+            <div class="tech-card">
+                <h3>Éclairage &amp; Ombres</h3>
+                <p>Lumière directionnelle avec shadow map PCF douce. Lumière ponctuelle animée simulant la flamme. Lumière ambiante chaude pour l'atmosphère flamande.</p>
+            </div>
+            <div class="tech-card">
+                <h3>Effets spéciaux</h3>
+                <p>Bulle de savon avec iridescence et CubeCamera. Système de particules pour la flamme. Sprites billboards pour halos et reflets spéculaires. Brouillard atmosphérique.</p>
+            </div>
+            <div class="tech-card">
+                <h3>Interaction</h3>
+                <p>Contrôle orbital de la caméra (OrbitControls). Interface GUI (lil-gui) pour ajuster l'intensité de la flamme, la visibilité de la bulle et la lumière ambiante en temps réel.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        Scène WebGL — Three.js &nbsp;·&nbsp; Toutes les géométries et textures sont procédurales
+    </footer>
+
+    <!-- Three.js -->
+    <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://threejs.org/build/three.module.js",
+                "three/addons/": "https://threejs.org/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        // Injecte le canvas dans le wrapper plutôt que dans body
+        const _origAppend = document.body.appendChild.bind(document.body);
+        const wrapper = document.getElementById('webGL-wrapper');
+        document.body.appendChild = function(el) {
+            if (el instanceof HTMLCanvasElement) {
+                wrapper.appendChild(el);
+            } else {
+                _origAppend(el);
+            }
+        };
+    </script>
+
+    <!-- Script principal -->
+    <script type='module' src="Vanitas.js"></script>
+
+</body>
+</html>
