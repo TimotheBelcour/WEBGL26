@@ -388,30 +388,41 @@ function buildBuilding(cx, cz, mirrorX) {
   );
 
   archXs.forEach((ax) => {
+    // 1. Création de la forme de l'arche
     const archShape = makeArchPanel(archIW, 8.0);
 
-    // --- LE FOND BLEU ---
-    const backMesh = new THREE.Mesh(new THREE.ShapeGeometry(archShape), mArch);
-    // On augmente Y (ici à 8.0) car la rotation Z à 180° fait basculer la forme vers le haut
-    backMesh.position.set(ax, 13.5 + 0.5, BD / 2);
-    backMesh.rotation.z = Math.PI; // Rotation 180° pour mettre le haut en bas
-    backMesh.receiveShadow = true;
-    g.add(backMesh);
+    // 2. EXTRUSION CRÈME (Le tunnel qui traverse le bâtiment)
+    // On extrude la forme sur toute la profondeur BD
+    const extrudeSettings = {
+        depth: BD,          // S'étend sur toute la profondeur
+        bevelEnabled: false
+    };
+    const extrudeGeom = new THREE.ExtrudeGeometry(archShape, extrudeSettings);
+    const tunnelMesh = new THREE.Mesh(extrudeGeom, mCream);
 
-    // --- LE PANNEAU CRÈME ---
-    const outerShape = archShape;
-    const outerGeom = new THREE.ShapeGeometry(outerShape);
-    const outerMesh = new THREE.Mesh(outerGeom, mCream);
+    // Positionnement : 
+    // Y : 8.0 + 0.2 pour compenser la rotation Z (inversion)
+    // Z : -BD / 2 pour commencer au fond du bâtiment et finir devant
+    tunnelMesh.position.set(ax, 14 + 0.2, -BD / 2);
+    tunnelMesh.rotation.z = Math.PI; // Inversion haut/bas
+    tunnelMesh.castShadow = true;
+    tunnelMesh.receiveShadow = true;
+    g.add(tunnelMesh);
+
+    // 3. FOND RECTANGULAIRE PLEIN (À la fin du bâtiment)
+    // On ajoute un cube ou un plan au fond de l'arche pour boucher la vue
+    const backWallW = archIW;
+    const backWallH = 8.0;
+    const backWallDepth = 0.1;
     
-    // Même logique pour Y : on compense le basculement
-    outerMesh.position.set(ax, 8.0 + 0.2, 0);
-    outerMesh.castShadow = true;
+    const backWall = new THREE.Mesh(
+        new THREE.BoxGeometry(backWallW, backWallH, backWallDepth),
+        mArch // Utilise le matériau bleu pour l'aspect De Chirico
+    );
 
-    // On garde ta rotation Y à 90° et on ajoute 180° sur Z
-    outerMesh.rotation.y = Math.PI / 2;
-    outerMesh.rotation.z = Math.PI; 
-
-    g.add(outerMesh);
+    // On le place tout au fond (un peu avant la fin du tunnel)
+    backWall.position.set(ax, 8.0 / 2 + 0.2, -BD / 2 + 0.05);
+    g.add(backWall);
 });
 
   addBox(BW + 0.6, 0.55, BD + 0.35, mCornice, 0, BH + 0.27, 0, g);
