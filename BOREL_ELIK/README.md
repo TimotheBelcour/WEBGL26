@@ -1,29 +1,26 @@
 # Automat en 3D
 
-## Description
-
-Ce projet consiste a recreer en 3D le tableau `Automat` de Edward Hopper.
-La scene a ete reconstruite dans le navigateur pour retrouver l'ambiance, les objets principaux et le cadrage general de l'oeuvre.
+Projet WebGL / Three.js realise pour recreer en 3D le tableau `Automat` d'Edward Hopper.
 
 ## Auteurs
 
-- Théo BOREL
+- Theo BOREL
 - Asya ELIK
 
-## Langages utilises
+## Arborescence
 
-- `HTML` : structure de la page web
-- `CSS` : mise en page et style visuel
-- `JavaScript` : logique du projet et scene 3D
+- `index.html` : page principale du projet.
+- `src/scene.js` : scene Three.js, objets 3D, camera, lumieres, textures, GUI et animation.
+- `src/styles.css` : mise en page et style de la page.
+- `assets/img.jpg` : image de reference du tableau.
+- `assets/woman.png` : image transparente de la femme.
+- `assets/woman-legs.png` : image transparente des jambes.
+- `lib/` : bibliotheques locales utilisees par le projet.
+- `checklistProjet.md` : checklist des elements notesss
 
-## Bibliotheque utilisee
+## Bibliotheques locales
 
-- `Three.js` : creation et affichage de la scene 3D dans le navigateur
-
-## Fichiers principaux
-
-- `index.html` : page principale
-- `src/styles.css` : style de la page
-- `src/scene.js` : scene 3D, camera, lumiere, textures, animation
-- `assets/woman.png` : partie haute de la femme
-- `assets/woman-legs.png` : jambes de la femme visibles sous la table
+- `lib/three.module.min.js`
+- `lib/controls/OrbitControls.js`
+- `lib/objects/Reflector.js`
+- `lib/libs/lil-gui.module.min.js`
