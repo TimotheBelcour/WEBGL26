@@ -134,20 +134,21 @@ function drawBol() {
 }
 
 function drawCuillere() {
-	const metal = new THREE.MeshPhongMaterial({
-		color: 0xd9d9d9,
-		specular: new THREE.Color(0xffffff),
-		shininess: 250,
+	const metal = new THREE.MeshPhysicalMaterial({
+		color: 0xd6d6d6,
+		roughness: 0.18,
+		clearcoat: 0.25,
+		clearcoatRoughness: 0.12,
 		envMap: skybox,
-		reflectivity: 0.8
+		envMapIntensity: 1.5,
 	});
 
-	const metalFonce = new THREE.MeshPhongMaterial({
+	const metalFonce = new THREE.MeshPhysicalMaterial({
 		color: 0xb8b8b8,
-		specular: new THREE.Color(0xffffff),
-		shininess: 180,
+		metalness: 1,
+		roughness: 0.28,
 		envMap: skybox,
-		reflectivity: 0.6
+		envMapIntensity: 1.2
 	});
 
 	const cuillere = new THREE.Group();
