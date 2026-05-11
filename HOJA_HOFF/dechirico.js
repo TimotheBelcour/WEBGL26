@@ -34,6 +34,19 @@ const wallNormalTexture = textureLoader.load(
   },
 );
 
+// Textures MUR + SPECULAR MAP
+const wallSpecularTexture = textureLoader.load(
+  "textures/muret_specular.png",
+  (tex) => {
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(15, 1);
+    tex.minFilter = THREE.LinearMipMapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.anisotropy = Math.min(8, renderer?.capabilities?.getMaxAnisotropy?.() ?? 8);
+  },
+);
+
 
 // Charger l'item 3D de la statue
 function drawStatue() {
@@ -43,11 +56,13 @@ function drawStatue() {
   // Charger les textures
   var baseColorTexture = textureLoader.load("textures/statue.png");
   var normalTexture = textureLoader.load("textures/statue_normal.png");
+  var specularTexture = textureLoader.load("textures/statue_specular.png");
 
   // Créer le matériau avec les textures
   var material = new THREE.MeshPhongMaterial({
     map: baseColorTexture,
     normalMap: normalTexture,
+    specularMap: specularTexture,
     shininess: 30,
   });
 
@@ -256,6 +271,7 @@ function drawLowWall() {
     new THREE.MeshPhongMaterial({
       map: wallTexture,
       normalMap: wallNormalTexture,
+      specularMap: wallSpecularTexture,
       shininess: 5,
     }),
   );
@@ -325,14 +341,47 @@ const WIN_DARK = 0x1A2A1A;
 const SURROUND_COL = 0xD8CEB8;
 
 // Use MeshLambertMaterial for a stable, simple look (same style as dechirico_scene.html)
-const mCream = new THREE.MeshLambertMaterial({ color: CREAM });
+// Texture diffuse + normal pour les buildings
+const buildingTexture = textureLoader.load("textures/mur-maison.png");
+buildingTexture.wrapS = buildingTexture.wrapT = THREE.RepeatWrapping;
+buildingTexture.repeat.set(1, 1);
+buildingTexture.anisotropy = 8;
+
+const buildingNormalTexture = textureLoader.load("textures/mur-maison_normal.png");
+buildingNormalTexture.wrapS = buildingNormalTexture.wrapT = THREE.RepeatWrapping;
+buildingNormalTexture.repeat.set(1, 1);
+buildingNormalTexture.anisotropy = 8;
+
+const buildingSpecularTexture = textureLoader.load("textures/mur-maison_specular.png");
+buildingSpecularTexture.wrapS = buildingSpecularTexture.wrapT = THREE.RepeatWrapping;
+buildingSpecularTexture.repeat.set(1, 1);
+buildingSpecularTexture.anisotropy = 8;
+
+const mCream = new THREE.MeshPhongMaterial({
+  map: buildingTexture,
+  normalMap: buildingNormalTexture,
+  specularMap: buildingSpecularTexture,
+  shininess: 30,
+  color: 0xFFFFFF, // couleur blanche pour ne pas "tinter" la texture
+});
+
 const mRoof = new THREE.MeshLambertMaterial({ color: ROOF_TILE });
 const mCornice = new THREE.MeshLambertMaterial({ color: CORNICE_COL });
 const mShutter = new THREE.MeshLambertMaterial({ color: SHUTTER });
 const mSlat = new THREE.MeshLambertMaterial({ color: 0x2A4A28 });
 const mArch = new THREE.MeshLambertMaterial({ color: ARCH_INNER, side: THREE.DoubleSide });
 const mGlass = new THREE.MeshLambertMaterial({ color: GLASS_COL, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
-const mStep = new THREE.MeshLambertMaterial({ color: STEP_COL });
+// Matériau mur-maison (diffuse + normal) pour escaliers + arches
+const mMurMaison = new THREE.MeshLambertMaterial({
+  map: buildingTexture,
+  normalMap: buildingNormalTexture,
+  color: 0xFFFFFF,
+});
+
+const mStep = mMurMaison;
+// Matériau mur-maison (diffuse + normal) pour les barres de fenêtres
+const mWinBar = mMurMaison;
+
 const mWinDark = new THREE.MeshLambertMaterial({ color: WIN_DARK });
 const mSurround = new THREE.MeshLambertMaterial({ color: SURROUND_COL });
 
@@ -366,7 +415,7 @@ function buildBuilding(cx, cz, mirrorX) {
   
   // Partie haute du bâtiment (au-dessus des arches)
   const topHeight = BH - archMiddleY - 8.0 / 2;
-  addBox(BW, topHeight, BD, mCream, 0, archMiddleY + 8.0 / 2 + topHeight / 2, 0, g);
+  addBox(BW, topHeight, BD, mCream, 0, archMiddleY + 9.5 / 2 + topHeight / 2, 0, g);
   
   // Poutres latérales pour les arches
   addBox(edgePier, BH, BD, mCream, -BW / 2 + edgePier / 2, by, 0, g);
@@ -408,7 +457,8 @@ function buildBuilding(cx, cz, mirrorX) {
         bevelEnabled: false
     };
     const extrudeGeom = new THREE.ExtrudeGeometry(archShape, extrudeSettings);
-    const tunnelMesh = new THREE.Mesh(extrudeGeom, mCream);
+    const tunnelMesh = new THREE.Mesh(extrudeGeom, mMurMaison);
+
 
     // Positionnement : 
     // Y : 8.0 + 0.2 pour compenser la rotation Z (inversion)
@@ -427,7 +477,8 @@ function buildBuilding(cx, cz, mirrorX) {
     
     const backWall = new THREE.Mesh(
         new THREE.BoxGeometry(backWallW, backWallH, backWallDepth),
-        mArch // Utilise le matériau bleu pour l'aspect De Chirico
+        mMurMaison // mur-maison (diffuse + normal) pour les arches
+
     );
 
     // On le place tout au fond (un peu avant la fin du tunnel)
@@ -435,7 +486,6 @@ function buildBuilding(cx, cz, mirrorX) {
     g.add(backWall);
 });
 
-  addBox(BW + 0.6, 0.55, BD + 0.35, mCornice, 0, BH + 0.27, 0, g);
   addBox(BW + 0.4, 0.32, BD + 0.15, mRoof, 0, BH + 0.72, 0, g);
 
   const winXs = [-BW / 4, BW / 4];
@@ -445,7 +495,9 @@ function buildBuilding(cx, cz, mirrorX) {
 
   winXs.forEach((wx) => {
     // 1. Le fond sombre (reste derrière)
-    addBox(winW, winH, 0.1, mWinDark, wx, winY, BD / 2 + 0.01, g);
+    addBox(winW, winH, 0.1, mWinBar, wx, winY, BD / 2 + 0.01, g);
+
+
 
     // LARGEUR D'UN VOLET : on va les faire un tout petit peu plus larges 
     // pour qu'ils couvrent bien la fenêtre (winW / 2)
@@ -508,7 +560,7 @@ function buildBuilding(cx, cz, mirrorX) {
       winW + 0.18,
       0.13,
       0.13,
-      mSurround,
+      mMurMaison,
       wx,
       winY + winH / 2 + 0.065,
       BD / 2 + 0.065,
@@ -518,7 +570,7 @@ function buildBuilding(cx, cz, mirrorX) {
       winW + 0.18,
       0.13,
       0.13,
-      mSurround,
+      mMurMaison,
       wx,
       winY - winH / 2 - 0.065,
       BD / 2 + 0.065,

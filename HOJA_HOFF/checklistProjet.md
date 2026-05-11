@@ -3,7 +3,7 @@
 - [ ] Paragraphe(s) d'explications techniques
 - [ ] Légèreté du dossier (<3Mo)
 - [X] Géométrie
-- [ ] Couleur
+- [X] Couleur
 - [ ] Transparence
 - [ ] Eclairage
 - [ ] Ombres portées
@@ -15,7 +15,7 @@
 - [ ] Sprites
 - [ ] Environment map
 - [X] Skybox
-- [ ] specular maps
-- [ ] normal maps
+- [X] specular maps
+- [X] normal maps
 - [ ] Interaction par GUI
 - [ ] Animation
