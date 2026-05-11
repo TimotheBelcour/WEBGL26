@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<title>DURNEY KABA - WebGL</title>
+
+	<!-- Styles minimum pour afficher le canvas WebGL au centre de la page. -->
+	<style>
+		body {
+			margin: 0;
+			background: #f2f2f2;
+			font-family: Arial, sans-serif;
+		}
+
+		#webGL {
+			width: 846px;
+			height: 494px;
+			margin: 24px auto;
+		}
+	</style>
+
+	<!--
+		Import map : le navigateur sait ainsi où trouver le module "three"
+		et les modules complémentaires de Three.js utilisés dans Project.js.
+	-->
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+				"three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+			}
+		}
+	</script>
+</head>
+<body>
+	<!-- Three.js ajoute son canvas dans ce conteneur depuis Project.js. -->
+	<div id="webGL"></div>
+
+	<!-- Chargement du script principal en module ES6. -->
+	<script type="module" src="./src/Project.js"></script>
+</body>
+</html>
