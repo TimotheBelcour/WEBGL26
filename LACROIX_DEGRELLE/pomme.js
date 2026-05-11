@@ -133,6 +133,80 @@ function drawBol() {
 
 }
 
+function drawCuillere() {
+	const metal = new THREE.MeshPhongMaterial({
+		color: 0xd9d9d9,
+		specular: new THREE.Color(0xffffff),
+		shininess: 250,
+		envMap: skybox,
+		reflectivity: 0.8
+	});
+
+	const metalFonce = new THREE.MeshPhongMaterial({
+		color: 0xb8b8b8,
+		specular: new THREE.Color(0xffffff),
+		shininess: 180,
+		envMap: skybox,
+		reflectivity: 0.6
+	});
+
+	const cuillere = new THREE.Group();
+
+	// Point bas : dans le bol
+	const base = new THREE.Vector3(82, 45, -30);
+
+	// Point haut : cuillère qui dépasse du bol
+	const haut = new THREE.Vector3(125, 135, -60);
+
+	const direction = new THREE.Vector3().subVectors(haut, base);
+	const longueur = direction.length();
+
+	cuillere.position.copy(base);
+
+	// Oriente toute la cuillère selon la direction base -> haut
+	cuillere.quaternion.setFromUnitVectors(
+		new THREE.Vector3(0, 1, 0),
+		direction.clone().normalize()
+	);
+
+	// Manche
+	const mancheGeo = new THREE.CylinderGeometry(2.2, 1.6, longueur, 32);
+	const manche = new THREE.Mesh(mancheGeo, metal);
+	manche.position.y = longueur / 2;
+	manche.castShadow = true;
+	manche.receiveShadow = true;
+	cuillere.add(manche);
+
+	// Bout arrondi du manche dans le bol
+	const boutGeo = new THREE.SphereGeometry(2.3, 16, 16);
+	const bout = new THREE.Mesh(boutGeo, metal);
+	bout.position.y = 0;
+	bout.castShadow = true;
+	bout.receiveShadow = true;
+	cuillere.add(bout);
+
+	// Partie ovale de la cuillère
+	const teteGeo = new THREE.SphereGeometry(1, 32, 16);
+	const tete = new THREE.Mesh(teteGeo, metal);
+	tete.scale.set(9, 14, 2.6);
+	tete.position.y = longueur + 12;
+	tete.castShadow = true;
+	tete.receiveShadow = true;
+	cuillere.add(tete);
+
+	// Creux visuel de la cuillère
+	const creuxGeo = new THREE.SphereGeometry(1, 32, 16);
+	const creux = new THREE.Mesh(creuxGeo, metalFonce);
+	creux.scale.set(6.5, 10.5, 1.2);
+	creux.position.y = longueur + 12;
+	creux.position.z = 1.5;
+	creux.castShadow = true;
+	creux.receiveShadow = true;
+	cuillere.add(creux);
+
+	window.scene.add(cuillere);
+}
+
 function drawMarron1() {
 	var create3 = new THREE.TextureLoader().load( './texture/marronFonce.jpg' );
 	var geometry = new THREE.SphereGeometry(10,16,16);
@@ -283,3 +357,5 @@ setupGUI();
 drawMarron1();
 drawMarron2();
 drawSpritePeinture();
+drawBol();
+drawCuillere();
