@@ -4,7 +4,7 @@ import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-var camera, renderer, cameraControls, clock = new THREE.Clock();
+var camera, renderer, cameraControls, clock = new THREE.Timer();
 window.scene = new THREE.Scene();
 
 const textureLoader = new THREE.TextureLoader();
@@ -236,7 +236,7 @@ function init() {
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(canvasWidth, canvasHeight);
-  renderer.shadowMap.enabled = renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(0xaaaaaa, 1);
 
   camera = new THREE.PerspectiveCamera(45, canvasRatio, 1, 4000);
