@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GUI } from "three/addons/libs/lil-gui.module.min.js";
 
 var camera,
   renderer,
@@ -680,26 +681,43 @@ function init() {
     canvasHeight = 494,
     canvasRatio = canvasWidth / canvasHeight;
 
-  // HemisphereLight (Phong-like, textures normales)
-  const hemiLight = new THREE.HemisphereLight(0xcccccc, 0x444444, 0.6);
-  hemiLight.position.set(0, 20, 0);
+  const hemiLight = new THREE.HemisphereLight(0xaaaaaa, 0x444444, 0.4);
   window.scene.add(hemiLight);
 
-  const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-  dirLight.position.set(100, 200, 100);
-  // Pointer la lumière depuis le haut à droite vers le bas à gauche
-  dirLight.target.position.set(-50, 0, -50);
-  window.scene.add(dirLight.target);
-
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+  dirLight.position.set(240, 90, -90); 
   dirLight.castShadow = true;
-  dirLight.shadow.mapSize.width = dirLight.shadow.mapSize.height = 2048;
+
+  dirLight.shadow.mapSize.width = 2048;
+  dirLight.shadow.mapSize.height = 2048;
+  
+  dirLight.shadow.camera.left = -300;
+  dirLight.shadow.camera.right = 300;
+  dirLight.shadow.camera.top = 300;
+  dirLight.shadow.camera.bottom = -300;
+  
   window.scene.add(dirLight);
+
+  const gui = new GUI();
+  const lightFolder = gui.addFolder('Éclairage De Chirico');
+  
+  lightFolder.add(dirLight.position, 'x', -500, 500).name('Position X (Soleil)');
+  lightFolder.add(dirLight.position, 'y', 10, 300).name('Hauteur (Ombres)');
+  lightFolder.add(dirLight.position, 'z', -500, 500).name('Position Z');
+  
+  lightFolder.add(dirLight, 'intensity', 0, 3).name('Intensité');
+  
+  lightFolder.open();
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(canvasWidth, canvasHeight);
-  renderer.shadowMap.enabled = renderer.shadowMap.type = THREE.PCFShadowMap;
+  
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  
   renderer.setClearColor(0xaaaaaa, 1);
 
+  // Caméra et contrôles
   camera = new THREE.PerspectiveCamera(60, canvasRatio, 1, 4000);
   camera.position.set(0, 30, 240);
   cameraControls = new OrbitControls(camera, renderer.domElement);

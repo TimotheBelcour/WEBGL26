@@ -1,35 +1,311 @@
 <!DOCTYPE html>
 <html>
-	<head>
-		<meta charset="UTF-8">
-		<title>Exemple</title>
-		<style>
-			body { margin: 0; }
-			canvas { width: 100%; height: 100% }
-			.centre{text-align: center;}
-		</style>
-	</head>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Crâne de squelette fumant une cigarette</title>
+        <style>
+            :root {
+                --bg-1: #080707;
+                --bg-2: #140f0d;
+                --bg-3: #231913;
+                --panel: rgba(18, 14, 12, 0.82);
+                --line: rgba(241, 231, 217, 0.12);
+                --text-1: #f2e8db;
+                --text-2: #c9baa8;
+                --accent: #ff9147;
+                --accent-soft: rgba(255, 145, 71, 0.18);
+                --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+            }
 
-	<body>
-		<!-- API importé du site de Three.js -->
-		<script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
-		<script type="importmap">
-			{
-				"imports": {
-					"three": "https://threejs.org/build/three.module.js",
-					"three/addons/": "https://threejs.org/examples/jsm/"
-				}
-			}
-		</script>
+            * {
+                box-sizing: border-box;
+            }
 
-		<!-- Un titre centré -->
-		<h1 class="centre"> Crâne de squelette fumant une cigarette </h1>
+            html {
+                scroll-behavior: smooth;
+            }
 
-		<!-- Pour mettre le rendu Web GL centré -->
-		<div id="webGL" class="centre"></div>
+            body {
+                margin: 0;
+                color: var(--text-1);
+                font-family: "Segoe UI", Arial, sans-serif;
+                background:
+                    radial-gradient(circle at top, rgba(255, 145, 71, 0.16), transparent 24%),
+                    linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 45%, #0d0a09 100%);
+            }
 
-		<!-- Mon script avec un chemin relatif -->
-		<script  type='module' src="exemple.js"></script>
+            canvas {
+                width: 100%;
+                height: 100%;
+                display: block;
+                border-radius: 18px;
+            }
 
-	</body>
-</html>	
+            .centre {
+                text-align: center;
+            }
+
+            .hero {
+                width: min(1200px, calc(100% - 32px));
+                margin: 0 auto;
+                padding: 52px 0 22px;
+            }
+
+            h1.centre {
+                margin: 0 auto 18px;
+                font-family: Georgia, "Times New Roman", serif;
+                font-size: clamp(2.1rem, 4vw, 4.4rem);
+                line-height: 1.05;
+                letter-spacing: 0.02em;
+                max-width: 12ch;
+            }
+
+            .intro {
+                width: min(860px, calc(100% - 16px));
+                margin: 0 auto;
+                color: var(--text-2);
+                line-height: 1.75;
+                font-size: clamp(1rem, 1.3vw, 1.1rem);
+            }
+
+            .scene-layout {
+                width: min(1200px, calc(100% - 32px));
+                margin: 0 auto;
+                display: grid;
+                grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+                gap: 24px;
+                align-items: start;
+                padding-bottom: 30px;
+            }
+
+            #webGL {
+                min-height: 720px;
+                padding: 18px;
+                border-radius: 28px;
+                background:
+                    linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)),
+                    rgba(10, 8, 7, 0.76);
+                border: 1px solid var(--line);
+                box-shadow: var(--shadow);
+                backdrop-filter: blur(10px);
+            }
+
+            .sidebar {
+                display: grid;
+                gap: 20px;
+            }
+
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 24px;
+                padding: 22px;
+                box-shadow: var(--shadow);
+                text-align: left;
+            }
+
+            .card h2 {
+                margin: 0 0 12px;
+                font-size: 1.3rem;
+                line-height: 1.15;
+                font-family: Georgia, "Times New Roman", serif;
+            }
+
+            .card p,
+            .card li {
+                margin: 0;
+                color: var(--text-2);
+                line-height: 1.75;
+                font-size: 0.98rem;
+            }
+
+            .card p + p {
+                margin-top: 12px;
+            }
+
+            .image-card {
+                overflow: hidden;
+                padding: 0;
+            }
+
+            .image-card img {
+                width: 100%;
+                height: 250px;
+                object-fit: cover;
+                display: block;
+                border-bottom: 1px solid var(--line);
+                filter: brightness(0.85) contrast(1.08) saturate(0.92);
+            }
+
+            .image-caption {
+                padding: 18px 22px 22px;
+            }
+
+            .tag {
+                display: inline-block;
+                margin-bottom: 12px;
+                padding: 7px 12px;
+                border-radius: 999px;
+                background: var(--accent-soft);
+                border: 1px solid rgba(255, 145, 71, 0.28);
+                color: #ffd2ae;
+                font-size: 0.78rem;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .technical {
+                width: min(1200px, calc(100% - 32px));
+                margin: 0 auto;
+                padding: 0 0 58px;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 20px;
+            }
+
+            .criteria-list {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+                display: grid;
+                gap: 12px;
+            }
+
+            .criteria-list li {
+                padding: 12px 14px;
+                border-radius: 16px;
+                background: rgba(255,255,255,0.03);
+                border: 1px solid var(--line);
+            }
+
+            code {
+                color: #ffd2ae;
+                font-family: Consolas, "Courier New", monospace;
+            }
+
+            @media (max-width: 1080px) {
+                .scene-layout,
+                .technical {
+                    grid-template-columns: 1fr;
+                }
+
+                #webGL {
+                    min-height: 620px;
+                }
+            }
+
+            @media (max-width: 640px) {
+                .hero {
+                    padding-top: 40px;
+                }
+
+                #webGL {
+                    min-height: 460px;
+                    padding: 12px;
+                }
+
+                .card {
+                    padding: 18px;
+                    border-radius: 20px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <!-- API importé du site de Three.js -->
+        <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "https://threejs.org/build/three.module.js",
+                    "three/addons/": "https://threejs.org/examples/jsm/"
+                }
+            }
+        </script>
+
+        <section class="hero">
+            <!-- Un titre centré -->
+            <h1 class="centre">Crâne de squelette fumant une cigarette de Van Gogh</h1>
+
+            <p class="intro centre">
+                Cette page présente la scène Three.js et explique clairement ce que le code possède sur le plan visuel et technique.
+            
+            </p>
+        </section>
+
+        <section class="scene-layout">
+            <!-- Pour mettre le rendu Web GL centré -->
+            <div id="webGL" class="centre"></div>
+
+            <aside class="sidebar">
+                <article class="card image-card">
+                    <img src="image.jpg" alt="Image locale utilisée dans la présentation du projet">
+                  
+                </article>
+
+                <article class="card">
+                    <h2>Lecture générale de la scène</h2>
+                    <p>
+                        Le projet met en place une scène 3D sombre et travaillée autour d'un squelette fumant une cigarette. Le rendu ne repose pas seulement sur un objet importé : il combine décor, lumières, fumée, miroir, textures et effets d'ambiance pour produire une image plus narrative qu'un simple test technique.
+                    </p>
+                    <p>
+                        Le choix des couleurs sombres, de la braise orange, du brouillard, de la skybox nocturne et du miroir donne une cohérence visuelle qui renforce l'esthétisme général du projet.
+                    </p>
+                </article>
+            </aside>
+        </section>
+
+        <section class="technical">
+            <article class="card">
+                <h2>Éléments présents dans le code</h2>
+                <ul class="criteria-list">
+                    <li><strong>Esthétisme :</strong> ambiance sombre, palette chaude et mise en scène cohérente autour du squelette, de la cigarette et de la fumée.</li>
+                    <li><strong>Mise en page de la page web :</strong> structure en sections avec un bloc titre, une zone WebGL, une colonne latérale et des cartes explicatives.</li>
+                    <li><strong>Paragraphe(s) d'explications techniques :</strong> la page décrit maintenant ce que le code contient et comment les effets se manifestent.</li>
+                    <li><strong>Légèreté du dossier (&lt;3Mo) :</strong> le code favorise des textures générées procéduralement, ce qui limite le nombre d'assets lourds, même si le poids final dépend aussi des fichiers externes.</li>
+                    <li><strong>Géométrie :</strong> utilisation de <code>PlaneGeometry</code>, <code>BoxGeometry</code>, <code>CylinderGeometry</code> et d'un modèle <code>OBJ</code> pour le squelette.</li>
+                    <li><strong>Couleur :</strong> couleurs sombres pour le décor, tons ivoire pour l'os, brun pour le filtre et orange pour la braise et certains accents lumineux.</li>
+                    <li><strong>Transparence :</strong> fumée, glow de la braise et vignette utilisent des matériaux transparents avec opacité contrôlée.</li>
+                    <li><strong>Éclairage :</strong> combinaison d'une lumière ambiante, d'une lumière principale, d'une lumière de remplissage, d'une lumière de contour et d'une lumière ponctuelle pour la braise.</li>
+                    <li><strong>Ombres portées :</strong> ombres activées avec <code>shadowMap</code>, objets en <code>castShadow</code> et <code>receiveShadow</code>, et shadow camera réglée sur la lumière principale.</li>
+                 <li><strong>Position de la caméra :</strong> caméra perspective placée pour valoriser la scène, avec presets de vue modifiables par GUI.</li>
+                    <li><strong>Brouillard :</strong> un <code>THREE.Fog</code> atténue la profondeur et fond les objets lointains dans l'ambiance sombre.</li>
+                </ul>
+            </article>
+
+            <article class="card">
+              
+                <ul class="criteria-list">
+                   
+                    <li><strong>Effet miroir :</strong> le miroir est créé avec <code>Reflector</code>, ce qui ajoute une réflexion réelle dans la scène.</li>
+                    <li><strong>Texture classique :</strong> plusieurs matériaux utilisent des textures de papier, de sol, de cendre ou de fond.</li>
+                    <li><strong>Texture avec transparence :</strong> la fumée et la braise lumineuse utilisent des textures avec alpha pour des contours diffus.</li>
+                    <li><strong>Sprites :</strong> la fumée, la poussière atmosphérique et le glow de braise sont produits avec des <code>THREE.Sprite</code>.</li>
+                    <li><strong>Environment map :</strong> une cube texture procédurale enrichit les reflets sur certains matériaux.</li>
+                    <li><strong>Skybox :</strong> l'arrière-plan global est une skybox nocturne générée procéduralement au canvas.</li>
+                    <li><strong>Specular maps :</strong> une specular map contrôle les zones brillantes de plusieurs surfaces.</li>
+                    <li><strong>Normal maps :</strong> une normal map simule du relief sur les surfaces sans ajouter de géométrie supplémentaire.</li>
+                    <li><strong>Interaction par GUI :</strong> <code>dat.GUI</code> permet de régler la vue, les lumières, le brouillard, le miroir, la fumée et la position du squelette.</li>
+                    <li><strong>Animation :</strong> la boucle de rendu anime la fumée, les poussières, la braise et les variations d'intensité lumineuse et un léger mouvement du squelette</li>
+                </ul>
+            </article>
+
+            <article class="card">
+                <h2>Explication technique synthétique</h2>
+                <p>
+                    Le code ne se limite pas à afficher un modèle 3D. Il construit une scène complète avec un décor, un sol, un miroir, des lumières multiples, des textures générées par Canvas, une skybox procédurale, des sprites de fumée et une interface de contrôle en temps réel. Cette accumulation d'éléments donne au projet une vraie dimension de mise en scène.
+                </p>
+                <p>
+                    Les effets visibles dans le rendu proviennent directement des choix techniques du script. La cigarette utilise des cylindres, la fumée repose sur des sprites transparents, le brouillard adoucit la profondeur, la reflection du miroir renforce l'espace, et les normal maps ou specular maps améliorent la matière perçue sans alourdir fortement la géométrie.
+                </p>
+            </article>
+
+            
+        </section>
+
+        <!-- Mon script avec un chemin relatif -->
+        <script type='module' src="exemple.js"></script>
+    </body>
+</html>

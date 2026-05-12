@@ -1,19 +1,25 @@
 "use strict"; // good practice - see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode
 ////////////////////////////////////////////////////////////////////////////////
-/*global THREE, window, document, $*/
+/*global window, document*/
+
+// Import de la bibliothèque principale Three.js.
 import * as THREE from 'three';
 
-import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+// OrbitControls permet de tourner autour de la scène avec la souris.
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import {dat} from './lib/dat.gui.min.js';
 
+// Variables globales principales : caméra, moteur de rendu et contrôles souris.
 var camera, renderer;
 var windowScale;
 
+// La scène contient tous les objets 3D, les lumières et le fond.
 window.scene = new THREE.Scene();
-import {Coordinates} from './lib/Coordinates.js';
 var cameraControls, effectController;
+
+// Clock sert à calculer le temps écoulé entre deux images.
 var clock = new THREE.Clock();
+
+// Variables prévues par le squelette du projet pour afficher/masquer des aides.
 var bCube = true;
 var gridX = false;
 var gridY = false;
@@ -23,26 +29,26 @@ var ground = true;
 
 function fillScene() {
 
-	// LIGHTS
+	// Lumière ambiante : éclaire légèrement toute la scène.
 	window.scene.add( new THREE.AmbientLight( 0x333333 ) );
 
+	// Première lumière directionnelle, placée en hauteur et sur le côté.
 	var light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
 	light.position.set( -1300, 700, 1240 );
 
 	window.scene.add( light );
 
+	// Deuxième lumière directionnelle pour éviter une scène trop sombre.
 	light = new THREE.DirectionalLight( 0xFFFFFF, 0.7 );
 	light.position.set( 1000, -500, -1200 );
 
 	window.scene.add( light );
 
-    // Skybox à modifier
-	window.scene.background = new THREE.CubeTextureLoader()
-	.setPath( 'textures/skybox/' )
-	.load( ['px.jpg', 'nx.jpg',
-			'py.jpg', 'ny.jpg',
-			'pz.jpg', 'nz.jpg' ]);
+    // Fond de scène : on utilise l'image disponible dans assets.
+    // Cela remplace l'ancienne skybox, car les six images de skybox n'existent pas.
+	window.scene.background = new THREE.TextureLoader().load('../assets/background.jpg');
 
+    // Un seul objet est activé pour cette première étape stable : la feuille.
     //createBottle();
 	//createDandelion();
 	createLeaves();
@@ -50,10 +56,17 @@ function fillScene() {
 
 function createLeaves() {
 
+    // Plan plat sur lequel on applique la texture transparente de feuille.
     var geometry = new THREE.PlaneGeometry( 200, 200 );
+
+    // La texture est dans assets depuis la réorganisation du dépôt.
     var textureLoader = new THREE.TextureLoader();
-    var texture = textureLoader.load('feuille.png');
+    var texture = textureLoader.load('../assets/feuille.png');
+
+    // DoubleSide affiche la feuille même si la caméra voit l'arrière du plan.
     var material = new THREE.MeshPhongMaterial( { map: texture, side: THREE.DoubleSide, transparent: true } );
+
+    // Création du mesh final : géométrie + matériau.
     var plane = new THREE.Mesh( geometry, material );
     plane.position.set( 0, 0, 0 );
     window.scene.add( plane );
@@ -68,7 +81,8 @@ function createBottle(){
 
     const points = [];
 
-    // profil 2D de la bouteille (X = rayon, Y = hauteur)
+    // Profil 2D de la bouteille (X = rayon, Y = hauteur).
+    // LatheGeometry fera tourner ce profil autour de l'axe Y.
 
     points.push(new THREE.Vector2(2.0, 0));   // base
     points.push(new THREE.Vector2(2.2, 1));
@@ -98,7 +112,7 @@ function createBottle(){
 
 
 function createDandelion() {
-    // Discrétisation sur une sphère, puis ajout des graines à ces points
+    // Discrétisation sur une sphère, puis ajout des graines à ces points.
 	var radius = 100;
     var numTheta = 8; // nombre de divisions en latitude
     var numPhi = 16; // nombre de divisions en longitude
@@ -140,53 +154,59 @@ function init() {
 	var canvasWidth = 846;
 	var canvasHeight = 494;
 
-	// CAMERA
+	// Caméra en perspective : angle de vue, ratio largeur/hauteur, plans proche/lointain.
 	camera = new THREE.PerspectiveCamera( 45, canvasWidth/ canvasHeight, 100, 20000 );
 	camera.position.set( 200, 200, 500);
 
-	// RENDERER
+	// Renderer WebGL : il crée le canvas et dessine la scène dedans.
 	renderer = new THREE.WebGLRenderer( { antialias: true } );
 	renderer.setSize( canvasWidth, canvasHeight );
 	renderer.setClearColor( 0xAAAAAA, 1.0 );
 	renderer.gammaInput = true;
 	renderer.gammaOutput = true;
 
-	// CONTROLS
-
+	// Contrôles caméra : rotation autour du point cible avec la souris.
 	cameraControls = new OrbitControls( camera, renderer.domElement );
 	cameraControls.target.set(0, 0, 0);
 
 }
 
-// EVENT HANDLERS
-
 function addToDOM() {
+	// Récupère le conteneur HTML prévu dans index.html.
 	var container = document.getElementById( 'webGL');
+
+	// Si un ancien canvas existe déjà, on le retire avant d'ajouter le nouveau.
 	var canvas = container.getElementsByTagName('canvas');
 	if (canvas.length>0) {
 		container.removeChild(canvas[0]);
 	}
+
+	// Ajoute le canvas généré par Three.js dans la page.
 	container.appendChild( renderer.domElement );
 }
 
 function animate() {
+	// requestAnimationFrame rappelle animate avant chaque nouvelle image.
 	requestAnimationFrame( animate );
 	render();
 }
 
 function render() {
+	// Met à jour les contrôles caméra, puis dessine la scène courante.
 	var delta = clock.getDelta();
 	cameraControls.update( delta );
 
-	renderer.render( scene, camera );
+	renderer.render( window.scene, camera );
 }
 
 try {
+	// Ordre de démarrage : initialisation, création de la scène, insertion dans la page.
 	init();
 	fillScene();
 	addToDOM();
 	animate();
 } catch(e) {
+	// Affiche l'erreur dans la page si l'initialisation WebGL échoue.
 	var errorReport = "Your program encountered an unrecoverable error, can not draw on canvas. Error was:<br/><br/>";
-	$('#webGL').append(errorReport+e);
+	document.getElementById('webGL').innerHTML = errorReport+e;
 }

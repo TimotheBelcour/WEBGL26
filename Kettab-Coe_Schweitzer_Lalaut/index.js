@@ -74,13 +74,17 @@ loader.load('./assets/sprite.png', (texture) => {
         const vFov = (camera.fov * Math.PI) / 180;
         const viewH = 2 * Math.tan(vFov / 2) * Math.abs(dist);
         const viewW = viewH * camera.aspect;
-        const spriteH = viewH * 0.1;
-        const spriteW = spriteH * (texture.image.width / texture.image.height);
+
+        // L'image couvre toute la largeur et la moitié haute de l'écran
+        const spriteW = viewW;
+        const spriteH = viewH / 2;
+
         sprite.scale.set(spriteW, spriteH, 1);
-        const margin = viewH * 0.02;
+
+        // Centré horizontalement, aligné en haut
         sprite.position.set(
-            -viewW / 2 + spriteW / 2 + margin,
-            viewH / 2 - spriteH / 2 - margin,
+            0,                        // centré en X
+            viewH / 2 - spriteH / 2, // aligné en haut
             dist
         );
     }
