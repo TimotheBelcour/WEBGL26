@@ -71,6 +71,8 @@ function drawStatue() {
     object.traverse(function (child) {
       if (child instanceof THREE.Mesh) {
         child.material = material;
+        child.castShadow = true;
+        child.receiveShadow = true;
       }
     });
     object.scale.set(0.25, 0.25, 0.25);
@@ -188,7 +190,7 @@ function drawRoof(longeur, largeur, hauteurToit, hauteurMaison) {
     hauteurToit,
     longeur / 2, // 5
   ]);
-  // On ne dessine que les deux grands pans de toit
+  // Indices pour les triangles du toit
   const indicesTuiles = [
     0,
     2,
@@ -691,10 +693,10 @@ function init() {
   dirLight.shadow.mapSize.width = 2048;
   dirLight.shadow.mapSize.height = 2048;
   
-  dirLight.shadow.camera.left = -300;
-  dirLight.shadow.camera.right = 300;
-  dirLight.shadow.camera.top = 300;
-  dirLight.shadow.camera.bottom = -300;
+  dirLight.shadow.camera.left = -500;
+  dirLight.shadow.camera.right = 500;
+  dirLight.shadow.camera.top = 500;
+  dirLight.shadow.camera.bottom = -500;
   
   window.scene.add(dirLight);
 
@@ -746,6 +748,7 @@ drawPlatform();
 drawHouse(-95, 0, -140, 65, 24, 16, 8, 145);
 drawHouse(-50, 0, -450, 50, 20, 12, 6, 200);
 drawCheminee(50, 40, 200, -80, 0, -280);
+drawCheminee(50, 50, 8, -80, 200, -280)
 drawDoor(0, 0, 10, 10, 20);
 drawLowWall();
 drawStatue();

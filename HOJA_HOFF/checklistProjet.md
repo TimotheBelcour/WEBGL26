@@ -5,8 +5,8 @@
 - [X] Géométrie
 - [X] Couleur
 - [ ] Transparence
-- [ ] Eclairage
-- [ ] Ombres portées
+- [X] Eclairage
+- [X] Ombres portées
 - [X] Position de la caméra
 - [ ] Brouillard
 - [ ] Effet miroir
@@ -17,5 +17,5 @@
 - [X] Skybox
 - [X] specular maps
 - [X] normal maps
-- [ ] Interaction par GUI
+- [X] Interaction par GUI
 - [ ] Animation
