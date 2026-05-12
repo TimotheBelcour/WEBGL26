@@ -180,7 +180,7 @@ function fillScene() {
     }
     );
 
-    var glass = createGlass();
+    var glass = createGlass(20);
     glass.scale.set(0.1, 0.1, 0.1);
 	glass.position.set(20, -150, -70);
 	scene.add(glass);
