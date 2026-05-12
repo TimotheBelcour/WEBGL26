@@ -26,7 +26,7 @@ function fillScene() {
     window.scene.add(new THREE.AmbientLight(0xffffff, 0.15));
 
     // Lumière directionnelle principale
-    light = new THREE.DirectionalLight(0xffffff, 3);
+    light = new THREE.DirectionalLight(0xFFE5C7, 3);
     light.position.set(650, 600, 50);
     light.target.position.set(0, 100, -40);
 
@@ -604,6 +604,7 @@ const mirror = new Reflector(mirrorGeometry, {
 mirror.position.set(-248, 200, 0);
 mirror.rotation.y = Math.PI / 2; // Orienté vers le centre de la scène
 window.scene.add(mirror);
+
 
 
 function init() {

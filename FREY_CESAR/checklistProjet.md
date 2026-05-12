@@ -9,7 +9,7 @@
 - [X] Ombres portées
 - [X] Position de la caméra
 - [X] Brouillard
-- [ ] Effet miroir
+- [X] Effet miroir
 - [X] Texture classique
 - [X] Texture avec transparence
 - [ ] Sprites
