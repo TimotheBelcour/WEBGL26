@@ -888,43 +888,48 @@ createHelpers();
 }
 
 function init() {
-var canvasWidth = window.innerWidth;
-var canvasHeight = window.innerHeight;
-var canvasRatio = canvasWidth / canvasHeight;
+    var container = document.getElementById('webGL');
+    var canvasWidth = container.clientWidth;
+    var canvasHeight = container.clientHeight;
+    var canvasRatio = canvasWidth / canvasHeight;
 
-renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.setSize(canvasWidth, canvasHeight);
-renderer.setClearColor(0x090807, 1.0);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
-if (THREE.SRGBColorSpace) {
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-}
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(canvasWidth, canvasHeight);
+    renderer.setClearColor(0x090807, 1.0);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
-camera = new THREE.PerspectiveCamera(36, canvasRatio, 1, 5000);
-camera.position.set(-95, 270, 610);
+    if (THREE.SRGBColorSpace) {
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+    }
 
-cameraControls = new OrbitControls(camera, renderer.domElement);
-cameraControls.target.set(0, 235, 40);
-cameraControls.enableDamping = true;
-cameraControls.dampingFactor = 0.08;
-cameraControls.minDistance = 260;
-cameraControls.maxDistance = 1100;
-cameraControls.maxPolarAngle = Math.PI * 0.56;
+    camera = new THREE.PerspectiveCamera(36, canvasRatio, 1, 5000);
+    camera.position.set(-95, 270, 610);
 
-window.addEventListener('resize', resizeRendererToDisplaySize, false);
+    cameraControls = new OrbitControls(camera, renderer.domElement);
+    cameraControls.target.set(0, 235, 40);
+    cameraControls.enableDamping = true;
+    cameraControls.dampingFactor = 0.08;
+    cameraControls.minDistance = 260;
+    cameraControls.maxDistance = 1100;
+    cameraControls.maxPolarAngle = Math.PI * 0.56;
+
+    window.addEventListener('resize', resizeRendererToDisplaySize, false);
 }
 
 function resizeRendererToDisplaySize() {
-if (!renderer || !camera) {
-return;
-}
-var width = window.innerWidth;
-var height = window.innerHeight;
-renderer.setSize(width, height, false);
-camera.aspect = width / height;
-camera.updateProjectionMatrix();
+    if (!renderer || !camera) {
+        return;
+    }
+
+    var container = document.getElementById('webGL');
+    var width = container.clientWidth;
+    var height = container.clientHeight;
+
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
 }
 
 function addToDOM() {
