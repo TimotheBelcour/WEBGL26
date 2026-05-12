@@ -267,6 +267,7 @@ function drawCheminee(diametreBase, diametreHaut, hauteur, x, y, z) {
   const chimney = new THREE.Mesh(geometry, material);
 
   chimney.position.set(x, y + hauteur / 2, z);
+  chimney.castShadow = true;
   chimney.receiveShadow = true;
   window.scene.add(chimney);
 }
