@@ -120,7 +120,7 @@ function createGlass(height) {
 
     var glassWater = new THREE.Mesh(new THREE.CylinderGeometry(120, 100, height, 32), waterMaterial);
     glassWater.scale.set(0, 0, 0);
-    glassWater.position.set(20, -85, -100);
+    glassWater.position.set(20, -50, -100);
     glassObject.add(glassWater);
     return glassObject;
 }
