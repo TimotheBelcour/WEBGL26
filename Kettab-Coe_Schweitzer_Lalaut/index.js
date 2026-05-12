@@ -113,14 +113,14 @@ function createGlass(height) {
         //transparent: true
     });
 
-    var glassGeometry = new THREE.CylinderGeometry(60, 50, height, 32);
+    var glassGeometry = new THREE.CylinderGeometry(80, 65, height, 32);
     var glassMesh = new THREE.Mesh(glassGeometry, cupMaterial);
     var glassObject = new THREE.Object3D();
     glassObject.add(glassMesh);
 
-    var glassWater = new THREE.Mesh(new THREE.CylinderGeometry(60, 50, height, 32), waterMaterial);
+    var glassWater = new THREE.Mesh(new THREE.CylinderGeometry(80, 65, height, 32), waterMaterial);
     glassWater.scale.set(0, 0, 0);
-    glassWater.position.set(45, -85, -90);
+    glassWater.position.set(20, -85, -100);
     glassObject.add(glassWater);
     return glassObject;
 }
