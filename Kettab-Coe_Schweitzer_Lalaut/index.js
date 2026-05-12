@@ -119,8 +119,8 @@ function createGlass(height) {
     glassObject.add(glassMesh);
 
     var glassWater = new THREE.Mesh(new THREE.CylinderGeometry(120, 100, height, 32), waterMaterial);
-    glassWater.scale.set(0, 0, 0);
-    glassWater.position.set(20, -85, -100);
+    glassWater.scale.set(1, 1, 1);
+    glassWater.position.set(0, 0, 0);
     glassObject.add(glassWater);
     return glassObject;
 }
@@ -181,7 +181,8 @@ function fillScene() {
     );
 
     var glass = createGlass();
-	glass.position.set(20, -85, -100);
+    glass.scale.set(0.1, 0.1, 0.1);
+	glass.position.set(20, -150, -70);
 	scene.add(glass);
 }
 
