@@ -4,7 +4,10 @@ import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-var camera, renderer, cameraControls, clock = new THREE.Clock();
+var camera,
+  renderer,
+  cameraControls,
+  clock = new THREE.Timer();
 window.scene = new THREE.Scene();
 
 const textureLoader = new THREE.TextureLoader();
@@ -12,31 +15,58 @@ const textureLoader = new THREE.TextureLoader();
 // Textures MUR + NORMAL MAP
 const wallTexture = textureLoader.load("textures/muret.png", (tex) => {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 1); // Réduit de 40 à 4 pour éviter l'effet "bizarre"
+  tex.repeat.set(15, 1);
+  // Évite les artefacts de filtrage quand on “zoome”/réutilise des tuiles
+  tex.minFilter = THREE.LinearMipMapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  // Réduit les artefacts de bordure lors du tiling (lignes/“seams”)
+  tex.anisotropy = Math.min(8, renderer?.capabilities?.getMaxAnisotropy?.() ?? 8);
+
 });
-const wallNormalTexture = textureLoader.load("textures/muret_normal.png", (tex) => {
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 1);
-});
+
+const wallNormalTexture = textureLoader.load(
+  "textures/muret_normal.png",
+  (tex) => {
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(15, 1);
+    // Normal map: rester en linéaire (pas de colorSpace sRGB)
+  },
+);
+
+// Textures MUR + SPECULAR MAP
+const wallSpecularTexture = textureLoader.load(
+  "textures/muret_specular.png",
+  (tex) => {
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(15, 1);
+    tex.minFilter = THREE.LinearMipMapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.anisotropy = Math.min(8, renderer?.capabilities?.getMaxAnisotropy?.() ?? 8);
+  },
+);
 
 
 // Charger l'item 3D de la statue
 function drawStatue() {
   var loader = new OBJLoader();
   var textureLoader = new THREE.TextureLoader();
-  
+
   // Charger les textures
   var baseColorTexture = textureLoader.load("textures/statue.png");
   var normalTexture = textureLoader.load("textures/statue_normal.png");
-  
+  var specularTexture = textureLoader.load("textures/statue_specular.png");
+
   // Créer le matériau avec les textures
   var material = new THREE.MeshPhongMaterial({
     map: baseColorTexture,
     normalMap: normalTexture,
-    shininess: 30
+    specularMap: specularTexture,
+    shininess: 30,
   });
-  
-  loader.load('textures/statue.obj', function (object) {
+
+  loader.load("textures/statue.obj", function (object) {
     object.traverse(function (child) {
       if (child instanceof THREE.Mesh) {
         child.material = material;
@@ -55,10 +85,10 @@ function drawStatue() {
 
 function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
   const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
-  const material = new THREE.MeshPhongMaterial({ color: 0xF0E4C5 });
+  const material = new THREE.MeshPhongMaterial({ color: 0xf0e4c5 });
   const house = new THREE.Mesh(box, material);
-  
-  house.position.set(x, y + hauteur/2, z);
+
+  house.position.set(x, y + hauteur / 2, z);
   house.receiveShadow = true;
   house.castShadow = true;
 
@@ -66,26 +96,34 @@ function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
   const roof = drawRoof(longeur, largeur, hauteurToit, hauteur);
   house.add(roof);
 
-  const door = drawDoor(-longeur/2, -hauteur/2, 0, largeur/3, hauteur*0.75);
+  const door = drawDoor(
+    -longeur / 2,
+    -hauteur / 2,
+    0,
+    largeur / 3,
+    hauteur * 0.75,
+  );
   house.add(door);
-  
-  house.rotation.y = rotation * Math.PI / 180;
+
+  house.rotation.y = (rotation * Math.PI) / 180;
   window.scene.add(house);
 }
 
 function test(x, y, z, largeur, hauteur) {
-	const box = new THREE.BoxGeometry(20, 50, 20);
-	const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
-	const door = new THREE.Mesh(box, material);
-	const open = door.clone();
-	open.position.set(x, y + hauteur/2, z);
-	
-	window.scene.add(door);
-	window.scene.add(open);
+  // Fonction de test : non utilisée dans la scène principale.
+  // (Conserver mais éviter un code redondant / potentiellement trompeur.)
+  const box = new THREE.BoxGeometry(20, 50, 20);
+  const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
+  const door = new THREE.Mesh(box, material);
+  const open = door.clone();
+  open.position.set(x, y + hauteur / 2, z);
+
+  window.scene.add(door);
+  window.scene.add(open);
 }
 
-//function drawWindows()
 
+//function drawWindows()
 
 /**
  * Crée une porte simple pour la maison
@@ -94,16 +132,16 @@ function test(x, y, z, largeur, hauteur) {
  * @param {*} z coordonnée z du centre de la porte (devrait être positionnée juste devant la façade de la maison)
  * @param {*} largeur largeur de la porte
  * @param {*} hauteur hauteur de la porte
- * @returns 
+ * @returns
  */
 function drawDoor(x, y, z, largeur, hauteur) {
-	const box = new THREE.BoxGeometry(largeur, hauteur, 1); // Largeur, hauteur, profondeur de la porte
-	const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
-	const door = new THREE.Mesh(box, material);
-	door.position.set(x, y + hauteur/2, z);
-	door.rotation.y = 90 * Math.PI / 180;
-	
-	return door;
+  const box = new THREE.BoxGeometry(largeur, hauteur, 1); // Largeur, hauteur, profondeur de la porte
+  const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
+  const door = new THREE.Mesh(box, material);
+  door.position.set(x, y + hauteur / 2, z);
+  door.rotation.y = (90 * Math.PI) / 180;
+
+  return door;
 }
 
 /**
@@ -118,25 +156,56 @@ function drawRoof(longeur, largeur, hauteurToit, hauteurMaison) {
   const roofGroup = new THREE.Group();
 
   // MATÉRIAUX
-  const materialTuiles = new THREE.MeshPhongMaterial({ color: 0x80130b, side: THREE.DoubleSide });
-  const materialPignons = new THREE.MeshPhongMaterial({ color: 0xF0E4C5, side: THREE.DoubleSide });
+  const materialTuiles = new THREE.MeshPhongMaterial({
+    color: 0x80130b,
+    side: THREE.DoubleSide,
+  });
+  const materialPignons = new THREE.MeshPhongMaterial({
+    color: 0xf0e4c5,
+    side: THREE.DoubleSide,
+  });
 
   // --- LES TUILES (LES PENTES) ---
   const geometryTuiles = new THREE.BufferGeometry();
   const verticesTuiles = new Float32Array([
-    -largeur/2, 0, -longeur/2,  // 0
-     largeur/2, 0, -longeur/2,  // 1
-     0, hauteurToit, -longeur/2, // 2
-    -largeur/2, 0,  longeur/2,  // 3
-     largeur/2, 0,  longeur/2,  // 4
-     0, hauteurToit,  longeur/2, // 5
+    -largeur / 2,
+    0,
+    -longeur / 2, // 0
+    largeur / 2,
+    0,
+    -longeur / 2, // 1
+    0,
+    hauteurToit,
+    -longeur / 2, // 2
+    -largeur / 2,
+    0,
+    longeur / 2, // 3
+    largeur / 2,
+    0,
+    longeur / 2, // 4
+    0,
+    hauteurToit,
+    longeur / 2, // 5
   ]);
   // On ne dessine que les deux grands pans de toit
   const indicesTuiles = [
-    0, 2, 3, 2, 5, 3, // Pente gauche
-    1, 4, 2, 4, 5, 2  // Pente droite
+    0,
+    2,
+    3,
+    2,
+    5,
+    3, // Pente gauche
+    1,
+    4,
+    2,
+    4,
+    5,
+    2, // Pente droite
   ];
-  geometryTuiles.setAttribute('position', new THREE.BufferAttribute(verticesTuiles, 3));
+  geometryTuiles.setAttribute(
+    "position",
+    new THREE.BufferAttribute(verticesTuiles, 3),
+  );
   geometryTuiles.setIndex(indicesTuiles);
   geometryTuiles.computeVertexNormals();
   const tuilesMesh = new THREE.Mesh(geometryTuiles, materialTuiles);
@@ -145,10 +214,17 @@ function drawRoof(longeur, largeur, hauteurToit, hauteurMaison) {
   // --- LES PIGNONS (LES TRIANGLES) ---
   const geometryPignons = new THREE.BufferGeometry();
   const indicesPignons = [
-    0, 1, 2, // Triangle Arrière
-    3, 5, 4  // Triangle Avant
+    0,
+    1,
+    2, // Triangle Arrière
+    3,
+    5,
+    4, // Triangle Avant
   ];
-  geometryPignons.setAttribute('position', new THREE.BufferAttribute(verticesTuiles, 3));
+  geometryPignons.setAttribute(
+    "position",
+    new THREE.BufferAttribute(verticesTuiles, 3),
+  );
   geometryPignons.setIndex(indicesPignons);
   geometryPignons.computeVertexNormals();
   const pignonsMesh = new THREE.Mesh(geometryPignons, materialPignons);
@@ -172,50 +248,406 @@ function drawRoof(longeur, largeur, hauteurToit, hauteurMaison) {
  * @param {*} z Coordonnée z du centre de la cheminée
  */
 function drawCheminee(diametreBase, diametreHaut, hauteur, x, y, z) {
-	const geometry = new THREE.CylinderGeometry(diametreHaut/2, diametreBase/2, hauteur, 32);
-	const geometryTop = new THREE.CylinderGeometry(diametreHaut/2, diametreHaut/2, hauteur, 32);
-	const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
-	const chimney = new THREE.Mesh(geometry, material);
+  const geometry = new THREE.CylinderGeometry(
+    diametreHaut / 2,
+    diametreBase / 2,
+    hauteur,
+    32,
+  );
+  const geometryTop = new THREE.CylinderGeometry(
+    diametreHaut / 2,
+    diametreHaut / 2,
+    hauteur,
+    32,
+  );
+  const material = new THREE.MeshPhongMaterial({ color: 0x80130b });
+  const chimney = new THREE.Mesh(geometry, material);
 
-	chimney.position.set(x, y + hauteur/2, z);
-	chimney.receiveShadow = true;
-	window.scene.add(chimney);
+  chimney.position.set(x, y + hauteur / 2, z);
+  chimney.receiveShadow = true;
+  window.scene.add(chimney);
 }
 
 function drawLowWall() {
   const wall = new THREE.Mesh(
-    new THREE.BoxGeometry(400, 10, 5),
+    new THREE.BoxGeometry(400, 15, 5),
     new THREE.MeshPhongMaterial({
       map: wallTexture,
       normalMap: wallNormalTexture,
-      shininess: 5
-    })
+      specularMap: wallSpecularTexture,
+      shininess: 5,
+    }),
   );
   wall.position.set(0, 5, 0);
   wall.receiveShadow = true;
   window.scene.add(wall);
 }
 
+// Texture argile (sol/platform) : diffuse + normal + specular
+const argileTexture = textureLoader.load("textures/sol.png");
+const argileNormalTexture = textureLoader.load("textures/sol_normal.png");
+const argileSpecularTexture = textureLoader.load("textures/sol_specular.png");
+
 function drawPlatform() {
+  // Sol long et horizontal => tiling surtout en X (sur la largeur / longueur du plateau)
+  const platformMat = new THREE.MeshPhongMaterial({
+    map: argileTexture,
+    normalMap: argileNormalTexture,
+    specularMap: argileSpecularTexture,
+    shininess: 20,
+  });
+
+  argileTexture.wrapS = argileTexture.wrapT = THREE.RepeatWrapping;
+  argileNormalTexture.wrapS = argileNormalTexture.wrapT = THREE.RepeatWrapping;
+  argileSpecularTexture.wrapS = argileSpecularTexture.wrapT = THREE.RepeatWrapping;
+
+  // Ajustable : sol très long => plus de répétitions sur X
+  // IMPORTANT : repeat cohérent pour map / normalMap / specularMap.
+  const repeatX = 8;
+  const repeatY = 1;
+  argileTexture.repeat.set(repeatX, repeatY);
+  argileNormalTexture.repeat.set(repeatX, repeatY);
+  argileSpecularTexture.repeat.set(repeatX, repeatY);
+
+
+  // Filtrage/aniso cohérents
+  platformMat.map.minFilter = THREE.LinearMipMapLinearFilter;
+  platformMat.normalMap.minFilter = THREE.LinearMipMapLinearFilter;
+  platformMat.specularMap.minFilter = THREE.LinearMipMapLinearFilter;
+  platformMat.map.magFilter = THREE.LinearFilter;
+  platformMat.normalMap.magFilter = THREE.LinearFilter;
+  platformMat.specularMap.magFilter = THREE.LinearFilter;
+  platformMat.map.generateMipmaps = true;
+  platformMat.normalMap.generateMipmaps = true;
+  platformMat.specularMap.generateMipmaps = true;
+
+  const maxAniso = renderer?.capabilities?.getMaxAnisotropy?.() ?? 8;
+  platformMat.map.anisotropy = Math.min(8, maxAniso);
+  platformMat.normalMap.anisotropy = Math.min(8, maxAniso);
+  platformMat.specularMap.anisotropy = Math.min(8, maxAniso);
+
   const platform = new THREE.Mesh(
-    new THREE.BoxGeometry(400, 2, 400),
-    new THREE.MeshPhongMaterial({
-      color: 0xc08805,
-      shininess: 15
-    })
+    new THREE.BoxGeometry(400, 2, 1000),
+    platformMat,
   );
   platform.position.set(0, -1, 0);
   platform.receiveShadow = true;
   window.scene.add(platform);
 }
 
+
 function addSkyboxPlaceholder() {
   const urls = [
-    "textures/skybox/px.png", "textures/skybox/nx.png",
-    "textures/skybox/py.png", "textures/skybox/ny.png",
-    "textures/skybox/pz.png", "textures/skybox/nz.png"
+    "textures/skybox/px.png",
+    "textures/skybox/nx.png",
+    "textures/skybox/py.png",
+    "textures/skybox/ny.png",
+    "textures/skybox/pz.png",
+    "textures/skybox/nz.png",
   ];
   window.scene.background = new THREE.CubeTextureLoader().load(urls);
+}
+
+function addBox(w, h, d, mat, x, y, z, parent) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  (parent || window.scene).add(m);
+  return m;
+}
+
+function makeArchPanel(iW, iH) {
+  const s = new THREE.Shape();
+  const r = iW / 2;
+  s.moveTo(-r, 0);
+  s.lineTo(-r, iH - r);
+  s.absarc(0, iH - r, r, Math.PI, 0, false);
+  s.lineTo(r, 0);
+  s.closePath();
+  return s;
+}
+
+// ---------------------------
+// Materials used by buildBuilding()
+// (required for dechirico.js to run)
+// ---------------------------
+const CREAM = 0xF2EAD8;
+const CORNICE_COL = 0xD4B896;
+const ROOF_TILE = 0xC87028;
+const SHUTTER = 0x3D5C3A;
+const ARCH_INNER = CREAM;
+const GLASS_COL = 0x80C0B8;
+const STEP_COL = 0xE8DFC8;
+const GROUND = 0xC8A020;
+const WIN_DARK = 0x1A2A1A;
+const SURROUND_COL = 0xD8CEB8;
+
+// Use MeshLambertMaterial for a stable, simple look (same style as dechirico_scene.html)
+// Texture diffuse + normal pour les buildings
+const buildingTexture = textureLoader.load("textures/mur-maison.png");
+buildingTexture.wrapS = buildingTexture.wrapT = THREE.RepeatWrapping;
+buildingTexture.repeat.set(1, 1);
+buildingTexture.anisotropy = 8;
+
+const buildingNormalTexture = textureLoader.load("textures/mur-maison_normal.png");
+buildingNormalTexture.wrapS = buildingNormalTexture.wrapT = THREE.RepeatWrapping;
+buildingNormalTexture.repeat.set(1, 1);
+buildingNormalTexture.anisotropy = 8;
+
+const buildingSpecularTexture = textureLoader.load("textures/mur-maison_specular.png");
+buildingSpecularTexture.wrapS = buildingSpecularTexture.wrapT = THREE.RepeatWrapping;
+buildingSpecularTexture.repeat.set(1, 1);
+buildingSpecularTexture.anisotropy = 8;
+
+const mCream = new THREE.MeshPhongMaterial({
+  map: buildingTexture,
+  normalMap: buildingNormalTexture,
+  specularMap: buildingSpecularTexture,
+  shininess: 30,
+  color: 0xFFFFFF, // couleur blanche pour ne pas "tinter" la texture
+});
+
+const mRoof = new THREE.MeshLambertMaterial({ color: ROOF_TILE });
+const mCornice = new THREE.MeshLambertMaterial({ color: CORNICE_COL });
+const mShutter = new THREE.MeshLambertMaterial({ color: SHUTTER });
+const mSlat = new THREE.MeshLambertMaterial({ color: 0x2A4A28 });
+const mArch = new THREE.MeshLambertMaterial({ color: ARCH_INNER, side: THREE.DoubleSide });
+const mGlass = new THREE.MeshLambertMaterial({ color: GLASS_COL, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
+// Matériau mur-maison (diffuse + normal) pour escaliers + arches
+const mMurMaison = new THREE.MeshLambertMaterial({
+  map: buildingTexture,
+  normalMap: buildingNormalTexture,
+  color: 0xFFFFFF,
+});
+
+const mStep = mMurMaison;
+// Matériau mur-maison (diffuse + normal) pour les barres de fenêtres
+const mWinBar = mMurMaison;
+
+const mWinDark = new THREE.MeshLambertMaterial({ color: WIN_DARK });
+const mSurround = new THREE.MeshLambertMaterial({ color: SURROUND_COL });
+
+function buildBuilding(cx, cz, mirrorX) {
+  const mx = mirrorX ? -1 : 1;
+  const g = new THREE.Group();
+
+  g.position.set(cx, 0, cz);
+
+  // Agrandissement global du bâtiment (pour que les buildings soient plus gros)
+  const BUILDING_SCALE = 5.5;
+
+  const BW = 13.0;
+  const BH = 14.0;
+  const BD = 20;
+  const by = BH / 2;
+
+  const archIW = 2.0;
+  const edgePier = 2;
+
+  const archSpacing = (BW - 2 * edgePier - 2 * archIW) / 1;
+  const firstArchX = -BW / 2 + edgePier + archIW / 2;
+  const archXs = [0, 1].map(
+    (i) => firstArchX + i * (archIW + archSpacing),
+  );
+
+  // Partie basse du bâtiment (sous les arches)
+  const archMiddleY = BH / 2;
+  const bottomHeight = 1.0;
+  addBox(BW, bottomHeight, BD, mCream, 0, bottomHeight / 2, 0, g);
+  
+  // Partie haute du bâtiment (au-dessus des arches)
+  const topHeight = BH - archMiddleY - 8.0 / 2;
+  addBox(BW, topHeight, BD, mCream, 0, archMiddleY + 9.5 / 2 + topHeight / 2, 0, g);
+  
+  // Poutres latérales pour les arches
+  addBox(edgePier, BH, BD, mCream, -BW / 2 + edgePier / 2, by, 0, g);
+  addBox(edgePier, BH, BD, mCream, BW / 2 - edgePier / 2, by, 0, g);
+
+  for (let i = 0; i < 1; i++) {
+    const px = (archXs[i] + archXs[i + 1]) / 2;
+    addBox(
+      archSpacing,
+      8.0 + 0.2,
+      BD + 0.05,
+      mCream,
+      px,
+      (8.0 + 0.2) / 2,
+      0,
+      g,
+    );
+  }
+
+  addBox(
+    BW,
+    BH - 8.0 - 0.2,
+    BD + 0.02,
+    mCream,
+    0,
+    8.0 + 0.2 + (BH - 8.0 - 0.2) / 2,
+    0,
+    g,
+  );
+
+  archXs.forEach((ax) => {
+    // 1. Création de la forme de l'arche
+    const archShape = makeArchPanel(archIW, 8.0);
+
+    // 2. EXTRUSION CRÈME (Le tunnel qui traverse le bâtiment)
+    // On extrude la forme sur toute la profondeur BD
+    const extrudeSettings = {
+        depth: BD,          // S'étend sur toute la profondeur
+        bevelEnabled: false
+    };
+    const extrudeGeom = new THREE.ExtrudeGeometry(archShape, extrudeSettings);
+    const tunnelMesh = new THREE.Mesh(extrudeGeom, mMurMaison);
+
+
+    // Positionnement : 
+    // Y : 8.0 + 0.2 pour compenser la rotation Z (inversion)
+    // Z : -BD / 2 pour commencer au fond du bâtiment et finir devant
+    tunnelMesh.position.set(ax, 14 + 0.2, -BD / 2);
+    tunnelMesh.rotation.z = Math.PI; // Inversion haut/bas
+    tunnelMesh.castShadow = true;
+    tunnelMesh.receiveShadow = true;
+    g.add(tunnelMesh);
+
+    // 3. FOND RECTANGULAIRE PLEIN (À la fin du bâtiment)
+    // On ajoute un cube ou un plan au fond de l'arche pour boucher la vue
+    const backWallW = archIW;
+    const backWallH = 8.0;
+    const backWallDepth = 0.1;
+    
+    const backWall = new THREE.Mesh(
+        new THREE.BoxGeometry(backWallW, backWallH, backWallDepth),
+        mMurMaison // mur-maison (diffuse + normal) pour les arches
+
+    );
+
+    // On le place tout au fond (un peu avant la fin du tunnel)
+    backWall.position.set(ax, 8.0 / 2 + 0.2, -BD / 2 + 0.05);
+    g.add(backWall);
+});
+
+  addBox(BW + 0.4, 0.32, BD + 0.15, mRoof, 0, BH + 0.72, 0, g);
+
+  const winXs = [-BW / 4, BW / 4];
+  const winW = 1.2,
+    winH = 1.7,
+    winY = BH - 3.0;
+
+  winXs.forEach((wx) => {
+    // 1. Le fond sombre (reste derrière)
+    addBox(winW, winH, 0.1, mWinBar, wx, winY, BD / 2 + 0.01, g);
+
+
+
+    // LARGEUR D'UN VOLET : on va les faire un tout petit peu plus larges 
+    // pour qu'ils couvrent bien la fenêtre (winW / 2)
+    const shutterW = winW / 2; 
+
+    // 2. LES VOLETS FERMÉS (Positionnés au centre de chaque moitié de fenêtre)
+    // Volet Gauche
+    addBox(
+      shutterW,
+      winH,
+      0.12, // Légèrement plus épais pour être devant le fond sombre
+      mShutter,
+      wx - shutterW / 2, // Positionné sur la moitié gauche
+      winY,
+      BD / 2 + 0.08,
+      g,
+    );
+    // Volet Droit
+    addBox(
+      shutterW,
+      winH,
+      0.12,
+      mShutter,
+      wx + shutterW / 2, // Positionné sur la moitié droite
+      winY,
+      BD / 2 + 0.08,
+      g,
+    );
+
+    // 3. LES LAMELLES (centrées sur les volets fermés)
+    for (let i = 0; i < 7; i++) {
+      const sy = winY - winH / 2 + 0.1 + i * (winH / 7);
+      
+      // Lamelles volet gauche
+      addBox(
+        shutterW * 0.9, // Un peu moins large que le volet pour le relief
+        0.045,
+        0.06,
+        mSlat,
+        wx - shutterW / 2,
+        sy,
+        BD / 2 + 0.14,
+        g,
+      );
+      // Lamelles volet droit
+      addBox(
+        shutterW * 0.9,
+        0.045,
+        0.06,
+        mSlat,
+        wx + shutterW / 2,
+        sy,
+        BD / 2 + 0.14,
+        g,
+      );
+    }
+
+    // 4. LES ENCADREMENTS (haut et bas)
+    addBox(
+      winW + 0.18,
+      0.13,
+      0.13,
+      mMurMaison,
+      wx,
+      winY + winH / 2 + 0.065,
+      BD / 2 + 0.065,
+      g,
+    );
+    addBox(
+      winW + 0.18,
+      0.13,
+      0.13,
+      mMurMaison,
+      wx,
+      winY - winH / 2 - 0.065,
+      BD / 2 + 0.065,
+      g,
+    );
+  });
+
+  const stairSide = mx;
+  const numSteps = 3;
+  const sH = 0.4,
+    sD = 0.5;
+  const stairXCenter = ((stairSide * BW) / 2) * 0.5;
+
+  const stairsGroup = new THREE.Group();
+  for (let i = 0; i < numSteps; i++) {
+    const sw = BW * 1.03;
+    addBox(
+      sw,
+      sH,
+      sD,
+      mStep,
+      stairXCenter * (i * 0.04),
+      sH / 2 + i * sH,
+      BD / 2 + sD / 2 + i * sD,
+      stairsGroup,
+    );
+  }
+  g.add(stairsGroup);
+  g.stairsGroup = stairsGroup;
+
+  // Appliquer le scale global (uniforme) + miroir X
+  g.scale.set(mx * BUILDING_SCALE, BUILDING_SCALE, BUILDING_SCALE);
+  window.scene.add(g);
+  return g;
 }
 
 function fillScene() {
@@ -223,28 +655,52 @@ function fillScene() {
   drawPlatform();
   drawHouse(0, 50, 0, 50, 20, 14);
   drawLowWall();
+  const leftB = buildBuilding(-100, 190, false);
+  const rightB = buildBuilding(100, 190, true);
+
+  // Pivoter de 90° : gauche vers la gauche, droite vers la droite
+  leftB.rotation.y += Math.PI / 2;
+  rightB.rotation.y -= Math.PI / 2;
+
+  // Pivoter les escaliers de 180°
+  leftB.stairsGroup.rotation.y = Math.PI;
+  rightB.stairsGroup.rotation.y = Math.PI;
+
+  // Décaler l'escalier du building gauche vers la droite
+  leftB.stairsGroup.position.y -=0.1 ;
+  leftB.stairsGroup.position.z += 21.5;
+  // Décaler l'escalier du building droit vers la gauche
+  rightB.stairsGroup.position.y -=0.1 ;
+  rightB.stairsGroup.position.z += 21.5;
+
 }
 
 function init() {
-  const canvasWidth = 846, canvasHeight = 494, canvasRatio = canvasWidth / canvasHeight;
-  
-  // ✅ HemisphereLight (Phong-like, textures normales)
+  const canvasWidth = 846,
+    canvasHeight = 494,
+    canvasRatio = canvasWidth / canvasHeight;
+
+  // HemisphereLight (Phong-like, textures normales)
   const hemiLight = new THREE.HemisphereLight(0xcccccc, 0x444444, 0.6);
   hemiLight.position.set(0, 20, 0);
   window.scene.add(hemiLight);
-  
+
   const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
   dirLight.position.set(100, 200, 100);
+  // Pointer la lumière depuis le haut à droite vers le bas à gauche
+  dirLight.target.position.set(-50, 0, -50);
+  window.scene.add(dirLight.target);
+
   dirLight.castShadow = true;
   dirLight.shadow.mapSize.width = dirLight.shadow.mapSize.height = 2048;
   window.scene.add(dirLight);
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(canvasWidth, canvasHeight);
-  renderer.shadowMap.enabled = renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(0xaaaaaa, 1);
 
-  camera = new THREE.PerspectiveCamera(45, canvasRatio, 1, 4000);
+  camera = new THREE.PerspectiveCamera(60, canvasRatio, 1, 4000);
   camera.position.set(0, 30, 240);
   cameraControls = new OrbitControls(camera, renderer.domElement);
   cameraControls.target.set(0, 0, 0);
@@ -252,7 +708,10 @@ function init() {
   addSkyboxPlaceholder();
 }
 
-function animate() { requestAnimationFrame(animate); render(); }
+function animate() {
+  requestAnimationFrame(animate);
+  render();
+}
 function render() {
   cameraControls.update(clock.getDelta());
   renderer.render(window.scene, camera);
@@ -261,7 +720,6 @@ function render() {
 function addToDOM() {
   document.getElementById("webGL").appendChild(renderer.domElement);
 }
-
 
 init();
 fillScene();
@@ -275,4 +733,3 @@ drawLowWall();
 drawStatue();
 animate();
 addToDOM();
-
