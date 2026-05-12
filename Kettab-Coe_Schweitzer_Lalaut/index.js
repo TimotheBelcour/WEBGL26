@@ -182,7 +182,7 @@ function fillScene() {
 
     var glass = createGlass(150);
     glass.scale.set(0.1, 0.1, 0.1);
-	glass.position.set(0, -60, -70);
+	glass.position.set(-5, -60, -70);
 	scene.add(glass);
 }
 
