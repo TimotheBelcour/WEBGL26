@@ -305,10 +305,8 @@ function drawPlatform() {
   argileNormalTexture.wrapS = argileNormalTexture.wrapT = THREE.RepeatWrapping;
   argileSpecularTexture.wrapS = argileSpecularTexture.wrapT = THREE.RepeatWrapping;
 
-  // Ajustable : sol très long => plus de répétitions sur X
-  // IMPORTANT : repeat cohérent pour map / normalMap / specularMap.
   const repeatX = 8;
-  const repeatY = 1;
+  const repeatY = 20;
   argileTexture.repeat.set(repeatX, repeatY);
   argileNormalTexture.repeat.set(repeatX, repeatY);
   argileSpecularTexture.repeat.set(repeatX, repeatY);
