@@ -52,6 +52,7 @@ function fillScene() {
 	window.scene.background = backgroundTexture;
 
     // Eléments visibles pour rapprocher la scène de l'image de référence.
+	createBackdropGlow();
 	createTable();
 	createContactShadows();
 	createDandelionGlow();
@@ -119,37 +120,95 @@ function addLeafSprite(leaf, texture, baseSize) {
 	window.scene.add( sprite );
 }
 
+function addTexturedSprite(texture, x, y, z, width, height, opacity, rotation) {
+	var material = new THREE.SpriteMaterial( {
+		map: texture,
+		color: 0xFFFFFF,
+		transparent: true,
+		opacity: opacity,
+		blending: THREE.AdditiveBlending,
+		depthWrite: false
+	} );
+
+	material.rotation = rotation;
+
+	var sprite = new THREE.Sprite( material );
+	sprite.position.set( x, y, z );
+	sprite.scale.set( width, height, 1 );
+	window.scene.add( sprite );
+}
+
 function createTable() {
-	var tableMaterial = new THREE.MeshPhongMaterial( {
-		color: 0x1A100D,
-		specular: 0x3C2921,
-		shininess: 14,
-		side: THREE.DoubleSide
+	var tableMaterial = new THREE.SpriteMaterial( {
+		map: createTableTexture(),
+		transparent: true,
+		depthWrite: false
 	} );
-
-	var table = new THREE.Mesh( new THREE.PlaneGeometry( 820, 210 ), tableMaterial );
-	table.position.set( 0, -330, -86 );
+	var table = new THREE.Sprite( tableMaterial );
+	table.position.set( 0, -330, -88 );
+	table.scale.set( 820, 218, 1 );
 	window.scene.add( table );
+}
 
-	var glowMaterial = new THREE.MeshBasicMaterial( {
-		color: 0x594032,
+function createBackdropGlow() {
+	var material = new THREE.SpriteMaterial( {
+		map: createSoftCircleTexture(),
+		color: 0xD8B08A,
 		transparent: true,
-		opacity: 0.18,
-		side: THREE.DoubleSide
+		opacity: 0.16,
+		blending: THREE.AdditiveBlending,
+		depthWrite: false
 	} );
-	var glow = new THREE.Mesh( new THREE.PlaneGeometry( 720, 34 ), glowMaterial );
-	glow.position.set( -20, -265, -84 );
+
+	var glow = new THREE.Sprite( material );
+	glow.position.set( -48, -8, -130 );
+	glow.scale.set( 520, 520, 1 );
 	window.scene.add( glow );
+}
 
-	var edgeMaterial = new THREE.MeshBasicMaterial( {
-		color: 0x6B4936,
-		transparent: true,
-		opacity: 0.5,
-		side: THREE.DoubleSide
-	} );
-	var edge = new THREE.Mesh( new THREE.PlaneGeometry( 820, 4 ), edgeMaterial );
-	edge.position.set( 0, -226, -80 );
-	window.scene.add( edge );
+function createTableTexture() {
+	var canvas = document.createElement( 'canvas' );
+	canvas.width = 512;
+	canvas.height = 160;
+
+	var context = canvas.getContext( '2d' );
+
+	var tableGradient = context.createLinearGradient( 0, 0, 0, 160 );
+	tableGradient.addColorStop( 0, 'rgba(74,45,30,0.95)' );
+	tableGradient.addColorStop( 0.08, 'rgba(31,19,15,0.96)' );
+	tableGradient.addColorStop( 0.55, 'rgba(18,11,9,0.98)' );
+	tableGradient.addColorStop( 1, 'rgba(8,5,4,0.98)' );
+	context.fillStyle = tableGradient;
+	context.fillRect( 0, 0, 512, 160 );
+
+	var rimGradient = context.createLinearGradient( 0, 0, 512, 0 );
+	rimGradient.addColorStop( 0, 'rgba(65,38,27,0.1)' );
+	rimGradient.addColorStop( 0.22, 'rgba(125,83,58,0.52)' );
+	rimGradient.addColorStop( 0.5, 'rgba(171,112,75,0.42)' );
+	rimGradient.addColorStop( 0.78, 'rgba(92,56,38,0.36)' );
+	rimGradient.addColorStop( 1, 'rgba(34,20,14,0.08)' );
+	context.fillStyle = rimGradient;
+	context.fillRect( 0, 0, 512, 4 );
+
+	context.globalAlpha = 0.06;
+	for (var i = 0; i < 18; i++) {
+		var y = 22 + i * 7;
+		var shade = i % 4 === 0 ? 175 : 70;
+		context.fillStyle = 'rgb(' + shade + ',' + Math.floor(shade * 0.7) + ',' + Math.floor(shade * 0.48) + ')';
+		context.fillRect( 0, y, 512, 1 );
+	}
+	context.globalAlpha = 1;
+
+	var vignette = context.createRadialGradient( 256, 12, 0, 256, 100, 330 );
+	vignette.addColorStop( 0, 'rgba(255,180,110,0.08)' );
+	vignette.addColorStop( 0.5, 'rgba(0,0,0,0)' );
+	vignette.addColorStop( 1, 'rgba(0,0,0,0.3)' );
+	context.fillStyle = vignette;
+	context.fillRect( 0, 0, 512, 160 );
+
+	var texture = new THREE.CanvasTexture( canvas );
+	texture.colorSpace = THREE.SRGBColorSpace;
+	return texture;
 }
 
 function createSoftCircleTexture() {
@@ -199,6 +258,43 @@ function createVerticalHighlightTexture() {
 	return texture;
 }
 
+function createWaterTexture() {
+	var canvas = document.createElement( 'canvas' );
+	canvas.width = 160;
+	canvas.height = 64;
+
+	var context = canvas.getContext( '2d' );
+	var gradient = context.createRadialGradient( 80, 32, 4, 80, 32, 74 );
+	gradient.addColorStop( 0, 'rgba(230,255,255,0.38)' );
+	gradient.addColorStop( 0.45, 'rgba(125,190,205,0.24)' );
+	gradient.addColorStop( 1, 'rgba(40,75,88,0)' );
+
+	context.fillStyle = gradient;
+	context.beginPath();
+	context.ellipse( 80, 32, 70, 22, 0, 0, Math.PI * 2 );
+	context.fill();
+
+	context.strokeStyle = 'rgba(235,255,255,0.34)';
+	context.lineWidth = 2;
+	context.beginPath();
+	context.ellipse( 80, 31, 62, 18, 0, 0, Math.PI * 2 );
+	context.stroke();
+
+	var shine = context.createLinearGradient( 20, 0, 140, 0 );
+	shine.addColorStop( 0, 'rgba(255,255,255,0)' );
+	shine.addColorStop( 0.46, 'rgba(255,255,255,0.25)' );
+	shine.addColorStop( 0.58, 'rgba(255,255,255,0.08)' );
+	shine.addColorStop( 1, 'rgba(255,255,255,0)' );
+	context.fillStyle = shine;
+	context.beginPath();
+	context.ellipse( 76, 27, 48, 8, -0.06, 0, Math.PI * 2 );
+	context.fill();
+
+	var texture = new THREE.CanvasTexture( canvas );
+	texture.colorSpace = THREE.SRGBColorSpace;
+	return texture;
+}
+
 function createContactShadows() {
 	var shadowMaterial = new THREE.MeshBasicMaterial( {
 		map: createSoftCircleTexture(),
@@ -209,9 +305,15 @@ function createContactShadows() {
 	} );
 
 	function addShadow(x, y, scaleX, scaleY, opacity) {
-		var shadow = new THREE.Mesh( new THREE.PlaneGeometry( 1, 1 ), shadowMaterial.clone() );
+		var shadow = new THREE.Sprite( new THREE.SpriteMaterial( {
+			map: shadowMaterial.map,
+			color: 0x000000,
+			transparent: true,
+			opacity: opacity,
+			depthWrite: false
+		} ) );
 		shadow.material.opacity = opacity;
-		shadow.position.set( x, y, -74 );
+		shadow.position.set( x, y, -72 );
 		shadow.scale.set( scaleX, scaleY, 1 );
 		window.scene.add( shadow );
 	}
@@ -299,25 +401,9 @@ function createBottle(){
 
     window.scene.add(bottle);
 
-	var highlightMaterial = new THREE.MeshBasicMaterial( {
-		map: createVerticalHighlightTexture(),
-		color: 0xFFFFFF,
-		transparent: true,
-		opacity: 0.16,
-		blending: THREE.AdditiveBlending,
-		depthWrite: false
-	} );
-
-	var highlight = new THREE.Mesh( new THREE.PlaneGeometry( 12, 172 ), highlightMaterial );
-	highlight.position.set( 20, -112, 18 );
-	highlight.rotation.z = -0.04;
-	window.scene.add( highlight );
-
-	var rim = new THREE.Mesh( new THREE.PlaneGeometry( 4, 188 ), highlightMaterial.clone() );
-	rim.material.opacity = 0.1;
-	rim.position.set( 48, -128, 10 );
-	rim.rotation.z = -0.05;
-	window.scene.add( rim );
+	var highlightTexture = createVerticalHighlightTexture();
+	addTexturedSprite( highlightTexture, 20, -112, 18, 18, 172, 0.16, -0.04 );
+	addTexturedSprite( highlightTexture, 48, -128, 10, 8, 188, 0.1, -0.05 );
 }
 
 
@@ -465,6 +551,31 @@ function createVase() {
 	vase.scale.set( 0.78, 0.78, 0.78 );
 	window.scene.add( vase );
 
+	var waterMaterial = new THREE.SpriteMaterial( {
+		map: createWaterTexture(),
+		color: 0xB9E3EE,
+		transparent: true,
+		opacity: 0.36,
+		depthWrite: false
+	} );
+	var water = new THREE.Sprite( waterMaterial );
+	water.position.set( -36, -265, 38 );
+	water.scale.set( 54, 18, 1 );
+	window.scene.add( water );
+
+	var innerGlowMaterial = new THREE.SpriteMaterial( {
+		map: createSoftCircleTexture(),
+		color: 0xBCEBFF,
+		transparent: true,
+		opacity: 0.07,
+		blending: THREE.AdditiveBlending,
+		depthWrite: false
+	} );
+	var innerGlow = new THREE.Sprite( innerGlowMaterial );
+	innerGlow.position.set( -36, -268, 30 );
+	innerGlow.scale.set( 84, 92, 1 );
+	window.scene.add( innerGlow );
+
 	var highlightMaterial = new THREE.MeshBasicMaterial( {
 		color: 0xFFFFFF,
 		transparent: true,
@@ -493,25 +604,21 @@ function createVase() {
 	neckRing.position.set( -36, -210, 22 );
 	window.scene.add( neckRing );
 
-	var leftShine = new THREE.Mesh( new THREE.PlaneGeometry( 4, 58 ), highlightMaterial );
-	leftShine.position.set( -54, -258, 52 );
-	leftShine.rotation.z = -0.12;
-	window.scene.add( leftShine );
+	addTexturedSprite( createVerticalHighlightTexture(), -54, -258, 52, 10, 58, 0.2, -0.12 );
 
 }
 
 function init() {
-	var canvasWidth = 704;
-	var canvasHeight = 1000;
+	var canvasSize = getCanvasSize();
 
 	// Caméra en perspective : angle de vue, ratio largeur/hauteur, plans proche/lointain.
-	camera = new THREE.PerspectiveCamera( 45, canvasWidth/ canvasHeight, 100, 20000 );
+	camera = new THREE.PerspectiveCamera( 45, canvasSize.width / canvasSize.height, 100, 20000 );
 	camera.position.set( 0, -54, 720);
 
 	// Renderer WebGL : il crée le canvas et dessine la scène dedans.
 	renderer = new THREE.WebGLRenderer( { antialias: true } );
 	renderer.setPixelRatio( Math.min( window.devicePixelRatio, 2 ) );
-	renderer.setSize( canvasWidth, canvasHeight );
+	renderer.setSize( canvasSize.width, canvasSize.height, false );
 	renderer.setClearColor( 0xAAAAAA, 1.0 );
 	renderer.outputColorSpace = THREE.SRGBColorSpace;
 	renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -522,12 +629,46 @@ function init() {
 	cameraControls.target.set(0, -72, 0);
 	cameraControls.enableRotate = true;
 	cameraControls.enablePan = false;
+	cameraControls.enableDamping = true;
+	cameraControls.dampingFactor = 0.06;
 	cameraControls.minDistance = 620;
 	cameraControls.maxDistance = 840;
+	cameraControls.minAzimuthAngle = -0.62;
+	cameraControls.maxAzimuthAngle = 0.62;
 	cameraControls.minPolarAngle = Math.PI / 2 - 0.7;
 	cameraControls.maxPolarAngle = Math.PI / 2 + 0.7;
 	cameraControls.rotateSpeed = 0.65;
 
+}
+
+function getCanvasSize() {
+	var container = document.getElementById( 'webGL' );
+	var width = container ? container.clientWidth : 704;
+	var height = container ? container.clientHeight : 1000;
+
+	return {
+		width: width || 704,
+		height: height || 1000
+	};
+}
+
+function resizeRendererToDisplaySize() {
+	if (!renderer || !camera) {
+		return;
+	}
+
+	var canvasSize = getCanvasSize();
+	var pixelRatio = Math.min( window.devicePixelRatio || 1, 2 );
+	var canvas = renderer.domElement;
+	var expectedWidth = Math.floor( canvasSize.width * pixelRatio );
+	var expectedHeight = Math.floor( canvasSize.height * pixelRatio );
+
+	if (canvas.width !== expectedWidth || canvas.height !== expectedHeight) {
+		renderer.setPixelRatio( pixelRatio );
+		renderer.setSize( canvasSize.width, canvasSize.height, false );
+		camera.aspect = canvasSize.width / canvasSize.height;
+		camera.updateProjectionMatrix();
+	}
 }
 
 function addToDOM() {
@@ -553,6 +694,7 @@ function animate() {
 function render() {
 	// Met à jour les contrôles caméra, puis dessine la scène courante.
 	var delta = clock.getDelta();
+	resizeRendererToDisplaySize();
 	cameraControls.update( delta );
 
 	renderer.render( window.scene, camera );
