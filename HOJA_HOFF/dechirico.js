@@ -77,7 +77,7 @@ function drawStatue() {
         child.receiveShadow = true;
       }
     });
-    object.scale.set(0.25, 0.25, 0.25);
+    object.scale.set(0.30, 0.60, 0.30);
     object.position.set(20, 0, 100);
     object.rotation.y = Math.PI;
     object.rotation.x = Math.PI / 2;
