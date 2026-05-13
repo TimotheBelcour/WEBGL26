@@ -647,8 +647,13 @@ function buildBuilding(cx, cz, mirrorX) {
 
     );
 
+    // Permet aux ombres d'apparaître correctement sur la fermeture du tunnel
+    backWall.castShadow = true;
+    backWall.receiveShadow = true;
+
     // On le place tout au fond (un peu avant la fin du tunnel)
-    backWall.position.set(ax, 8.0 / 2 + 0.2, -BD / 2 + 0.05);
+    // Décalage Z un peu plus grand pour éviter les auto-intersections / artefacts
+    backWall.position.set(ax, 8.0 / 2 + 0.2, -BD / 2 + 0.15);
     g.add(backWall);
 });
 
