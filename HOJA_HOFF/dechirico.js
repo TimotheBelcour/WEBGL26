@@ -11,6 +11,8 @@ var camera,
   clock = new THREE.Timer();
 window.scene = new THREE.Scene();
 
+var smokeParticles = [];
+
 const textureLoader = new THREE.TextureLoader();
 
 // Textures MUR + NORMAL MAP
@@ -424,6 +426,71 @@ function makeArchPanel(iW, iH) {
   return s;
 }
 
+/**
+ * Génère une texture de fumée radiale (dégradé blanc vers transparent)
+ */
+function createSmokeTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const context = canvas.getContext('2d');
+  
+  const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, 'rgba(200, 200, 200, 1)'); // Centre opaque
+  gradient.addColorStop(1, 'rgba(200, 200, 200, 0)'); // Bords transparents
+  
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(canvas);
+}
+
+const smokeTexture = createSmokeTexture();
+
+/**
+ * Génère un système de particules de fumée (Sprites)
+ * @param {*} x Coordonnée X de la base de la fumée
+ * @param {*} y Coordonnée Y de la base de la fumée (sommet de la cheminée)
+ * @param {*} z Coordonnée Z de la base de la fumée
+ */
+function drawSmoke(x, y, z) {
+  const smokeMaterial = new THREE.SpriteMaterial({
+    map: smokeTexture,
+    color: 0xeeeeee,
+    transparent: true,
+    opacity: 0.6,
+    depthWrite: false // Empêche les bugs d'affichage de transparence entre les sprites
+  });
+
+  // Création de 20 "boules" de fumée
+  for (let i = 0; i < 20; i++) {
+    const sprite = new THREE.Sprite(smokeMaterial);
+    
+    // Position aléatoire autour du point central
+    const startX = x + (Math.random() - 0.5) * 10;
+    const startY = y + Math.random() * 50;
+    const startZ = z + (Math.random() - 0.5) * 10;
+    
+    sprite.position.set(startX, startY, startZ);
+    
+    // Taille aléatoire
+    const size = Math.random() * 15 + 10;
+    sprite.scale.set(size, size, size);
+
+    // Données utilisées pour l'animation
+    sprite.userData = {
+      baseX: startX,
+      baseY: y, // On réinitialisera à la base (y) et non startY
+      baseZ: startZ,
+      speedY: Math.random() * 0.3 + 0.1, // Vitesse de montée
+      wobbleSpeed: Math.random() * 0.05, // Vitesse d'oscillation
+      angle: Math.random() * Math.PI * 2
+    };
+
+    window.scene.add(sprite);
+    smokeParticles.push(sprite); // Ajout au tableau d'animation
+  }
+}
+
 // ---------------------------
 // Materials used by buildBuilding()
 // (required for dechirico.js to run)
@@ -784,8 +851,27 @@ function animate() {
   requestAnimationFrame(animate);
   render();
 }
+
 function render() {
   cameraControls.update(clock.getDelta());
+  
+  const time = Date.now() * 0.002;
+  
+  smokeParticles.forEach(sprite => {
+    sprite.position.y += sprite.userData.speedY;
+    
+    sprite.position.x += Math.sin(time + sprite.userData.angle) * 0.1;
+    
+    const heightDiff = sprite.position.y - sprite.userData.baseY;
+    sprite.material.opacity = Math.max(0, 0.6 - (heightDiff / 150));
+    sprite.scale.x = sprite.scale.y = 15 + (heightDiff * 0.2);
+
+    if (heightDiff > 100) {
+      sprite.position.set(sprite.userData.baseX, sprite.userData.baseY, sprite.userData.baseZ);
+      sprite.material.opacity = 0.6;
+    }
+  });
+
   renderer.render(window.scene, camera);
 }
 
@@ -800,7 +886,8 @@ drawPlatform();
 drawHouse(-95, 0, -140, 65, 24, 16, 8, 145, 3, 0.15);
 drawHouse(-50, 0, -450, 50, 20, 12, 6, 200, 4, 0.20);
 drawCheminee(50, 40, 200, -80, 0, -280);
-drawCheminee(50, 50, 8, -80, 200, -280)
+drawCheminee(50, 50, 8, -80, 200, -280);
+drawSmoke(-80, 210, -280);
 drawDoor(0, 0, 10, 10, 20);
 drawLowWall();
 drawStatue();
