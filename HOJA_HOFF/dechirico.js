@@ -86,7 +86,7 @@ function drawStatue() {
   });
 }
 
-function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
+function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation, nbrVolets, espacementVolets) {
   const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
   const material = new THREE.MeshPhongMaterial({ color: 0xf0e4c5 });
   const house = new THREE.Mesh(box, material);
@@ -99,6 +99,7 @@ function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
   const roof = drawRoof(longeur, largeur, hauteurToit, hauteur);
   house.add(roof);
 
+  // Porte
   const door = drawDoor(
     -longeur / 2,
     -hauteur / 2,
@@ -107,6 +108,18 @@ function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
     hauteur * 0.75,
   );
   house.add(door);
+
+  const largeurFenetreTotale = longeur * 0.5;
+  const hauteurFenetre = hauteur * 0.35;
+
+  const windowsGroupFront = drawWindows(0, 0, largeurFenetreTotale, hauteurFenetre, nbrVolets, espacementVolets);
+  windowsGroupFront.position.z = largeur / 2 + 0.1;
+  house.add(windowsGroupFront);
+
+  const windowsGroupBack = drawWindows(0, 0, largeurFenetreTotale, hauteurFenetre, nbrVolets, espacementVolets);
+  windowsGroupBack.position.z = -largeur / 2 - 0.1;
+  windowsGroupBack.rotation.y = Math.PI; 
+  house.add(windowsGroupBack);
 
   house.rotation.y = (rotation * Math.PI) / 180;
   window.scene.add(house);
@@ -126,7 +139,48 @@ function test(x, y, z, largeur, hauteur) {
 }
 
 
-//function drawWindows()
+/**
+ * Crée une fenêtre simple pour la maison en utilisant la fonction drawDoor
+ * @param {*} x coordonnée x du centre de la fenêtre
+ * @param {*} y coordonnée y du sol de la fenêtre
+ * @param {*} longeur largeur totale de la fenêtre
+ * @param {*} hauteur hauteur de la fenêtre
+ * @param {*} nbr nombre de volets (ex: 2 pour une fenêtre à 2 volets)
+ * @param {*} espacement espacement entre les volets (ex: 0.1 pour 10% de la largeur de la fenêtre)
+ * @returns {THREE.Group} Le groupe contenant la fenêtre
+ */
+function drawWindows(x, y, longeur, hauteur, nbr, espacement) {
+  const windowGroup = new THREE.Group();
+
+  // L'espacement est calculé par rapport à la longueur totale (0.1 = 10%)
+  const espaceAbsolu = longeur * espacement;
+  
+  // Calcul de la largeur restante pour les volets eux-mêmes
+  const largeurUtile = longeur - (nbr - 1) * espaceAbsolu;
+  const largeurVolet = largeurUtile / nbr;
+
+  // Calcul du point de départ (gauche de la fenêtre) pour la centrer sur 'x'
+  const startX = x - longeur / 2 + largeurVolet / 2;
+
+  for (let i = 0; i < nbr; i++) {
+    const posX = startX + i * (largeurVolet + espaceAbsolu);
+    
+    // On appelle drawDoor pour créer chaque volet. On passe z=0 car on est en 2D sur la façade.
+    const volet = drawDoor(posX, y, 0, largeurVolet, hauteur);
+    
+    // TRÈS IMPORTANT : drawDoor tourne l'objet de 90° par défaut.
+    // On réinitialise la rotation pour que les volets forment une fenêtre bien plate (face à nous).
+    volet.rotation.y = 0;
+    
+    // On active les ombres pour plus de réalisme
+    volet.castShadow = true;
+    volet.receiveShadow = true;
+
+    windowGroup.add(volet);
+  }
+
+  return windowGroup;
+}
 
 /**
  * Crée une porte simple pour la maison
@@ -135,7 +189,7 @@ function test(x, y, z, largeur, hauteur) {
  * @param {*} z coordonnée z du centre de la porte (devrait être positionnée juste devant la façade de la maison)
  * @param {*} largeur largeur de la porte
  * @param {*} hauteur hauteur de la porte
- * @returns
+ * @returns {THREE.Mesh} La porte créée
  */
 function drawDoor(x, y, z, largeur, hauteur) {
   const box = new THREE.BoxGeometry(largeur, hauteur, 1); // Largeur, hauteur, profondeur de la porte
@@ -655,7 +709,6 @@ function buildBuilding(cx, cz, mirrorX) {
 function fillScene() {
   drawStatue();
   drawPlatform();
-  drawHouse(0, 50, 0, 50, 20, 14);
   drawLowWall();
   const leftB = buildBuilding(-100, 190, false);
   const rightB = buildBuilding(100, 190, true);
@@ -744,8 +797,8 @@ init();
 fillScene();
 drawStatue();
 drawPlatform();
-drawHouse(-95, 0, -140, 65, 24, 16, 8, 145);
-drawHouse(-50, 0, -450, 50, 20, 12, 6, 200);
+drawHouse(-95, 0, -140, 65, 24, 16, 8, 145, 3, 0.15);
+drawHouse(-50, 0, -450, 50, 20, 12, 6, 200, 4, 0.20);
 drawCheminee(50, 40, 200, -80, 0, -280);
 drawCheminee(50, 50, 8, -80, 200, -280)
 drawDoor(0, 0, 10, 10, 20);
