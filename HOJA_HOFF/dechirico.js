@@ -809,6 +809,7 @@ function init() {
   dirLight.position.set(240, 90, -90); 
   dirLight.castShadow = true;
 
+
   dirLight.shadow.mapSize.width = 2048;
   dirLight.shadow.mapSize.height = 2048;
   
@@ -819,16 +820,21 @@ function init() {
   
   window.scene.add(dirLight);
 
+  window.scene.fog = new THREE.Fog(0xaaaaaa, 100, 1200);
   const gui = new GUI();
   const lightFolder = gui.addFolder('Éclairage De Chirico');
   
   lightFolder.add(dirLight.position, 'x', -500, 500).name('Position X (Soleil)');
   lightFolder.add(dirLight.position, 'y', 10, 300).name('Hauteur (Ombres)');
   lightFolder.add(dirLight.position, 'z', -500, 500).name('Position Z');
-  
   lightFolder.add(dirLight, 'intensity', 0, 3).name('Intensité');
   
   lightFolder.open();
+
+  const fogFolder = gui.addFolder('Brouillard');
+  fogFolder.add(window.scene.fog, 'near', 0, 1000).name('Début (Near)');
+  fogFolder.add(window.scene.fog, 'far', 300, 4000).name('Fin (Far)');
+  fogFolder.open();
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(canvasWidth, canvasHeight);
