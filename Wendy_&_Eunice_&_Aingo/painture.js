@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Water } from 'https://threejs.org/examples/jsm/objects/Water.js';
+import { Water } from '../lib/Water.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { addBoats, boatMaterials, boatObjects, buoyMesh } from './bateaux.js';
