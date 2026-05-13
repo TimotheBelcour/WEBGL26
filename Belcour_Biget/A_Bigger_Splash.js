@@ -9,20 +9,21 @@ function init() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x87ceeb); // Bleu ciel clair
 
-  // 2. Caméra (vue de face comme le tableau)
-  const camera = new THREE.PerspectiveCamera(
-    75,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    1000,
-  );
+  // On cible le rectangle blanc créé dans le HTML
+  const container = document.getElementById('webGL');
+
+  // 2. Caméra (adaptée à la taille du rectangle, plus à celle de l'écran entier)
+  const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
   camera.position.set(0, 5, 15);
   camera.lookAt(0, 5, 0);
 
   // 3. Renderer (le moteur de rendu)
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  document.body.appendChild(renderer.domElement);
+  renderer.setSize(container.clientWidth, container.clientHeight);
+    
+  // On met la 3D DANS le rectangle blanc, et plus à la fin du body
+  container.appendChild(renderer.domElement);
+
   // Activation des ombres
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;

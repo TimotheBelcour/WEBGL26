@@ -1,35 +1,170 @@
 <!DOCTYPE html>
-<html>
-	<head>
-		<meta charset="UTF-8">
-		<title>Exemple</title>
-		<style>
-			body { margin: 0; }
-			canvas { width: 100%; height: 100% }
-			.centre{text-align: center;}
-		</style>
-	</head>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>A Bigger Splash - Projet WebGL</title>
+    <style>
+        /* Couleurs inspirées de la peinture */
+        :root {
+            --bleu-ciel: #87CEEB;
+            --saumon: #E3A081;
+            --bleu-piscine: #3081A3;
+            --fond: #f8f9fa;
+            --texte: #333;
+        }
 
-	<body>
-		<!-- API importé du site de Three.js -->
-		<script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
-		<script type="importmap">
-			{
-				"imports": {
-					"three": "https://threejs.org/build/three.module.js",
-					"three/addons/": "https://threejs.org/examples/jsm/"
-				}
-			}
-		</script>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--fond);
+            color: var(--texte);
+        }
 
-		<!-- Un titre centré -->
-		<h1 class="centre"> A Bigger Splash de David Hockney</h1>
+        /* En-tête */
+        header {
+            text-align: center;
+            padding: 2rem;
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
 
-		<!-- Pour mettre le rendu Web GL centré -->
-		<div id="webGL" class="centre"></div>
+        h1 {
+            margin: 0 0 10px 0;
+            color: var(--bleu-piscine);
+        }
 
-		<!-- Mon script avec un chemin relatif -->
-		<script  type='module' src="A_Bigger_Splash.js"></script>
+        .subtitle {
+            color: #666;
+            font-style: italic;
+        }
 
-	</body>
+        /* Conteneur principal (Canvas + Image) */
+        .showcase-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 2rem;
+            padding: 0 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Zone WebGL */
+        #webGL-wrapper {
+            flex: 2; /* Prend plus de place */
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #webGL {
+            width: 100%;
+            height: 600px; /* Hauteur fixe pour le rendu */
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        /* Image de référence */
+        .reference-image {
+            flex: 1;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .reference-image img {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            display: block;
+        }
+
+        /* Section Technique */
+        .technical-section {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 2rem;
+            background: white;
+            border-left: 5px solid var(--saumon);
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            line-height: 1.6;
+        }
+
+        .technical-section h2 {
+            color: var(--bleu-piscine);
+            margin-top: 0;
+        }
+
+        .tech-category {
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-category strong {
+            color: var(--saumon);
+        }
+
+    </style>
+</head>
+<body>
+
+    <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://threejs.org/build/three.module.js",
+                "three/addons/": "https://threejs.org/examples/jsm/"
+            }
+        }
+    </script>
+
+    <header>
+        <h1>A Bigger Splash de David Hockney</h1>
+        <div class="subtitle">Reproduction 3D interactive en WebGL - Projet Universitaire</div>
+    </header>
+
+    <div class="showcase-container">
+        <div id="webGL-wrapper">
+            <div id="webGL"></div>
+        </div>
+
+        <div class="reference-image">
+            <img src="Modern_Classics_David_Hockney_A_Bigger_Splash_1967.jpg" alt="A Bigger Splash - Peinture originale">
+        </div>
+    </div>
+
+	<div class="technical-section">
+        <h2>Aspects techniques du projet</h2>
+        
+        <div class="tech-category">
+            <strong>Architecture et Caméra :</strong> Rendu effectué via <code>THREE.WebGLRenderer</code> avec l'option antialias activée pour lisser les contours géométriques. La scène utilise une <code>PerspectiveCamera</code> positionnée stratégiquement de face (position: 0, 5, 15) pour recréer le point de vue plat et iconique de l'œuvre originale. Le module <code>OrbitControls</code> a été implémenté pour permettre à l'utilisateur d'explorer la scène librement.
+        </div>
+
+        <div class="tech-category">
+            <strong>Modélisation et Géométrie :</strong> L'architecture de la maison, la piscine et le plongeoir exploitent les primitives géométriques natives (<code>BoxGeometry</code>, <code>PlaneGeometry</code>). Les palmiers sont construits via une approche modulaire combinant <code>CylinderGeometry</code> et <code>ConeGeometry</code>, instanciés puis clonés (<code>.clone()</code>) pour optimiser les performances. La végétation (herbe) bénéficie d'une génération procédurale : une boucle itérative crée des centaines de brins d'herbe avec des modulations aléatoires (<code>Math.random()</code>) appliquées sur leur position, leur échelle verticale et leur inclinaison, offrant un rendu organique.
+        </div>
+
+        <div class="tech-category">
+            <strong>Matériaux et Couleurs :</strong> La palette Pop Art californienne de David Hockney est reproduite fidèlement en utilisant des <code>MeshBasicMaterial</code>. Les teintes ont été extraites avec précision (ex: saumon 0xE3A081, bleu piscine 0x3081A3, jaune vif 0xF1C40F) pour correspondre à l'aplat de couleur caractéristique de la toile.
+        </div>
+
+        <div class="tech-category">
+            <strong>Transparence et Système de Particules (Sprite) :</strong> La scène gère la transparence à deux niveaux. Les baies vitrées de la maison utilisent un matériau avec l'attribut <code>transparent: true</code> et une opacité réduite pour simuler le verre. L'éclaboussure centrale ("The Splash") est rendue via un <code>THREE.Sprite</code>, garantissant que l'image fait toujours face à la caméra. Une texture PNG est appliquée avec un <code>alphaTest: 0.5</code>, permettant une découpe nette des pixels transparents sans générer d'artefacts de profondeur (z-fighting) avec la surface de l'eau.
+        </div>
+
+        <div class="tech-category" id="lumiere-section" style="display: none;">
+            <strong>Éclairage et Ombres :</strong> <i>(Texte à venir une fois codé)</i>
+        </div>
+        
+        <div class="tech-category" id="gui-section" style="display: none;">
+            <strong>Interaction (GUI) :</strong> <i>(Texte à venir une fois codé)</i>
+        </div>
+    </div>
+
+    <script type="module" src="A_Bigger_Splash.js"></script>
+
+</body>
 </html>
