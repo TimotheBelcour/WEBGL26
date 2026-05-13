@@ -140,7 +140,7 @@ function init() {
   windowGroup.add(glass);
 
   // 2. Le Matériau du cadre (Blanc)
-  const frameMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const frameMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
 
   // 3. Les bordures Horizontales (Haut et Bas)
   const horizontalGeo = new THREE.BoxGeometry(12, 0.15, 0.15); // Un peu plus large que la vitre (6.2)
@@ -346,6 +346,23 @@ function init() {
   splash.position.set(2, 1, 9); // Juste au bout du plongeoir
   scene.add(splash);
 
+  // --- MENU GUI INTERACTIF ---
+  // On utilise "dat" qui a été importé tout en haut du fichier
+  const gui = new dat.GUI();
+
+  // Dossier pour régler la lumière de base
+  const ambientFolder = gui.addFolder('Lumière Ambiante');
+  ambientFolder.add(ambientLight, 'intensity', 0, 3).name('Intensité').step(0.1);
+  ambientFolder.open();
+
+  // Dossier pour régler le Soleil et les Ombres
+  const sunFolder = gui.addFolder('Soleil (Ombres)');
+  sunFolder.add(sunLight, 'intensity', 0, 3).name('Intensité').step(0.1);
+  sunFolder.add(sunLight.position, 'x', -20, 20).name('Position X');
+  sunFolder.add(sunLight.position, 'y', 5, 30).name('Hauteur Y');
+  sunFolder.add(sunLight.position, 'z', -20, 20).name('Position Z');
+  sunFolder.open();
+  
   // --- BOUCLE D'ANIMATION ---
   function animate() {
     requestAnimationFrame(animate);

@@ -155,12 +155,12 @@
             <strong>Transparence et Système de Particules (Sprite) :</strong> La scène gère la transparence à deux niveaux. Les baies vitrées de la maison utilisent un matériau avec l'attribut <code>transparent: true</code> et une opacité réduite pour simuler le verre. L'éclaboussure centrale ("The Splash") est rendue via un <code>THREE.Sprite</code>, garantissant que l'image fait toujours face à la caméra. Une texture PNG est appliquée avec un <code>alphaTest: 0.5</code>, permettant une découpe nette des pixels transparents sans générer d'artefacts de profondeur (z-fighting) avec la surface de l'eau.
         </div>
 
-        <div class="tech-category" id="lumiere-section" style="display: none;">
-            <strong>Éclairage et Ombres :</strong> <i>(Texte à venir une fois codé)</i>
+		<div class="tech-category">
+            <strong>Éclairage et Ombres :</strong> Le réalisme de la scène repose sur un système d'éclairage double. Une <code>AmbientLight</code> assure une luminosité de base constante, tandis qu'une <code>DirectionalLight</code> simule le soleil californien. Le moteur de rendu a été configuré avec <code>shadowMap.enabled = true</code> et utilise le type <code>PCFSoftShadowMap</code> pour obtenir des ombres aux bordures adoucies. Chaque objet majeur (maison, toit, palmiers, chaise) est paramétré pour projeter des ombres (<code>castShadow</code>) sur le sol et la piscine (<code>receiveShadow</code>). La résolution de la carte d'ombres a été fixée à 2048x2048 pixels pour garantir une précision optimale des silhouettes projetées.
         </div>
         
-        <div class="tech-category" id="gui-section" style="display: none;">
-            <strong>Interaction (GUI) :</strong> <i>(Texte à venir une fois codé)</i>
+        <div class="tech-category">
+            <strong>Interaction (GUI) :</strong> L'interface de contrôle a été développée avec la bibliothèque <code>dat.gui</code>. Elle offre une manipulation en temps réel des paramètres physiques de la scène. L'utilisateur peut ajuster l'intensité de la lumière ambiante ainsi que la puissance et la position tridimensionnelle (X, Y, Z) du soleil. Cette interactivité permet non seulement de passer d'une ambiance de plein midi (fidèle à Hockney) à un éclairage de fin de journée, mais sert également d'outil de débogage pour observer la réaction des matériaux <code>MeshLambertMaterial</code> aux sources lumineuses dynamiques.
         </div>
     </div>
 
