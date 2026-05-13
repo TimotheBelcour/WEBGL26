@@ -79,12 +79,12 @@ function drawTable() {
     var Textureloader = new THREE.TextureLoader();
     var material = new THREE.MeshPhongMaterial({ map: Textureloader.load('./assets/wood.jpg') });
 
-    var table = new THREE.Mesh(new THREE.BoxGeometry(600, 30, 600), material);
-    table.position.set(0, 205, 500);
+    var table = new THREE.Mesh(new THREE.BoxGeometry(1200, 30, 600), material);
+    table.position.set(200, 205, 500);
     table.receiveShadow = true;
     tableGroup.add(table);
 
-    [[-280,40,220],[280,40,220],[-280,40,780],[280,40,780]].forEach(pos => {
+    [[-280,40,220],[680,40,220],[-280,40,780],[680,40,780]].forEach(pos => {
         var leg = new THREE.Mesh(new THREE.BoxGeometry(40, 300, 40), material);
         leg.position.set(...pos);
         tableGroup.add(leg);
