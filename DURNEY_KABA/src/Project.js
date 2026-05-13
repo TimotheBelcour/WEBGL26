@@ -30,10 +30,10 @@ var ground = true;
 function fillScene() {
 
 	// Lumières chaudes et latérales, proches de la photo de référence.
-	window.scene.add( new THREE.HemisphereLight( 0x8F887C, 0x130B08, 0.36 ) );
-	window.scene.add( new THREE.AmbientLight( 0x241A16, 0.22 ) );
+	window.scene.add( new THREE.HemisphereLight( 0xB8A48F, 0x120806, 0.28 ) );
+	window.scene.add( new THREE.AmbientLight( 0x1E1411, 0.16 ) );
 
-	var light = new THREE.DirectionalLight( 0xFFF0D8, 1.15 );
+	var light = new THREE.DirectionalLight( 0xFFF0D8, 1.35 );
 	light.position.set( -740, 520, 900 );
 	window.scene.add( light );
 
@@ -41,20 +41,25 @@ function fillScene() {
 	light.position.set( 420, -180, 700 );
 	window.scene.add( light );
 
-	light = new THREE.PointLight( 0xFFB56A, 0.5, 700 );
+	light = new THREE.PointLight( 0xFFB56A, 0.62, 760 );
 	light.position.set( -280, -100, 280 );
 	window.scene.add( light );
 
-    // Fond de scène : on utilise l'image disponible dans assets.
-    // Cela remplace l'ancienne skybox, car les six images de skybox n'existent pas.
-	var backgroundTexture = new THREE.TextureLoader().load('../assets/background.jpg');
-	backgroundTexture.colorSpace = THREE.SRGBColorSpace;
-	window.scene.background = backgroundTexture;
+	light = new THREE.PointLight( 0x9FC8FF, 0.16, 520 );
+	light.position.set( 250, -42, 180 );
+	window.scene.add( light );
+
+	// Fond studio généré : on évite de plaquer la photo entière, sinon les objets
+	// apparaissent en double et le rendu devient un collage.
+	window.scene.background = createPhotographicBackdropTexture();
+	window.scene.environment = createStudioEnvironmentTexture();
 
     // Eléments visibles pour rapprocher la scène de l'image de référence.
 	createBackdropGlow();
 	createTable();
+	createTableReflections();
 	createContactShadows();
+	createAtmosphericDust();
 	createDandelionGlow();
     createBottle();
 	createVase();
@@ -65,29 +70,25 @@ function fillScene() {
 }
 
 function createLeaves() {
-    // La texture est dans assets depuis la réorganisation du dépôt.
-    var textureLoader = new THREE.TextureLoader();
-    var texture = textureLoader.load('../assets/feuille.png');
-	texture.colorSpace = THREE.SRGBColorSpace;
+	var texture = createLeafTexture();
 
     // Positions inspirées de l'image de référence : feuilles groupées en haut de tige.
     var leaves = [
-        { x: -78, y:  52, z: 0, scaleX: 0.48, scaleY: 0.58, rotation:  1.05, color: 0xFFC18A },
-        { x: -36, y: 116, z: 2, scaleX: 0.39, scaleY: 0.64, rotation:  0.08, color: 0xFFD08A },
-        { x:  22, y: 112, z: 1, scaleX: 0.42, scaleY: 0.58, rotation: -0.45, color: 0xFF9A76 },
-        { x:  90, y:  45, z: 0, scaleX: 0.49, scaleY: 0.52, rotation: -1.20, color: 0xFF7562 },
-        { x: -34, y:   4, z: 3, scaleX: 0.54, scaleY: 0.50, rotation:  1.34, color: 0xFF925E },
-        { x:  34, y: -20, z: 2, scaleX: 0.49, scaleY: 0.55, rotation: -0.86, color: 0xFF6F62 }
+        { x: -72, y:  42, z: 8, scaleX: 0.36, scaleY: 0.58, rotation:  1.02, color: 0xC94B22 },
+        { x: -32, y: 106, z: 9, scaleX: 0.30, scaleY: 0.62, rotation:  0.08, color: 0xD98629 },
+        { x:  22, y: 106, z: 9, scaleX: 0.31, scaleY: 0.58, rotation: -0.42, color: 0xC9351F },
+        { x:  78, y:  42, z: 8, scaleX: 0.36, scaleY: 0.54, rotation: -1.12, color: 0xBC2B1F },
+        { x: -30, y:  -4, z: 10, scaleX: 0.39, scaleY: 0.50, rotation:  1.26, color: 0xD15E24 },
+        { x:  30, y: -24, z: 10, scaleX: 0.35, scaleY: 0.54, rotation: -0.80, color: 0xB93622 }
     ];
 
     for (var i = 0; i < leaves.length; i++) {
-		addLeafSprite( leaves[i], texture, 200 );
+		addLeafSprite( leaves[i], texture, 168 );
     }
 }
 
 function createFallenLeaves() {
-	var texture = new THREE.TextureLoader().load('../assets/feuille.png');
-	texture.colorSpace = THREE.SRGBColorSpace;
+	var texture = createLeafTexture();
 
 	var leaves = [
 		{ x: -158, y: -280, z: 14, scaleX: 0.32, scaleY: 0.23, rotation:  1.40, color: 0xFF8B72 },
@@ -98,15 +99,104 @@ function createFallenLeaves() {
 	];
 
 	for (var i = 0; i < leaves.length; i++) {
-		addLeafSprite( leaves[i], texture, 200 );
+		addLeafSprite( leaves[i], texture, 168 );
 	}
 }
 
+function createLeafTexture() {
+	var canvas = document.createElement( 'canvas' );
+	canvas.width = 256;
+	canvas.height = 256;
+
+	var context = canvas.getContext( '2d' );
+	context.translate( 128, 128 );
+
+	var leafGradient = context.createLinearGradient( -42, -104, 56, 94 );
+	leafGradient.addColorStop( 0, 'rgba(255,220,94,0.98)' );
+	leafGradient.addColorStop( 0.38, 'rgba(255,112,34,0.98)' );
+	leafGradient.addColorStop( 0.72, 'rgba(160,28,18,0.98)' );
+	leafGradient.addColorStop( 1, 'rgba(80,12,8,0.9)' );
+
+	context.beginPath();
+	context.moveTo( 0, -112 );
+	context.bezierCurveTo( 58, -72, 70, 22, 8, 112 );
+	context.bezierCurveTo( -66, 34, -60, -64, 0, -112 );
+	context.closePath();
+	context.fillStyle = leafGradient;
+	context.fill();
+
+	context.globalCompositeOperation = 'multiply';
+	var edgeGradient = context.createRadialGradient( 0, -6, 20, 0, 0, 118 );
+	edgeGradient.addColorStop( 0, 'rgba(255,255,255,0)' );
+	edgeGradient.addColorStop( 0.72, 'rgba(90,18,10,0.12)' );
+	edgeGradient.addColorStop( 1, 'rgba(40,0,0,0.42)' );
+	context.fillStyle = edgeGradient;
+	context.fill();
+	context.globalCompositeOperation = 'source-over';
+
+	context.strokeStyle = 'rgba(70,22,10,0.46)';
+	context.lineWidth = 2.4;
+	context.beginPath();
+	context.moveTo( 0, -96 );
+	context.quadraticCurveTo( 8, -12, 4, 96 );
+	context.stroke();
+
+	context.lineWidth = 1.15;
+	for (var i = 0; i < 20; i++) {
+		var t = i / 19;
+		var y = -78 + t * 154;
+		var side = i % 2 === 0 ? -1 : 1;
+		var width = Math.sin( t * Math.PI ) * 48;
+		var x = 2 + Math.sin( t * 2.4 ) * 3;
+		context.beginPath();
+		context.moveTo( x, y );
+		context.quadraticCurveTo(
+			x + side * width * 0.32,
+			y + 10,
+			x + side * width,
+			y + 18
+		);
+		context.stroke();
+	}
+
+	for (var speck = 0; speck < 160; speck++) {
+		var xNoise = seededNoise( speck + 1400 );
+		var yNoise = seededNoise( speck + 1500 );
+		var yPos = -82 + yNoise * 164;
+		var xLimit = Math.sin( ( yNoise ) * Math.PI ) * 42;
+		var xPos = ( xNoise * 2 - 1 ) * xLimit;
+		var alpha = 0.05 + seededNoise( speck + 1600 ) * 0.1;
+		context.fillStyle = 'rgba(255,220,110,' + alpha + ')';
+		context.fillRect( xPos, yPos, 1.2, 1.2 );
+	}
+
+	var texture = new THREE.CanvasTexture( canvas );
+	texture.colorSpace = THREE.SRGBColorSpace;
+	return texture;
+}
+
 function addLeafSprite(leaf, texture, baseSize) {
+	var shadowMaterial = new THREE.SpriteMaterial( {
+		map: texture,
+		color: 0x120806,
+		transparent: true,
+		opacity: 0.16,
+		alphaTest: 0.04,
+		depthWrite: false
+	} );
+
+	shadowMaterial.rotation = leaf.rotation;
+
+	var shadow = new THREE.Sprite( shadowMaterial );
+	shadow.position.set( leaf.x + 5, leaf.y - 7, leaf.z - 5 );
+	shadow.scale.set( baseSize * leaf.scaleX * 1.05, baseSize * leaf.scaleY * 1.05, 1 );
+	window.scene.add( shadow );
+
 	var material = new THREE.SpriteMaterial( {
 		map: texture,
 		color: leaf.color,
 		transparent: true,
+		opacity: 0.88,
 		alphaTest: 0.04,
 		depthWrite: false
 	} );
@@ -166,6 +256,123 @@ function createBackdropGlow() {
 	window.scene.add( glow );
 }
 
+function createPhotographicBackdropTexture() {
+	var canvas = document.createElement( 'canvas' );
+	canvas.width = 704;
+	canvas.height = 1000;
+
+	var context = canvas.getContext( '2d' );
+	var wall = context.createLinearGradient( 0, 0, canvas.width, canvas.height );
+	wall.addColorStop( 0, '#4f5652' );
+	wall.addColorStop( 0.28, '#362f2b' );
+	wall.addColorStop( 0.58, '#17100f' );
+	wall.addColorStop( 1, '#050302' );
+	context.fillStyle = wall;
+	context.fillRect( 0, 0, canvas.width, canvas.height );
+
+	var leftBloom = context.createRadialGradient( 154, 264, 12, 154, 264, 360 );
+	leftBloom.addColorStop( 0, 'rgba(205,215,200,0.62)' );
+	leftBloom.addColorStop( 0.38, 'rgba(130,128,112,0.22)' );
+	leftBloom.addColorStop( 1, 'rgba(0,0,0,0)' );
+	context.fillStyle = leftBloom;
+	context.fillRect( 0, 0, canvas.width, canvas.height );
+
+	var warmFalloff = context.createRadialGradient( 472, 380, 10, 472, 380, 390 );
+	warmFalloff.addColorStop( 0, 'rgba(128,66,48,0.36)' );
+	warmFalloff.addColorStop( 0.5, 'rgba(70,32,26,0.18)' );
+	warmFalloff.addColorStop( 1, 'rgba(0,0,0,0)' );
+	context.fillStyle = warmFalloff;
+	context.fillRect( 0, 0, canvas.width, canvas.height );
+
+	var vignette = context.createRadialGradient( 338, 390, 90, 338, 430, 620 );
+	vignette.addColorStop( 0, 'rgba(0,0,0,0)' );
+	vignette.addColorStop( 0.64, 'rgba(0,0,0,0.08)' );
+	vignette.addColorStop( 1, 'rgba(0,0,0,0.62)' );
+	context.fillStyle = vignette;
+	context.fillRect( 0, 0, canvas.width, canvas.height );
+
+	context.globalCompositeOperation = 'screen';
+	for (var smear = 0; smear < 38; smear++) {
+		var x = seededNoise( smear + 1020 ) * canvas.width;
+		var y = 70 + seededNoise( smear + 1030 ) * 560;
+		var radius = 36 + seededNoise( smear + 1040 ) * 110;
+		var opacity = 0.012 + seededNoise( smear + 1050 ) * 0.035;
+		var haze = context.createRadialGradient( x, y, 0, x, y, radius );
+		haze.addColorStop( 0, 'rgba(235,220,198,' + opacity + ')' );
+		haze.addColorStop( 1, 'rgba(235,220,198,0)' );
+		context.fillStyle = haze;
+		context.fillRect( x - radius, y - radius, radius * 2, radius * 2 );
+	}
+	context.globalCompositeOperation = 'source-over';
+
+	for (var grain = 0; grain < 9000; grain++) {
+		var value = 18 + Math.floor( seededNoise( grain + 1100 ) * 45 );
+		context.fillStyle = 'rgba(' + value + ',' + value + ',' + value + ',0.035)';
+		context.fillRect(
+			Math.floor( seededNoise( grain + 1200 ) * canvas.width ),
+			Math.floor( seededNoise( grain + 1300 ) * canvas.height ),
+			1,
+			1
+		);
+	}
+
+	var texture = new THREE.CanvasTexture( canvas );
+	texture.colorSpace = THREE.SRGBColorSpace;
+	return texture;
+}
+
+function createStudioEnvironmentTexture() {
+	var canvas = document.createElement( 'canvas' );
+	canvas.width = 1024;
+	canvas.height = 512;
+
+	var context = canvas.getContext( '2d' );
+	var vertical = context.createLinearGradient( 0, 0, 0, canvas.height );
+	vertical.addColorStop( 0, '#2c241f' );
+	vertical.addColorStop( 0.28, '#7d5d45' );
+	vertical.addColorStop( 0.52, '#241513' );
+	vertical.addColorStop( 1, '#060403' );
+	context.fillStyle = vertical;
+	context.fillRect( 0, 0, canvas.width, canvas.height );
+
+	var warmWindow = context.createRadialGradient( 210, 190, 12, 210, 190, 260 );
+	warmWindow.addColorStop( 0, 'rgba(255,223,178,0.95)' );
+	warmWindow.addColorStop( 0.32, 'rgba(224,141,84,0.42)' );
+	warmWindow.addColorStop( 1, 'rgba(0,0,0,0)' );
+	context.fillStyle = warmWindow;
+	context.fillRect( 0, 0, canvas.width, canvas.height );
+
+	var coolWindow = context.createRadialGradient( 845, 235, 8, 845, 235, 210 );
+	coolWindow.addColorStop( 0, 'rgba(190,218,255,0.42)' );
+	coolWindow.addColorStop( 0.35, 'rgba(86,121,172,0.18)' );
+	coolWindow.addColorStop( 1, 'rgba(0,0,0,0)' );
+	context.fillStyle = coolWindow;
+	context.fillRect( 0, 0, canvas.width, canvas.height );
+
+	context.globalAlpha = 0.28;
+	for (var i = 0; i < 7; i++) {
+		var x = 160 + i * 118;
+		var strip = context.createLinearGradient( x - 18, 0, x + 22, 0 );
+		strip.addColorStop( 0, 'rgba(255,255,255,0)' );
+		strip.addColorStop( 0.5, 'rgba(255,235,208,0.35)' );
+		strip.addColorStop( 1, 'rgba(255,255,255,0)' );
+		context.fillStyle = strip;
+		context.fillRect( x - 30, 58, 60, 310 );
+	}
+	context.globalAlpha = 1;
+
+	var texture = new THREE.CanvasTexture( canvas );
+	texture.colorSpace = THREE.SRGBColorSpace;
+	texture.mapping = THREE.EquirectangularReflectionMapping;
+	texture.needsUpdate = true;
+	return texture;
+}
+
+function seededNoise(index) {
+	var x = Math.sin( index * 127.1 + 17.31 ) * 43758.5453123;
+	return x - Math.floor( x );
+}
+
 function createTableTexture() {
 	var canvas = document.createElement( 'canvas' );
 	canvas.width = 512;
@@ -205,6 +412,40 @@ function createTableTexture() {
 	vignette.addColorStop( 1, 'rgba(0,0,0,0.3)' );
 	context.fillStyle = vignette;
 	context.fillRect( 0, 0, 512, 160 );
+
+	context.globalCompositeOperation = 'screen';
+	for (var scratch = 0; scratch < 44; scratch++) {
+		var scratchY = 12 + seededNoise( scratch + 90 ) * 128;
+		var scratchX = seededNoise( scratch + 130 ) * 512;
+		var scratchLength = 42 + seededNoise( scratch + 170 ) * 190;
+		context.globalAlpha = 0.025 + seededNoise( scratch + 210 ) * 0.05;
+		context.strokeStyle = 'rgb(255,205,154)';
+		context.lineWidth = 0.5 + seededNoise( scratch + 250 ) * 1.2;
+		context.beginPath();
+		context.moveTo( scratchX, scratchY );
+		context.bezierCurveTo(
+			scratchX + scratchLength * 0.28,
+			scratchY - 1.5 + seededNoise( scratch + 290 ) * 3,
+			scratchX + scratchLength * 0.72,
+			scratchY - 1.5 + seededNoise( scratch + 330 ) * 3,
+			scratchX + scratchLength,
+			scratchY + seededNoise( scratch + 370 ) * 2
+		);
+		context.stroke();
+	}
+	context.globalAlpha = 1;
+	context.globalCompositeOperation = 'source-over';
+
+	for (var dust = 0; dust < 900; dust++) {
+		var value = 38 + Math.floor( seededNoise( dust + 450 ) * 72 );
+		context.fillStyle = 'rgba(' + value + ',' + Math.floor( value * 0.72 ) + ',' + Math.floor( value * 0.5 ) + ',0.035)';
+		context.fillRect(
+			Math.floor( seededNoise( dust + 520 ) * 512 ),
+			Math.floor( seededNoise( dust + 610 ) * 160 ),
+			1,
+			1
+		);
+	}
 
 	var texture = new THREE.CanvasTexture( canvas );
 	texture.colorSpace = THREE.SRGBColorSpace;
@@ -295,6 +536,36 @@ function createWaterTexture() {
 	return texture;
 }
 
+function createSeedTuftTexture() {
+	var canvas = document.createElement( 'canvas' );
+	canvas.width = 96;
+	canvas.height = 96;
+
+	var context = canvas.getContext( '2d' );
+	var gradient = context.createRadialGradient( 48, 48, 0, 48, 48, 36 );
+	gradient.addColorStop( 0, 'rgba(255,255,245,0.72)' );
+	gradient.addColorStop( 0.22, 'rgba(255,248,222,0.34)' );
+	gradient.addColorStop( 1, 'rgba(255,255,255,0)' );
+	context.fillStyle = gradient;
+	context.fillRect( 0, 0, 96, 96 );
+
+	context.strokeStyle = 'rgba(255,250,230,0.46)';
+	context.lineWidth = 0.85;
+	for (var i = 0; i < 26; i++) {
+		var angle = i * 0.77 + seededNoise( i + 920 ) * 0.3;
+		var inner = 3 + seededNoise( i + 930 ) * 6;
+		var outer = 18 + seededNoise( i + 940 ) * 25;
+		context.beginPath();
+		context.moveTo( 48 + Math.cos( angle ) * inner, 48 + Math.sin( angle ) * inner );
+		context.lineTo( 48 + Math.cos( angle ) * outer, 48 + Math.sin( angle ) * outer );
+		context.stroke();
+	}
+
+	var texture = new THREE.CanvasTexture( canvas );
+	texture.colorSpace = THREE.SRGBColorSpace;
+	return texture;
+}
+
 function createContactShadows() {
 	var shadowMaterial = new THREE.MeshBasicMaterial( {
 		map: createSoftCircleTexture(),
@@ -325,46 +596,119 @@ function createContactShadows() {
 	addShadow( 176, -305, 86, 20, 0.2 );
 }
 
+function createTableReflections() {
+	var texture = createSoftCircleTexture();
+
+	function addReflection(x, y, z, scaleX, scaleY, color, opacity) {
+		var reflection = new THREE.Sprite( new THREE.SpriteMaterial( {
+			map: texture,
+			color: color,
+			transparent: true,
+			opacity: opacity,
+			blending: THREE.AdditiveBlending,
+			depthWrite: false
+		} ) );
+		reflection.position.set( x, y, z );
+		reflection.scale.set( scaleX, scaleY, 1 );
+		window.scene.add( reflection );
+	}
+
+	addReflection( -42, -305, -58, 118, 22, 0xFFC48E, 0.08 );
+	addReflection(  18, -304, -57, 136, 24, 0xE7F7FF, 0.055 );
+	addReflection(  86, -300, -58, 108, 18, 0xFF8D5F, 0.045 );
+	addReflection( -116, -291, -59, 82, 14, 0xFFD0A0, 0.04 );
+}
+
+function createAtmosphericDust() {
+	var texture = createSoftCircleTexture();
+
+	for (var i = 0; i < 54; i++) {
+		var dustMaterial = new THREE.SpriteMaterial( {
+			map: texture,
+			color: i % 3 === 0 ? 0xFFE0B5 : 0xFFF6DC,
+			transparent: true,
+			opacity: 0.014 + seededNoise( i + 700 ) * 0.04,
+			blending: THREE.AdditiveBlending,
+			depthWrite: false
+		} );
+
+		var dust = new THREE.Sprite( dustMaterial );
+		var sideBias = seededNoise( i + 710 ) < 0.64 ? -1 : 1;
+		dust.position.set(
+			sideBias * ( 105 + seededNoise( i + 720 ) * 235 ),
+			-248 + seededNoise( i + 730 ) * 410,
+			-42 + seededNoise( i + 740 ) * 112
+		);
+		var size = 2.6 + seededNoise( i + 750 ) * 9.5;
+		dust.scale.set( size, size, 1 );
+		window.scene.add( dust );
+	}
+}
+
 function createDandelionGlow() {
 	var material = new THREE.SpriteMaterial( {
 		map: createSoftCircleTexture(),
 		color: 0xFFF2BF,
 		transparent: true,
-		opacity: 0.28,
+		opacity: 0.12,
 		blending: THREE.AdditiveBlending,
 		depthWrite: false
 	} );
 
 	var glow = new THREE.Sprite( material );
 	glow.position.set( -104, -104, -46 );
-	glow.scale.set( 160, 160, 1 );
+	glow.scale.set( 138, 138, 1 );
 	window.scene.add( glow );
 }
 
 function createBranch() {
-    // Tige principale et petites ramifications, toutes faites avec des cylindres.
-    var material = new THREE.MeshPhongMaterial( {
-		color: 0x4A2A12,
-		specular: 0x1A0F08,
-		shininess: 18
+    var material = new THREE.MeshStandardMaterial( {
+		color: 0x5A2C12,
+		roughness: 0.86,
+		metalness: 0,
+		envMapIntensity: 0.18,
+		emissive: 0x160804,
+		emissiveIntensity: 0.12
 	} );
 
-    function addStem(length, radius, x, y, z, rotationZ) {
-        var geometry = new THREE.CylinderGeometry( radius, radius * 1.25, length, 12 );
-        var stem = new THREE.Mesh( geometry, material );
+	function addStemCurve(points, radius) {
+		var curve = new THREE.CatmullRomCurve3( points );
+		var geometry = new THREE.TubeGeometry( curve, 28, radius, 8, false );
+		var stem = new THREE.Mesh( geometry, material );
+		stem.castShadow = true;
+		window.scene.add( stem );
+	}
 
-        // Les cylindres sont verticaux par défaut ; rotationZ les incline dans le plan XY.
-        stem.position.set( x, y, z );
-        stem.rotation.z = rotationZ;
+	addStemCurve( [
+		new THREE.Vector3( -24, -178, -9 ),
+		new THREE.Vector3( -13, -70, -10 ),
+		new THREE.Vector3(  -6,  34, -11 ),
+		new THREE.Vector3(   2, 138, -12 )
+	], 1.9 );
 
-        window.scene.add( stem );
-    }
+	addStemCurve( [
+		new THREE.Vector3( -7, 58, -10 ),
+		new THREE.Vector3( -34, 66, -10 ),
+		new THREE.Vector3( -78, 56, -9 )
+	], 0.78 );
 
-    addStem( 230, 4, -20, -40, -4, -0.18 ); // tige principale
-    addStem(  55, 2, -40,  50, -3,  1.77 ); // branche vers la gauche
-    addStem(  70, 2,  32,  50, -3, -1.90 ); // branche vers la droite
-    addStem(  35, 2, -30, -20, -3,  0.78 ); // petite branche basse gauche
-    addStem(  50, 2,  10, -20, -3, -1.57 ); // petite branche basse droite
+	addStemCurve( [
+		new THREE.Vector3( 0, 52, -10 ),
+		new THREE.Vector3( 34, 56, -10 ),
+		new THREE.Vector3( 78, 40, -9 )
+	], 0.78 );
+
+	addStemCurve( [
+		new THREE.Vector3( -12, -28, -10 ),
+		new THREE.Vector3( -28, -18, -9 ),
+		new THREE.Vector3( -34, 0, -9 )
+	], 0.68 );
+
+	addStemCurve( [
+		new THREE.Vector3( -4, -20, -10 ),
+		new THREE.Vector3( 16, -20, -9 ),
+		new THREE.Vector3( 32, -26, -9 )
+	], 0.68 );
 }
 
 function createBottle(){
@@ -388,31 +732,66 @@ function createBottle(){
     var geometry = new THREE.LatheGeometry(points, 64);
 
     var material = new THREE.MeshPhysicalMaterial({
-        color: 0x070706,
-        roughness: 0.28,
+        color: 0x050403,
+        roughness: 0.18,
 		clearcoat: 0.9,
-		clearcoatRoughness: 0.2
+		clearcoatRoughness: 0.08,
+		ior: 1.52,
+		specularIntensity: 1.25,
+		specularColor: 0xFFD0A2,
+		envMapIntensity: 1.8
     });
 
     var bottle = new THREE.Mesh(geometry, material);
 
     // La bouteille est placée derrière la branche, comme dans la photo.
     bottle.position.set(8, -230, -28);
+	bottle.castShadow = true;
+	bottle.receiveShadow = true;
 
     window.scene.add(bottle);
 
 	var highlightTexture = createVerticalHighlightTexture();
-	addTexturedSprite( highlightTexture, 20, -112, 18, 18, 172, 0.16, -0.04 );
-	addTexturedSprite( highlightTexture, 48, -128, 10, 8, 188, 0.1, -0.05 );
-}
+	addTexturedSprite( highlightTexture, 18, -112, 18, 17, 174, 0.22, -0.04 );
+	addTexturedSprite( highlightTexture, 47, -126, 10, 7, 184, 0.13, -0.05 );
+	addTexturedSprite( highlightTexture, -13, -126, 12, 6, 148, 0.08, 0.08 );
 
+	var baseGlow = new THREE.Sprite( new THREE.SpriteMaterial( {
+		map: createSoftCircleTexture(),
+		color: 0xFFC084,
+		transparent: true,
+		opacity: 0.045,
+		blending: THREE.AdditiveBlending,
+		depthWrite: false
+	} ) );
+	baseGlow.position.set( 12, -222, 8 );
+	baseGlow.scale.set( 88, 28, 1 );
+	window.scene.add( baseGlow );
+}
 
 function createDandelion() {
     // Pissenlit simplifié : une tige fine et une boule d'aigrettes blanches.
-    var stemMaterial = new THREE.MeshPhongMaterial( { color: 0x4E3A1B } );
-    var seedMaterial = new THREE.MeshBasicMaterial( { color: 0xFFFBEA, transparent: true, opacity: 0.82 } );
-    var softSeedMaterial = new THREE.MeshBasicMaterial( { color: 0xFFF6D6, transparent: true, opacity: 0.42 } );
-    var centerMaterial = new THREE.MeshBasicMaterial( { color: 0xE0C98A } );
+    var stemMaterial = new THREE.MeshStandardMaterial( {
+		color: 0x4E3A1B,
+		roughness: 0.82,
+		envMapIntensity: 0.18
+	} );
+    var seedMaterial = new THREE.MeshBasicMaterial( { color: 0xFFFBEA, transparent: true, opacity: 0.42 } );
+    var softSeedMaterial = new THREE.MeshBasicMaterial( { color: 0xFFF6D6, transparent: true, opacity: 0.18, depthWrite: false } );
+    var centerMaterial = new THREE.MeshStandardMaterial( {
+		color: 0xD6BD74,
+		roughness: 0.74,
+		envMapIntensity: 0.2
+	} );
+	var tuftMaterial = new THREE.SpriteMaterial( {
+		map: createSeedTuftTexture(),
+		color: 0xFFF8DE,
+		transparent: true,
+		opacity: 0.24,
+		blending: THREE.AdditiveBlending,
+		depthWrite: false
+	} );
+	var filamentPositions = [];
 
     function addCylinderBetween(start, end, radius, material) {
         var direction = new THREE.Vector3().subVectors(end, start);
@@ -436,10 +815,10 @@ function createDandelion() {
     window.scene.add(centerMesh);
 
     // Répartition dense sur une sphère, moins régulière qu'une grille latitude/longitude.
-    var seedGeometry = new THREE.SphereGeometry(1.7, 8, 6);
-    var softSeedGeometry = new THREE.SphereGeometry(1.35, 8, 6);
+    var seedGeometry = new THREE.SphereGeometry(1.18, 8, 6);
+    var softSeedGeometry = new THREE.SphereGeometry(1.05, 8, 6);
     var goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    var seedCount = 310;
+    var seedCount = 270;
 
     for (var i = 0; i < seedCount; i++) {
         var y = 1 - (i / (seedCount - 1)) * 2;
@@ -452,29 +831,41 @@ function createDandelion() {
         ).normalize();
 
         // Longueurs volontairement irrégulières pour éviter un cercle trop parfait.
-        var length = 41 + (i % 13) * 2.1;
+        var length = 34 + seededNoise( i + 40 ) * 22 + (i % 7) * 1.2;
 
         // Plusieurs petits points dans l'épaisseur créent l'effet cotonneux du pissenlit.
         if (i % 2 === 0) {
             var innerSeed = new THREE.Mesh(softSeedGeometry, softSeedMaterial);
-            innerSeed.position.copy(center).add(direction.clone().multiplyScalar(18 + (i % 5) * 3));
+            innerSeed.position.copy(center).add(direction.clone().multiplyScalar(16 + (i % 5) * 3));
             window.scene.add(innerSeed);
         }
 
         if (i % 3 === 0) {
             var middleSeed = new THREE.Mesh(softSeedGeometry, softSeedMaterial);
-            middleSeed.position.copy(center).add(direction.clone().multiplyScalar(30 + (i % 4) * 4));
+            middleSeed.position.copy(center).add(direction.clone().multiplyScalar(27 + (i % 4) * 4));
             window.scene.add(middleSeed);
         }
 
         var start = center.clone().add(direction.clone().multiplyScalar(6));
         var end = center.clone().add(direction.clone().multiplyScalar(length));
 
-        addCylinderBetween(start, end, 0.22, seedMaterial);
+		filamentPositions.push( start.x, start.y, start.z, end.x, end.y, end.z );
+
+        if (i % 2 === 0) {
+			addCylinderBetween(start, end, 0.13, seedMaterial);
+		}
 
         var seed = new THREE.Mesh(seedGeometry, seedMaterial);
         seed.position.copy(end);
         window.scene.add(seed);
+
+		if (i % 2 === 0 || i % 5 === 0) {
+			var tuft = new THREE.Sprite( tuftMaterial );
+			tuft.position.copy( end );
+			var tuftScale = 5.5 + seededNoise( i + 80 ) * 6.5;
+			tuft.scale.set( tuftScale, tuftScale, 1 );
+			window.scene.add( tuft );
+		}
 
         // Points internes : ils remplissent la boule et donnent un aspect plus cotonneux.
         if (i % 2 === 0) {
@@ -495,8 +886,11 @@ function createDandelion() {
             var sideEndA = end.clone().add(tangent.clone().multiplyScalar(5.5));
             var sideEndB = end.clone().add(tangent.clone().multiplyScalar(-5.5));
 
-            addCylinderBetween(sideStart, sideEndA, 0.18, seedMaterial);
-            addCylinderBetween(sideStart, sideEndB, 0.18, seedMaterial);
+			filamentPositions.push( sideStart.x, sideStart.y, sideStart.z, sideEndA.x, sideEndA.y, sideEndA.z );
+			filamentPositions.push( sideStart.x, sideStart.y, sideStart.z, sideEndB.x, sideEndB.y, sideEndB.z );
+
+            addCylinderBetween(sideStart, sideEndA, 0.09, seedMaterial);
+            addCylinderBetween(sideStart, sideEndB, 0.09, seedMaterial);
         }
 
         // Une deuxième orientation de petits brins sur une partie des graines épaissit le contour.
@@ -515,10 +909,24 @@ function createDandelion() {
             var secondEndA = end.clone().add(secondTangent.clone().multiplyScalar(4.5));
             var secondEndB = end.clone().add(secondTangent.clone().multiplyScalar(-4.5));
 
-            addCylinderBetween(secondStart, secondEndA, 0.16, seedMaterial);
-            addCylinderBetween(secondStart, secondEndB, 0.16, seedMaterial);
+			filamentPositions.push( secondStart.x, secondStart.y, secondStart.z, secondEndA.x, secondEndA.y, secondEndA.z );
+			filamentPositions.push( secondStart.x, secondStart.y, secondStart.z, secondEndB.x, secondEndB.y, secondEndB.z );
+
+            addCylinderBetween(secondStart, secondEndA, 0.08, seedMaterial);
+            addCylinderBetween(secondStart, secondEndB, 0.08, seedMaterial);
         }
     }
+
+	var filamentGeometry = new THREE.BufferGeometry();
+	filamentGeometry.setAttribute( 'position', new THREE.Float32BufferAttribute( filamentPositions, 3 ) );
+	var filaments = new THREE.LineSegments( filamentGeometry, new THREE.LineBasicMaterial( {
+		color: 0xFFF7DC,
+		transparent: true,
+		opacity: 0.26,
+		blending: THREE.AdditiveBlending,
+		depthWrite: false
+	} ) );
+	window.scene.add( filaments );
 }
 
 function createVase() {
@@ -535,76 +943,29 @@ function createVase() {
 	points.push( new THREE.Vector2( 21, 116 ) );
 
 	var glassMaterial = new THREE.MeshPhysicalMaterial( {
-		color: 0xC9E8F2,
-		roughness: 0.04,
+		color: 0x5B5A55,
+		roughness: 0.2,
 		metalness: 0,
-		clearcoat: 1,
-		clearcoatRoughness: 0.04,
+		clearcoat: 0.85,
+		clearcoatRoughness: 0.12,
+		transmission: 0.18,
+		thickness: 26,
+		ior: 1.46,
+		attenuationColor: 0x3F3B34,
+		attenuationDistance: 90,
+		specularIntensity: 0.72,
+		envMapIntensity: 0.8,
 		transparent: true,
-		opacity: 0.3,
+		opacity: 0.42,
 		side: THREE.DoubleSide,
 		depthWrite: false
 	} );
 
 	var vase = new THREE.Mesh( new THREE.LatheGeometry( points, 64 ), glassMaterial );
-	vase.position.set( -36, -300, 20 );
-	vase.scale.set( 0.78, 0.78, 0.78 );
+	vase.position.set( 86, -304, -58 );
+	vase.scale.set( 1.08, 1.08, 1.08 );
+	vase.castShadow = true;
 	window.scene.add( vase );
-
-	var waterMaterial = new THREE.SpriteMaterial( {
-		map: createWaterTexture(),
-		color: 0xB9E3EE,
-		transparent: true,
-		opacity: 0.36,
-		depthWrite: false
-	} );
-	var water = new THREE.Sprite( waterMaterial );
-	water.position.set( -36, -265, 38 );
-	water.scale.set( 54, 18, 1 );
-	window.scene.add( water );
-
-	var innerGlowMaterial = new THREE.SpriteMaterial( {
-		map: createSoftCircleTexture(),
-		color: 0xBCEBFF,
-		transparent: true,
-		opacity: 0.07,
-		blending: THREE.AdditiveBlending,
-		depthWrite: false
-	} );
-	var innerGlow = new THREE.Sprite( innerGlowMaterial );
-	innerGlow.position.set( -36, -268, 30 );
-	innerGlow.scale.set( 84, 92, 1 );
-	window.scene.add( innerGlow );
-
-	var highlightMaterial = new THREE.MeshBasicMaterial( {
-		color: 0xFFFFFF,
-		transparent: true,
-		opacity: 0.46,
-		depthWrite: false
-	} );
-
-	for (var i = -4; i <= 4; i++) {
-		var height = 50 - Math.abs(i) * 4;
-		var rib = new THREE.Mesh(
-			new THREE.CylinderGeometry( 0.55, 1.25, height, 8 ),
-			highlightMaterial
-		);
-		rib.position.set( -36 + i * 5.6, -260 + Math.abs(i) * 1.3, 44 - Math.abs(i) * 2.3 );
-		window.scene.add( rib );
-	}
-
-	var neckMaterial = new THREE.MeshBasicMaterial( {
-		color: 0xE9FBFF,
-		transparent: true,
-		opacity: 0.42,
-		depthWrite: false
-	} );
-
-	var neckRing = new THREE.Mesh( new THREE.TorusGeometry( 18, 1.0, 8, 64 ), neckMaterial );
-	neckRing.position.set( -36, -210, 22 );
-	window.scene.add( neckRing );
-
-	addTexturedSprite( createVerticalHighlightTexture(), -54, -258, 52, 10, 58, 0.2, -0.12 );
 
 }
 
@@ -616,13 +977,18 @@ function init() {
 	camera.position.set( 0, -54, 720);
 
 	// Renderer WebGL : il crée le canvas et dessine la scène dedans.
-	renderer = new THREE.WebGLRenderer( { antialias: true } );
+	renderer = new THREE.WebGLRenderer( {
+		antialias: true,
+		powerPreference: 'high-performance'
+	} );
 	renderer.setPixelRatio( Math.min( window.devicePixelRatio, 2 ) );
 	renderer.setSize( canvasSize.width, canvasSize.height, false );
 	renderer.setClearColor( 0xAAAAAA, 1.0 );
 	renderer.outputColorSpace = THREE.SRGBColorSpace;
 	renderer.toneMapping = THREE.ACESFilmicToneMapping;
-	renderer.toneMappingExposure = 1.08;
+	renderer.toneMappingExposure = 0.96;
+	renderer.shadowMap.enabled = true;
+	renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 	// Contrôles caméra : rotation autour du point cible avec la souris.
 	cameraControls = new OrbitControls( camera, renderer.domElement );
