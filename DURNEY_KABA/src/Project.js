@@ -718,28 +718,27 @@ function createBottle(){
     // Profil 2D de la bouteille (X = rayon, Y = hauteur).
     // LatheGeometry fera tourner ce profil autour de l'axe Y.
 
-    points.push(new THREE.Vector2(22,   0)); // base
-    points.push(new THREE.Vector2(30,  12));
-    points.push(new THREE.Vector2(34,  35));
-    points.push(new THREE.Vector2(32,  85));
-    points.push(new THREE.Vector2(27, 125));
-    points.push(new THREE.Vector2(17, 155)); // épaule
-    points.push(new THREE.Vector2(10, 180)); // col
-    points.push(new THREE.Vector2( 9, 225));
-    points.push(new THREE.Vector2(13, 232)); // goulot
-    points.push(new THREE.Vector2(11, 240));
+    points.push(new THREE.Vector2(23,   0)); // pied large, posé sur la table
+    points.push(new THREE.Vector2(34,   5));
+    points.push(new THREE.Vector2(37,  14));
+    points.push(new THREE.Vector2(34,  26));
+    points.push(new THREE.Vector2(37,  56));
+    points.push(new THREE.Vector2(39,  92)); // ventre légèrement bombé
+    points.push(new THREE.Vector2(35, 130));
+    points.push(new THREE.Vector2(28, 160)); // corps fuselé
+    points.push(new THREE.Vector2(18, 179)); // épaule
+    points.push(new THREE.Vector2(10, 196)); // col étroit
+    points.push(new THREE.Vector2( 9, 226));
+    points.push(new THREE.Vector2(14, 236)); // rebord du goulot
+    points.push(new THREE.Vector2(11, 246));
 
     var geometry = new THREE.LatheGeometry(points, 64);
+	geometry.computeVertexNormals();
 
-    var material = new THREE.MeshPhysicalMaterial({
-        color: 0x050403,
-        roughness: 0.18,
-		clearcoat: 0.9,
-		clearcoatRoughness: 0.08,
-		ior: 1.52,
-		specularIntensity: 1.25,
-		specularColor: 0xFFD0A2,
-		envMapIntensity: 1.8
+    var material = new THREE.MeshPhongMaterial({
+        color: 0x030202,
+		specular: 0x4D382D,
+		shininess: 64
     });
 
     var bottle = new THREE.Mesh(geometry, material);
@@ -751,10 +750,21 @@ function createBottle(){
 
     window.scene.add(bottle);
 
+	var openingMaterial = new THREE.MeshBasicMaterial( {
+		color: 0x010101,
+		transparent: true,
+		opacity: 0.86,
+		depthWrite: false
+	} );
+	var opening = new THREE.Mesh( new THREE.SphereGeometry( 1, 32, 12 ), openingMaterial );
+	opening.position.set( 42, 8, 5 );
+	opening.scale.set( 12.5, 3, 1 );
+	window.scene.add( opening );
+
 	var highlightTexture = createVerticalHighlightTexture();
-	addTexturedSprite( highlightTexture, 52, -112, 18, 17, 174, 0.22, -0.04 );
-	addTexturedSprite( highlightTexture, 81, -126, 10, 7, 184, 0.13, -0.05 );
-	addTexturedSprite( highlightTexture, 21, -126, 12, 6, 148, 0.08, 0.08 );
+	addTexturedSprite( highlightTexture, 49, -112, 18, 13, 176, 0.16, -0.04 );
+	addTexturedSprite( highlightTexture, 77, -126, 10, 5, 184, 0.09, -0.05 );
+	addTexturedSprite( highlightTexture, 18, -126, 12, 5, 148, 0.065, 0.08 );
 
 	var baseGlow = new THREE.Sprite( new THREE.SpriteMaterial( {
 		map: createSoftCircleTexture(),
@@ -765,7 +775,7 @@ function createBottle(){
 		depthWrite: false
 	} ) );
 	baseGlow.position.set( 46, -222, 8 );
-	baseGlow.scale.set( 88, 28, 1 );
+	baseGlow.scale.set( 104, 30, 1 );
 	window.scene.add( baseGlow );
 }
 
