@@ -887,15 +887,12 @@ function addToDOM() {
 
 init();
 fillScene();
-drawStatue();
-drawPlatform();
+
 drawHouse(-95, 0, -140, 65, 24, 16, 8, 145, 3, 0.15);
 drawHouse(-50, 0, -450, 50, 20, 12, 6, 200, 4, 0.20);
 drawCheminee(50, 40, 200, -80, 0, -280);
 drawCheminee(50, 50, 8, -80, 200, -280);
 drawSmoke(-80, 210, -280);
-drawDoor(0, 0, 10, 10, 20);
-drawLowWall();
-drawStatue();
+
 animate();
 addToDOM();
