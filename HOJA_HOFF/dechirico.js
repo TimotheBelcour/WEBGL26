@@ -77,7 +77,7 @@ function drawStatue() {
         child.receiveShadow = true;
       }
     });
-    object.scale.set(0.30, 0.60, 0.30);
+    object.scale.set(0.30, 0.30, 0.30);
     object.position.set(20, 0, 100);
     object.rotation.y = Math.PI;
     object.rotation.x = Math.PI / 2;
@@ -339,6 +339,7 @@ function drawLowWall() {
     }),
   );
   wall.position.set(0, 5, 0);
+  wall.castShadow = true;
   wall.receiveShadow = true;
   window.scene.add(wall);
 }
