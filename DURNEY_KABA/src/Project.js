@@ -74,12 +74,12 @@ function createLeaves() {
 
     // Positions inspirées de l'image de référence : feuilles groupées en haut de tige.
     var leaves = [
-        { x: -72, y:  42, z: 8, scaleX: 0.36, scaleY: 0.58, rotation:  1.02, color: 0xC94B22 },
-        { x: -32, y: 106, z: 9, scaleX: 0.30, scaleY: 0.62, rotation:  0.08, color: 0xD98629 },
-        { x:  22, y: 106, z: 9, scaleX: 0.31, scaleY: 0.58, rotation: -0.42, color: 0xC9351F },
-        { x:  78, y:  42, z: 8, scaleX: 0.36, scaleY: 0.54, rotation: -1.12, color: 0xBC2B1F },
-        { x: -30, y:  -4, z: 10, scaleX: 0.39, scaleY: 0.50, rotation:  1.26, color: 0xD15E24 },
-        { x:  30, y: -24, z: 10, scaleX: 0.35, scaleY: 0.54, rotation: -0.80, color: 0xB93622 }
+        { x: -24, y:  42, z: 8, scaleX: 0.36, scaleY: 0.58, rotation:  1.02, color: 0xC94B22 },
+        { x:  16, y: 106, z: 9, scaleX: 0.30, scaleY: 0.62, rotation:  0.08, color: 0xD98629 },
+        { x:  70, y: 106, z: 9, scaleX: 0.31, scaleY: 0.58, rotation: -0.42, color: 0xC9351F },
+        { x: 126, y:  42, z: 8, scaleX: 0.36, scaleY: 0.54, rotation: -1.12, color: 0xBC2B1F },
+        { x:  18, y:  -4, z: 10, scaleX: 0.39, scaleY: 0.50, rotation:  1.26, color: 0xD15E24 },
+        { x:  78, y: -24, z: 10, scaleX: 0.35, scaleY: 0.54, rotation: -0.80, color: 0xB93622 }
     ];
 
     for (var i = 0; i < leaves.length; i++) {
@@ -91,11 +91,11 @@ function createFallenLeaves() {
 	var texture = createLeafTexture();
 
 	var leaves = [
-		{ x: -158, y: -280, z: 14, scaleX: 0.32, scaleY: 0.23, rotation:  1.40, color: 0xFF8B72 },
-		{ x:  -84, y: -316, z: 15, scaleX: 0.44, scaleY: 0.23, rotation:  1.30, color: 0xFF9F68 },
-		{ x:   74, y: -308, z: 16, scaleX: 0.41, scaleY: 0.22, rotation: -1.14, color: 0xF06B4F },
-		{ x:  150, y: -286, z: 14, scaleX: 0.35, scaleY: 0.22, rotation: -1.44, color: 0xFF9B62 },
-		{ x:  130, y: -300, z: 17, scaleX: 0.38, scaleY: 0.21, rotation: -1.64, color: 0xFF7B65 }
+		{ x: -112, y: -302, z: 22, scaleX: 0.32, scaleY: 0.23, rotation:  1.40, color: 0xFF8B72 },
+		{ x:  -48, y: -326, z: 24, scaleX: 0.44, scaleY: 0.23, rotation:  1.30, color: 0xFF9F68 },
+		{ x:    8, y: -318, z: 26, scaleX: 0.41, scaleY: 0.22, rotation: -1.14, color: 0xF06B4F },
+		{ x:   72, y: -306, z: 23, scaleX: 0.35, scaleY: 0.22, rotation: -1.44, color: 0xFF9B62 },
+		{ x:  112, y: -294, z: 24, scaleX: 0.38, scaleY: 0.21, rotation: -1.64, color: 0xFF7B65 }
 	];
 
 	for (var i = 0; i < leaves.length; i++) {
@@ -589,11 +589,11 @@ function createContactShadows() {
 		window.scene.add( shadow );
 	}
 
-	addShadow( 18, -307, 130, 36, 0.42 );
-	addShadow( -36, -310, 88, 28, 0.32 );
-	addShadow( -88, -206, 120, 22, 0.18 );
-	addShadow( -80, -318, 76, 20, 0.22 );
-	addShadow( 176, -305, 86, 20, 0.2 );
+	addShadow( 48, -307, 140, 36, 0.42 );
+	addShadow( -52, -300, 104, 28, 0.34 );
+	addShadow( -98, -206, 108, 22, 0.18 );
+	addShadow( -70, -322, 84, 20, 0.22 );
+	addShadow( 92, -306, 90, 20, 0.2 );
 }
 
 function createTableReflections() {
@@ -613,10 +613,10 @@ function createTableReflections() {
 		window.scene.add( reflection );
 	}
 
-	addReflection( -42, -305, -58, 118, 22, 0xFFC48E, 0.08 );
-	addReflection(  18, -304, -57, 136, 24, 0xE7F7FF, 0.055 );
-	addReflection(  86, -300, -58, 108, 18, 0xFF8D5F, 0.045 );
-	addReflection( -116, -291, -59, 82, 14, 0xFFD0A0, 0.04 );
+	addReflection(  36, -305, -58, 132, 22, 0xFFC48E, 0.075 );
+	addReflection( -50, -300, -56, 126, 24, 0xE7F7FF, 0.06 );
+	addReflection(  82, -300, -58, 100, 18, 0xFF8D5F, 0.04 );
+	addReflection( -112, -296, -59, 76, 14, 0xFFD0A0, 0.035 );
 }
 
 function createAtmosphericDust() {
@@ -656,7 +656,7 @@ function createDandelionGlow() {
 	} );
 
 	var glow = new THREE.Sprite( material );
-	glow.position.set( -104, -104, -46 );
+	glow.position.set( -108, -104, -46 );
 	glow.scale.set( 138, 138, 1 );
 	window.scene.add( glow );
 }
@@ -680,34 +680,34 @@ function createBranch() {
 	}
 
 	addStemCurve( [
-		new THREE.Vector3( -24, -178, -9 ),
-		new THREE.Vector3( -13, -70, -10 ),
-		new THREE.Vector3(  -6,  34, -11 ),
-		new THREE.Vector3(   2, 138, -12 )
+		new THREE.Vector3( 24, -178, -9 ),
+		new THREE.Vector3( 35, -70, -10 ),
+		new THREE.Vector3( 42,  34, -11 ),
+		new THREE.Vector3( 50, 138, -12 )
 	], 1.9 );
 
 	addStemCurve( [
-		new THREE.Vector3( -7, 58, -10 ),
-		new THREE.Vector3( -34, 66, -10 ),
-		new THREE.Vector3( -78, 56, -9 )
+		new THREE.Vector3( 41, 58, -10 ),
+		new THREE.Vector3( 14, 66, -10 ),
+		new THREE.Vector3( -30, 56, -9 )
 	], 0.78 );
 
 	addStemCurve( [
-		new THREE.Vector3( 0, 52, -10 ),
-		new THREE.Vector3( 34, 56, -10 ),
-		new THREE.Vector3( 78, 40, -9 )
+		new THREE.Vector3( 48, 52, -10 ),
+		new THREE.Vector3( 82, 56, -10 ),
+		new THREE.Vector3( 126, 40, -9 )
 	], 0.78 );
 
 	addStemCurve( [
-		new THREE.Vector3( -12, -28, -10 ),
-		new THREE.Vector3( -28, -18, -9 ),
-		new THREE.Vector3( -34, 0, -9 )
+		new THREE.Vector3( 36, -28, -10 ),
+		new THREE.Vector3( 20, -18, -9 ),
+		new THREE.Vector3( 14, 0, -9 )
 	], 0.68 );
 
 	addStemCurve( [
-		new THREE.Vector3( -4, -20, -10 ),
-		new THREE.Vector3( 16, -20, -9 ),
-		new THREE.Vector3( 32, -26, -9 )
+		new THREE.Vector3( 44, -20, -10 ),
+		new THREE.Vector3( 64, -20, -9 ),
+		new THREE.Vector3( 80, -26, -9 )
 	], 0.68 );
 }
 
@@ -745,16 +745,16 @@ function createBottle(){
     var bottle = new THREE.Mesh(geometry, material);
 
     // La bouteille est placée derrière la branche, comme dans la photo.
-    bottle.position.set(8, -230, -28);
+    bottle.position.set(42, -230, -28);
 	bottle.castShadow = true;
 	bottle.receiveShadow = true;
 
     window.scene.add(bottle);
 
 	var highlightTexture = createVerticalHighlightTexture();
-	addTexturedSprite( highlightTexture, 18, -112, 18, 17, 174, 0.22, -0.04 );
-	addTexturedSprite( highlightTexture, 47, -126, 10, 7, 184, 0.13, -0.05 );
-	addTexturedSprite( highlightTexture, -13, -126, 12, 6, 148, 0.08, 0.08 );
+	addTexturedSprite( highlightTexture, 52, -112, 18, 17, 174, 0.22, -0.04 );
+	addTexturedSprite( highlightTexture, 81, -126, 10, 7, 184, 0.13, -0.05 );
+	addTexturedSprite( highlightTexture, 21, -126, 12, 6, 148, 0.08, 0.08 );
 
 	var baseGlow = new THREE.Sprite( new THREE.SpriteMaterial( {
 		map: createSoftCircleTexture(),
@@ -764,7 +764,7 @@ function createBottle(){
 		blending: THREE.AdditiveBlending,
 		depthWrite: false
 	} ) );
-	baseGlow.position.set( 12, -222, 8 );
+	baseGlow.position.set( 46, -222, 8 );
 	baseGlow.scale.set( 88, 28, 1 );
 	window.scene.add( baseGlow );
 }
@@ -804,8 +804,8 @@ function createDandelion() {
         window.scene.add(cylinder);
     }
 
-    var center = new THREE.Vector3(-104, -104, 30);
-    var base = new THREE.Vector3(-34, -200, 32);
+    var center = new THREE.Vector3(-108, -104, 58);
+    var base = new THREE.Vector3(-50, -192, 88);
 
     addCylinderBetween(base, center, 1.4, stemMaterial);
 
@@ -962,8 +962,8 @@ function createVase() {
 	} );
 
 	var vase = new THREE.Mesh( new THREE.LatheGeometry( points, 64 ), glassMaterial );
-	vase.position.set( 86, -304, -58 );
-	vase.scale.set( 1.08, 1.08, 1.08 );
+	vase.position.set( -50, -258, 94 );
+	vase.scale.set( 1.16, 1.16, 1.16 );
 	vase.castShadow = true;
 	window.scene.add( vase );
 
@@ -973,8 +973,8 @@ function init() {
 	var canvasSize = getCanvasSize();
 
 	// Caméra en perspective : angle de vue, ratio largeur/hauteur, plans proche/lointain.
-	camera = new THREE.PerspectiveCamera( 45, canvasSize.width / canvasSize.height, 100, 20000 );
-	camera.position.set( 0, -54, 720);
+	camera = new THREE.PerspectiveCamera( 43, canvasSize.width / canvasSize.height, 100, 20000 );
+	camera.position.set( 8, -70, 680);
 
 	// Renderer WebGL : il crée le canvas et dessine la scène dedans.
 	renderer = new THREE.WebGLRenderer( {
@@ -992,13 +992,13 @@ function init() {
 
 	// Contrôles caméra : rotation autour du point cible avec la souris.
 	cameraControls = new OrbitControls( camera, renderer.domElement );
-	cameraControls.target.set(0, -72, 0);
+	cameraControls.target.set(8, -82, 0);
 	cameraControls.enableRotate = true;
 	cameraControls.enablePan = false;
 	cameraControls.enableDamping = true;
 	cameraControls.dampingFactor = 0.06;
-	cameraControls.minDistance = 620;
-	cameraControls.maxDistance = 840;
+	cameraControls.minDistance = 600;
+	cameraControls.maxDistance = 780;
 	cameraControls.minAzimuthAngle = -0.62;
 	cameraControls.maxAzimuthAngle = 0.62;
 	cameraControls.minPolarAngle = Math.PI / 2 - 0.7;
