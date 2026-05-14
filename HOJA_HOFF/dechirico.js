@@ -438,18 +438,22 @@ function drawPlatform() {
 
 
 function addSkyboxPlaceholder() {
-  const urls = [
+
     "textures/skybox/px.png",
     "textures/skybox/nx.png",
     "textures/skybox/py.png",
-    "textures/skybox/ny.png",
+function addBox(w, h, d, mat, x, y, z, parent) {
     "textures/skybox/pz.png",
     "textures/skybox/nz.png",
   ];
-  window.scene.background = new THREE.CubeTextureLoader().load(urls);
+
+  const cubeTexture = new THREE.CubeTextureLoader().load(urls);
+  window.scene.background = cubeTexture;
+
+  // Environment map (utile surtout avec des matériaux PBR type MeshStandardMaterial / MeshPhysicalMaterial)
+  window.scene.environment = cubeTexture;
 }
 
-function addBox(w, h, d, mat, x, y, z, parent) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z);
   m.castShadow = true;
