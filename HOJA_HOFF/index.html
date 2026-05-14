@@ -1,41 +1,465 @@
 <!DOCTYPE html>
 <html lang="fr">
-	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>Groupe : HOJA Valentin & HOFF Raphaël</title>
-		<style>
-			body { margin: 0; }
-			canvas { width: 100%; height: 100% }
-			.centre{text-align: center;}
-		</style>
-		<link rel="stylesheet" href="style.css">
-	</head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>De Chirico — Valentin HOJA & Raphaël HOFF</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 
-	<body>
-		<!-- API importé du site de Three.js -->
-		<script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
-		<script type="importmap">
-			{
-				"imports": {
-					"three": "https://threejs.org/build/three.module.js",
-					"three/addons/": "https://threejs.org/examples/jsm/"
-				}
-			}
-		</script>
+    <style>
+        :root {
+            --sand:    #d7e8d1;
+            --ochre:   #98b766;
+            --terra:   #3b7a55;
+            --shadow:  #07140f;
+            --dusk:    #0f2b22;
+            --mist:    #9bb8a8;
+            --panel:   rgba(7, 20, 15, 0.78);
+            --line:    rgba(215, 232, 209, 0.14);
+            --glow:    rgba(110, 192, 122, 0.18);
+        }
 
-		<!-- Un titre centré -->
-		<h1 class="centre"> DeChirico</h1>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
-		<img src="deChirico.jpg" alt="Image de DeChirico" class="centre">
+        html { scroll-behavior: smooth; }
 
-		<p>Notre projet</p>
+        body {
+            background:
+                radial-gradient(ellipse 120% 55% at 50% 0%, #5fb26a 0%, #2f7a4a 18%, transparent 52%),
+                radial-gradient(ellipse 60% 40% at 80% 30%, rgba(70, 140, 90, 0.45), transparent 55%),
+                radial-gradient(ellipse 50% 60% at 10% 60%, rgba(60, 110, 70, 0.3), transparent 60%),
+                linear-gradient(175deg,
+                    #89b3a6 0%,
+                    #6b9e92 8%,
+                    #3d6f5c 20%,
+                    #295847 38%,
+                    #173d31 58%,
+                    #0f261f 80%,
+                    #07140f 100%
+                );
+            color: var(--sand);
+            font-family: 'DM Mono', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
 
-		<!-- Pour mettre le rendu Web GL centré -->
-		<div id="webGL" class="centre"></div>
+        /* Grain overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.6;
+        }
 
-		<!-- Mon script avec un chemin relatif -->
-		<script  type='module' src="dechirico.js"></script>
-		<br>
-	</body>
+        canvas { display: block; width: 100%; height: 100%; border-radius: 12px; }
+
+        /* ── HERO ─────────────────────────────────── */
+        .hero {
+            width: min(1160px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 64px 0 36px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .eyebrow {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--ochre);
+            margin-bottom: 18px;
+            opacity: 0;
+            animation: fadeUp 0.7s ease 0.1s forwards;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(3rem, 7vw, 6.5rem);
+            line-height: 0.95;
+            letter-spacing: -0.01em;
+            color: var(--sand);
+            max-width: 14ch;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.25s forwards;
+        }
+
+        h1 em {
+            font-style: italic;
+            color: var(--ochre);
+        }
+
+        .subtitle {
+            margin-top: 22px;
+            font-size: 0.82rem;
+            letter-spacing: 0.08em;
+            color: var(--mist);
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.4s forwards;
+        }
+
+        /* horizontal rule ornement */
+        .ornement {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 32px 0;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.5s forwards;
+        }
+        .ornement span { flex: 1; height: 1px; background: var(--line); }
+        .ornement i { font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--ochre); font-size: 1.1rem; }
+
+        /* ── REF IMAGE ────────────────────────────── */
+        .ref-image {
+            display: block;
+            max-width: 340px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            box-shadow: 0 12px 48px rgba(0,0,0,0.5);
+            margin: 0 auto 6px;
+        }
+        .ref-caption {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--mist);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* ── SCENE LAYOUT ─────────────────────────── */
+        .scene-layout {
+            width: min(1160px, calc(100% - 40px));
+            margin: 0 auto 32px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+            gap: 22px;
+            align-items: start;
+            position: relative;
+            z-index: 1;
+        }
+
+        #webGL {
+            min-height: 540px;
+            padding: 0;
+            border-radius: 18px;
+            background: rgba(10,8,5,0.7);
+            border: 1px solid var(--line);
+            box-shadow: 0 0 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+            opacity: 0;
+            animation: fadeUp 1s ease 0.6s forwards;
+            overflow: hidden;
+        }
+
+        #webGL canvas {
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 540px;
+            border-radius: 18px;
+            display: block;
+        }
+
+        /* ── SIDEBAR ──────────────────────────────── */
+        .sidebar {
+            display: grid;
+            gap: 18px;
+            opacity: 0;
+            animation: fadeUp 0.9s ease 0.75s forwards;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 20px 22px;
+            backdrop-filter: blur(12px);
+        }
+
+        .card h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 400;
+            font-size: 1.25rem;
+            letter-spacing: 0.01em;
+            margin-bottom: 10px;
+            color: var(--sand);
+        }
+
+        .card p {
+            font-size: 0.8rem;
+            color: var(--mist);
+            line-height: 1.8;
+        }
+
+        .card p + p { margin-top: 10px; }
+
+        .card-ref {
+            overflow: hidden;
+            padding: 0;
+        }
+        .card-ref img {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: sepia(0.2) contrast(1.05);
+        }
+        .card-ref-body { padding: 16px 20px 20px; }
+
+        .tag {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: var(--glow);
+            border: 1px solid rgba(200,150,10,0.3);
+            color: #f5d78e;
+            font-size: 0.68rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        /* ── TECHNICAL SECTION ────────────────────── */
+        .section-label {
+            width: min(1160px, calc(100% - 40px));
+            margin: 0 auto 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+        }
+        .section-label h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(1.6rem, 3vw, 2.6rem);
+            color: var(--sand);
+            white-space: nowrap;
+        }
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+
+        .technical {
+            width: min(1160px, calc(100% - 40px));
+            margin: 0 auto;
+            padding-bottom: 72px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .criteria-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 9px;
+        }
+
+        .criteria-list li {
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid var(--line);
+            font-size: 0.78rem;
+            color: var(--mist);
+            line-height: 1.65;
+            transition: background 0.2s;
+        }
+        .criteria-list li:hover {
+            background: rgba(200,150,10,0.07);
+        }
+        .criteria-list li strong {
+            color: var(--sand);
+            font-weight: 400;
+        }
+
+        code {
+            font-family: 'DM Mono', monospace;
+            color: #f5d78e;
+            font-size: 0.77em;
+            background: rgba(200,150,10,0.1);
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+
+        .card-full { grid-column: 1 / -1; }
+
+        /* ── FOOTER ───────────────────────────────── */
+        footer {
+            width: min(1160px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 28px 0 48px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            color: var(--mist);
+            opacity: 0.7;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── ANIMATIONS ───────────────────────────── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── RESPONSIVE ───────────────────────────── */
+        @media (max-width: 960px) {
+            .scene-layout, .technical {
+                grid-template-columns: 1fr;
+            }
+            #webGL { min-height: 380px; }
+            #webGL canvas { min-height: 380px; }
+            .card-full { grid-column: 1; }
+        }
+
+        @media (max-width: 580px) {
+            .hero { padding-top: 44px; }
+            #webGL { min-height: 280px; }
+            #webGL canvas { min-height: 280px; }
+            .card { padding: 16px 18px; }
+            footer { flex-direction: column; gap: 8px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Three.js imports -->
+    <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://threejs.org/build/three.module.js",
+            "three/addons/": "https://threejs.org/examples/jsm/"
+        }
+    }
+    </script>
+
+    <!-- ── HERO ─────────────────────────────── -->
+    <header class="hero">
+        <p class="eyebrow">Projet Three.js — BUT INFO</p>
+        <h1>De <em>Chirico</em></h1>
+        <p class="subtitle">Valentin HOJA &amp; Raphaël HOFF</p>
+        <div class="ornement">
+            <span></span>
+            <i>☽</i>
+            <span></span>
+        </div>
+    </header>
+
+    <!-- ── SCÈNE + SIDEBAR ───────────────────── -->
+    <section class="scene-layout">
+        <div id="webGL"></div>
+
+        <aside class="sidebar">
+
+            <article class="card card-ref">
+                <img src="deChirico.jpg" alt="Peinture originale de Giorgio de Chirico">
+                <div class="card-ref-body">
+                    <span class="tag">Référence</span>
+                    <h2>L'œuvre originale</h2>
+                    <p>
+                        Giorgio de Chirico (1888–1978) est le fondateur de la <em>pittura metafisica</em>. Ses places désertes, ses arcades à l'infini et ses ombres démesurées créent une atmosphère de silence suspendu et d'inquiétude poétique.
+                    </p>
+                </div>
+            </article>
+
+            <article class="card">
+                <h2>Lecture de la scène</h2>
+                <p>
+                    La scène reproduit l'univers métaphysique de de Chirico : une place architecturée autour d'arcades symétriques, d'une statue centrale sur son piédestal et d'une cheminée industrielle en arrière-plan.
+                </p>
+                <p>
+                    Une sphère chromée lévite lentement au centre, reflétant l'environnement grâce à une <em>environment map</em> en cube. Le miroir en temps réel et le brouillard grisé renforcent la profondeur onirique de la composition.
+                </p>
+            </article>
+
+        </aside>
+    </section>
+
+    <!-- ── SECTION TECHNIQUE ─────────────────── -->
+    <div class="section-label">
+        <h2>Éléments techniques</h2>
+    </div>
+
+    <section class="technical">
+
+        <article class="card">
+            <h2>Géométrie &amp; Structure</h2>
+            <ul class="criteria-list">
+                <li><strong>Géométrie :</strong> <code>BoxGeometry</code> pour bâtiments, murs bas et marches ; <code>CylinderGeometry</code> pour la cheminée conique ; <code>SphereGeometry</code> pour la sphère lévitante ; <code>BufferGeometry</code> personnalisée pour les pentes de toit et les pignons ; <code>ExtrudeGeometry</code> pour les tunnels d'arches.</li>
+                <li><strong>Modèle 3D :</strong> la statue principale est un objet <code>OBJ</code> chargé via <code>OBJLoader</code>, avec matériau <code>MeshPhongMaterial</code> complet.</li>
+                <li><strong>Maisons :</strong> générées procéduralement avec toit à deux pentes, pignons, porte, fenêtres à volets et lamelles.</li>
+                <li><strong>Arches :</strong> chaque arcade est extrudée (<code>ExtrudeGeometry</code>) depuis une forme 2D (<code>THREE.Shape</code>), avec vitrages semi-transparents et volets à lamelles.</li>
+                <li><strong>Couleur :</strong> palette chaude — crème <code>#F2EAD8</code> pour les façades, tuile <code>#C87028</code>, vert-gris pour les volets, gris-bleu pour les vitres.</li>
+            </ul>
+        </article>
+
+        <article class="card">
+            <h2>Lumières &amp; Ombres</h2>
+            <ul class="criteria-list">
+                <li><strong>Éclairage :</strong> combinaison d'une <code>HemisphereLight</code> pour l'ambiance globale (ciel / sol) et d'une <code>DirectionalLight</code> principale simulant le soleil rasant si caractéristique de de Chirico.</li>
+                <li><strong>Ombres portées :</strong> <code>shadowMap</code> PCF activé sur le renderer ; caméra d'ombres calibrée sur ±500 pour couvrir toute la scène ; objets en <code>castShadow</code> et <code>receiveShadow</code>.</li>
+                <li><strong>Brouillard :</strong> <code>THREE.Fog</code> gris <code>#aaaaaa</code> démarrant à 100 unités, fondu complet à 1200, qui dissout les bâtiments lointains dans la brume métaphysique.</li>
+                <li><strong>Position de la caméra :</strong> caméra perspective (FOV 60°) placée en <code>(0, 30, 240)</code>, orbite libre via <code>OrbitControls</code>, cible centrée sur l'origine de la scène.</li>
+            </ul>
+        </article>
+
+        <article class="card">
+            <h2>Textures &amp; Matériaux</h2>
+            <ul class="criteria-list">
+                <li><strong>Texture classique :</strong> <code>muret.png</code> en tiling ×15 pour le mur bas ; <code>sol.png</code> en tiling 8×20 pour le plateau ; <code>mur-maison.png</code> pour les bâtiments ; <code>statue.png</code> pour le modèle OBJ.</li>
+                <li><strong>Normal maps :</strong> <code>muret_normal.png</code>, <code>sol_normal.png</code>, <code>mur-maison_normal.png</code> et <code>statue_normal.png</code> simulent du relief sans géométrie supplémentaire.</li>
+                <li><strong>Specular maps :</strong> <code>muret_specular.png</code>, <code>sol_specular.png</code>, <code>mur-maison_specular.png</code> et <code>statue_specular.png</code> contrôlent précisément les zones brillantes.</li>
+                <li><strong>Transparence :</strong> vitrages des arches en <code>MeshPhongMaterial</code> avec <code>opacity: 0.05</code> et <code>depthWrite: false</code> ; miroir Reflector avec <code>opacity: 0.95</code>.</li>
+                <li><strong>Texture avec transparence :</strong> la fumée utilise une <code>CanvasTexture</code> générée procéduralement (dégradé radial blanc → transparent) appliquée sur des <code>THREE.Sprite</code>.</li>
+            </ul>
+        </article>
+
+        <article class="card">
+            <h2>Effets &amp; Animation</h2>
+            <ul class="criteria-list">
+                <li><strong>Skybox :</strong> cube texture 6 faces (<code>px / nx / py / ny / pz / nz</code>) chargée via <code>CubeTextureLoader</code>, assignée à <code>scene.background</code> pour un ciel en panorama 360°.</li>
+                <li><strong>Environment map :</strong> même cube texture appliquée sur la statue (<code>reflectivity: 0.6</code>) et sur la sphère chromée (<code>reflectivity: 1.0</code>) pour des reflets d'environnement réalistes.</li>
+                <li><strong>Effet miroir :</strong> <code>THREE.Reflector</code> (plan 70×80) incliné face à la statue, résolution 1024², teinte bleue <code>#AFC7FF</code> et <code>clipBias</code> pour éviter les artefacts.</li>
+                <li><strong>Sprites :</strong> 100 sprites de fumée avec texture canvas, opacité décroissante selon la hauteur, oscillation sinusoïdale et respawn infini depuis le sommet de la cheminée.</li>
+                <li><strong>Animation :</strong> boucle <code>requestAnimationFrame</code> — montée et oscillation de la fumée, lévitation en sinusoïde (Y + Z) de la sphère chromée, mise à jour des contrôles orbit.</li>
+                <li><strong>Interaction par GUI :</strong> <code>lil-GUI</code> avec 4 dossiers : <em>Éclairage</em> (position XYZ + intensité), <em>Brouillard</em> (near / far), <em>Statue</em> (position X / Z), <em>Maisons</em> (scale individuel).</li>
+            </ul>
+        </article>
+
+        <article class="card card-full">
+            <h2>Synthèse technique</h2>
+            <p>
+                Le projet ne se limite pas à charger un modèle 3D isolé : il construit une scène narrative complète qui s'inspire directement de l'esthétique de Giorgio de Chirico. L'assemblage procédural des bâtiments (arches, escaliers, volets, toits à deux pentes) produit une architecture cohérente sans recourir à des assets 3D lourds, ce qui maintient le dossier sous 3 Mo.
+            </p>
+            <p>
+                Chaque effet renforce la lisibilité de la scène : le brouillard fond les bâtiments lointains dans une brume grisée ; le miroir Reflector dédouble la statue comme dans un rêve ; la sphère chromée en lévitation, portée par une environment map en cube, capte et renvoie tout l'environnement en temps réel. Les normal maps et specular maps sur chaque surface matérialisent l'épaisseur et le grain de la pierre sans alourdir la géométrie. Enfin, le système de sprites de fumée, entièrement procédural, génère une animation continue et infinie au sommet de la cheminée industrielle.
+            </p>
+        </article>
+
+    </section>
+
+    <footer>
+        <span>Valentin HOJA &amp; Raphaël HOFF — BUT INFO</span>
+        <span>Three.js &mdash; WebGL</span>
+    </footer>
+
+    <script type='module' src="dechirico.js"></script>
+
+</body>
 </html>
