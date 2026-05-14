@@ -4,12 +4,20 @@ import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GUI } from "three/addons/libs/lil-gui.module.min.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+
 
 var camera,
   renderer,
   cameraControls,
   clock = new THREE.Timer();
 window.scene = new THREE.Scene();
+
+// ---------------------------
+// Mirror (plan) temps réel
+// ---------------------------
+let mirror;
+
 
 var smokeParticles = [];
 
@@ -52,9 +60,43 @@ const wallSpecularTexture = textureLoader.load(
 
 
 // Charger l'item 3D de la statue
+function addMirror() {
+  // Plan miroir (à gauche de la statue) avec reflet temps réel via THREE.Reflector
+  const mirrorSize = { w: 70, h: 70 };
+
+  // Position miroir : à gauche de la statue (statue à x=20)
+  // On place un peu devant (z proche de la statue) pour être visible.
+  const mirrorX = 70;
+  const mirrorY = 40;
+  const mirrorZ = 80;
+
+  const geometry = new THREE.PlaneGeometry(mirrorSize.w, mirrorSize.h);
+
+  // Reflector gère automatiquement la caméra de réflexion + clipping
+  mirror = new Reflector(geometry, {
+    textureWidth: 1024,
+    textureHeight: 1024,
+    color: 0xAFC7FF,
+    clipBias: 0.01,
+  });
+
+  mirror.position.set(mirrorX, mirrorY, mirrorZ);
+
+  // Le miroir doit faire face vers la statue
+  mirror.rotation.y = Math.PI / -6;
+
+  mirror.material.transparent = true;
+  mirror.material.opacity = 0.95;
+
+  window.scene.add(mirror);
+}
+
+
+// Charger l'item 3D de la statue
 function drawStatue() {
   var loader = new OBJLoader();
   var textureLoader = new THREE.TextureLoader();
+
 
   // Charger les textures
   var baseColorTexture = textureLoader.load("textures/statue.png");
@@ -915,9 +957,11 @@ function animate() {
 
 function render() {
   cameraControls.update(clock.getDelta());
-  
+
+  // Le miroir est géré automatiquement par THREE.Reflector (onBeforeRender)
   const time = Date.now() * 0.002;
-  
+
+
   smokeParticles.forEach(sprite => {
     sprite.position.y += sprite.userData.speedY;
     
@@ -960,6 +1004,8 @@ function addToDOM() {
 
 init();
 fillScene();
+addMirror();
+
 
 drawHouse(-95, 0, -140, 65, 24, 16, 8, 145, 3, 0.15);
 drawHouse(-50, 0, -450, 50, 20, 12, 6, 200, 4, 0.20);
