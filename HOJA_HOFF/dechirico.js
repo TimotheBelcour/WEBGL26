@@ -69,7 +69,7 @@ function drawStatue() {
     shininess: 30,
   });
 
-  loader.load("textures/statue.obj", function (object) {
+  loader.load("objet3D/statue.obj", function (object) {
     object.traverse(function (child) {
       if (child instanceof THREE.Mesh) {
         child.material = material;
@@ -79,8 +79,8 @@ function drawStatue() {
     });
     object.scale.set(0.30, 0.30, 0.30);
     object.position.set(20, 0, 100);
-    object.rotation.y = Math.PI;
-    object.rotation.x = Math.PI / 2;
+    object.rotation.y = Math.PI / 10;
+    object.rotation.x = Math.PI / 100;
     object.receiveShadow = true;
     object.castShadow = true;
     window.scene.add(object);
