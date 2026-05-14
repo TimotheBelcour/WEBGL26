@@ -97,18 +97,30 @@ function drawStatue() {
   var loader = new OBJLoader();
   var textureLoader = new THREE.TextureLoader();
 
+  // Environment map (cube) pour la statue
+  const cubeTextureLoader = new THREE.CubeTextureLoader();
+  const envMap = cubeTextureLoader.load([
+    "textures/skybox/px.png",
+    "textures/skybox/nx.png",
+    "textures/skybox/py.png",
+    "textures/skybox/ny.png",
+    "textures/skybox/pz.png",
+    "textures/skybox/nz.png",
+  ]);
 
   // Charger les textures
   var baseColorTexture = textureLoader.load("textures/statue.png");
   var normalTexture = textureLoader.load("textures/statue_normal.png");
   var specularTexture = textureLoader.load("textures/statue_specular.png");
 
-  // Créer le matériau avec les textures
+  // Créer le matériau avec les textures + envMap
   var material = new THREE.MeshPhongMaterial({
     map: baseColorTexture,
     normalMap: normalTexture,
     specularMap: specularTexture,
-    shininess: 30,
+    envMap: envMap,
+    reflectivity: 0.6,
+    shininess: 80,
   });
 
   loader.load("objet3D/statue.obj", function (object) {
