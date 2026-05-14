@@ -42,9 +42,9 @@ function fillScene() {
     light.shadow.camera.top = 300;
     light.shadow.camera.bottom = -300;
 
-    const pichetSpot = new THREE.PointLight(0xffffff, 0.8, 150);
-    pichetSpot.position.set(-80, 150, -60);
-    window.scene.add(pichetSpot);
+    window.scene.background = new THREE.CubeTextureLoader()
+    .setPath("textures/skybox/")
+    .load(["px.jpg", "nx.jpg", "py.jpg", "ny.jpg", "pz.jpg", "nz.jpg"]);
 
     window.scene.add(light);
     window.scene.add(light.target);
