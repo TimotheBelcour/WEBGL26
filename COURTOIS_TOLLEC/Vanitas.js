@@ -51,13 +51,14 @@ function init() {
     scene.fog = new THREE.Fog(0x1a1a2e, 40, 120);
 
     camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 500);
-    camera.position.set(0, 8, 22);
-    camera.lookAt(0, 2, 0);
+    camera.position.set(0, 4.7, 13);
+    camera.lookAt(0, 4.7, 0);
 
     cameraControls = new OrbitControls(camera, renderer.domElement);
     cameraControls.enableDamping = true;
     cameraControls.dampingFactor = 0.08;
-    cameraControls.target.set(0, 2, 0);
+    cameraControls.target.set(0, 4.7, 0);
+    cameraControls.enabled = false;
 
     /* ── Scène de reflet pour la bulle (skybox complète, bubble.js) ── */
     reflectionScene = new THREE.Scene();
@@ -149,8 +150,8 @@ function buildLights() {
     sun.shadow.bias = -0.001;
     scene.add(sun);
 
-    window._pointFire = new THREE.PointLight(0xff6633, 2.0, 10);
-    window._pointFire.position.set(2.1, 2.2, 0);
+    window._pointFire = new THREE.PointLight(0xff6633, 9.0, 100);
+    window._pointFire.position.set(1.9, 2.2, -1.2);
     window._pointFire.castShadow = true;
     scene.add(window._pointFire);
 }
@@ -159,7 +160,7 @@ function buildLights() {
    SOL + TABLETTE
    ═══════════════════════════════════════════════════ */
 function buildFloor() {
-    makePlane(30, 30, matWood(), 0, -0.01, 0, -Math.PI/2);
+    //makePlane(30, 30, matWood(), 0, -0.01, 0, -Math.PI/2);
 
     var shelf = new THREE.Mesh(
         new THREE.BoxGeometry(12, 0.15, 3),
@@ -175,7 +176,7 @@ function buildFloor() {
    FLAMME PARTICULES
    ═══════════════════════════════════════════════════ */
 function buildFlame() {
-    var OX=2.1, OY=1.93, OZ=0.0;
+    var OX=1.9, OY=2.2, OZ=-1.2;
     var N=150;
     var pos=new Float32Array(N*3), siz=new Float32Array(N), col=new Float32Array(N*3);
     var data=[];
@@ -237,11 +238,41 @@ function buildFlame() {
                     glow:glowSprite, ox:OX, oy:OY, oz:OZ };
 }
 
+
+/* ═══════════════════════════════════════════════════
+   FLEURS (billboard PNG au dessus du vase)
+   ═══════════════════════════════════════════════════ */
+function buildFlowers() {
+    var flowerTex = texLoader.load('textures/flowers.png');
+    var flowerMat = new THREE.MeshBasicMaterial({
+        map: flowerTex,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+    });
+    var flowerMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 4.5), flowerMat);
+    flowerMesh.position.set(-0.5, 4.1, -2.2);
+    flowerMesh.rotation.y = 0.15;
+    scene.add(flowerMesh);
+
+    /* Petite fleur bleue en bas à gauche */
+    var blueTex = texLoader.load('textures/flower.png');
+    var blueMat = new THREE.MeshBasicMaterial({
+        map: blueTex,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+    });
+    var blueMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), blueMat);
+    blueMesh.position.set(-2.6, 0.4, 2.5);
+    blueMesh.rotation.y = 0.3;
+    scene.add(blueMesh);
+}
 /* ═══════════════════════════════════════════════════
    BULLE DE SAVON
    ═══════════════════════════════════════════════════ */
 function buildBubble() {
-    var BX=0, BY=8.5, BZ=-0.5, BR=1.0;
+    var BX=0, BY=8, BZ=3.5, BR=1.0;
 
     var bubbleMat=new THREE.MeshPhysicalMaterial({
         color:0xffffff, metalness:0.1, roughness:0.0,
@@ -293,7 +324,7 @@ function buildModels() {
     loader.load('crane.glb', function(gltf) {
         var model=gltf.scene;
         model.scale.set(10,10,10);
-        model.position.set(-2.0, 2.0, 0.2);
+        model.position.set(-2.0, 1.65, 0.2);
         model.rotation.y = -0.4;
         model.traverse(function(child) {
             if (child.isMesh) {
@@ -304,11 +335,60 @@ function buildModels() {
         scene.add(model);
     }, undefined, function(err){ console.error('crane.glb :', err); });
 
+    /* Fond / arche de pierre */
+    loader.load('fond.glb', function(gltf) {
+        var model = gltf.scene;
+        model.scale.set(5, 2, 2);
+        model.position.set(0, 3.4, 2.3);
+        model.rotation.set(0, -Math.PI/2, 0);
+        model.traverse(function(child) {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+                child.material = new THREE.MeshPhongMaterial({
+                    color: 0x8a8a7a,
+                    shininess: 5,
+                });
+            }
+        });
+        scene.add(model);
+    }, undefined, function(err){ console.error('fond.glb :', err); });
+
+    /* Vase avec fleurs */
+    loader.load('vase.glb', function(gltf) {
+        var model = gltf.scene;
+        model.scale.set(0.8, 0.8, 0.8);
+        model.position.set(-0.5, 0.08, -2.5);
+        model.rotation.set(0, 0.3, 0);
+        model.traverse(function(child) {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
+        });
+        scene.add(model);
+    }, undefined, function(err){ console.error('vase.glb :', err); });
+
+    /* Pipe */
+    loader.load('pipe.glb', function(gltf) {
+        var model = gltf.scene;
+        model.scale.set(0.3, 0.3, 0.3);
+        model.position.set(2.9, 0.45, 2.1);
+        model.rotation.set(1.6, 0.04, -0.45);
+        model.traverse(function(child) {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
+        });
+        scene.add(model);
+    }, undefined, function(err){ console.error('pipe.glb :', err); });
+
     /* truc_chelou = lampe à huile, positionnée sous la flamme */
     loader.load('truc_chelou.glb', function(gltf) {
         var model=gltf.scene;
-        model.scale.set(1.5, 1.5, 1.5);
-        model.position.set(1.8, 0.55, 0.0);
+        model.scale.set(1.85, 1.85, 1.85);
+        model.position.set(1.5, 0.55, -1.6);
         model.rotation.set(0, -Math.PI/2 - 0.7 + 1.571, 0);
         model.traverse(function(child) {
             if (child.isMesh) {
@@ -363,6 +443,7 @@ function fillScene() {
     buildLights();
     buildFloor();
     buildFlame();
+    buildFlowers();
     buildBubble();
     buildModels();
 }

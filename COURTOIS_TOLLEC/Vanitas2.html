@@ -53,7 +53,7 @@
         /* ── CANVAS ── */
         #webGL-wrapper {
             width: 100%;
-            max-width: 1100px;
+            max-width: 500px;
             margin: 2rem auto;
             border: 1px solid #3a3020;
             box-shadow:
@@ -61,12 +61,14 @@
                 0 8px 40px rgba(0,0,0,0.7),
                 inset 0 0 60px rgba(0,0,0,0.4);
             position: relative;
+            overflow: hidden;
         }
 
         #webGL-wrapper canvas {
             display: block;
-            width: 100% !important;
+            width: 250% !important;
             height: auto !important;
+            margin-left: -75%;
         }
 
         /* Coins décoratifs */
@@ -174,41 +176,46 @@
         <p>
             Cette scène reproduit en temps réel une <em>nature morte de type Vanitas</em>,
             genre pictural flamand du XVII<sup>e</sup> siècle symbolisant la vanité de l'existence.
-            Elle est entièrement construite avec <em>Three.js</em> (WebGL) sans aucun modèle 3D externe :
-            tous les objets sont générés par des géométries et textures procédurales.
+            La scène est construite avec <em>Three.js</em> (WebGL) et combine des géométries
+            procédurales et des modèles 3D externes au format <code>.glb</code>
+            (crâne, lampe à huile, vase, pipe, fond en arche) chargés via <code>GLTFLoader</code>.
+            Le bouquet de fleurs est un billboard 2D — un plan <code>PlaneGeometry</code>
+            avec une texture PNG transparente.
         </p>
 
         <p>
             La <em>flamme</em> repose sur un système de particules (<code>THREE.Points</code>) de 150 éléments
-            dont le cycle de vie, la couleur et la taille sont interpolés à chaque frame.
-            Une lumière ponctuelle (<code>PointLight</code>) scintille en suivant une somme de sinusoïdes.
+            dont le cycle de vie, la couleur et la taille sont interpolés à chaque frame via
+            <code>THREE.MathUtils.lerp</code>. Une <code>PointLight</code> scintille en suivant
+            une somme de sinusoïdes pour simuler le vacillement. Un sprite de halo en
+            <code>AdditiveBlending</code> renforce l'effet lumineux.
             La <em>bulle de savon</em> utilise <code>MeshPhysicalMaterial</code> avec transmission,
-            iridescence et une <code>CubeCamera</code> qui capture l'environnement en temps réel
-            pour produire des reflets dynamiques.
+            iridescence et une <code>CubeCamera</code> qui rend une scène de reflet dédiée
+            (skybox canvas) pour produire des reflets dynamiques réalistes.
         </p>
 
         <div class="tech-grid">
             <div class="tech-card">
-                <h3>Textures &amp; Matériaux</h3>
-                <p>Textures procédurales canvas (bois, pierre, os). Normal maps et specular maps générées dynamiquement. Textures avec canal alpha pour les sprites de fleurs et de flamme.</p>
+                <h3>Géométries &amp; Modèles</h3>
+                <p>Tablette en <code>BoxGeometry</code>, mèche en <code>CylinderGeometry</code>, bulle en <code>SphereGeometry</code>. Modèles externes : crâne, lampe, vase, pipe et fond chargés en <code>.glb</code> via <code>GLTFLoader</code>.</p>
             </div>
             <div class="tech-card">
                 <h3>Éclairage &amp; Ombres</h3>
-                <p>Lumière directionnelle avec shadow map PCF douce. Lumière ponctuelle animée simulant la flamme. Lumière ambiante chaude pour l'atmosphère flamande.</p>
+                <p><code>AmbientLight</code> chaude, <code>DirectionalLight</code> avec shadow map PCF douce (2048×2048), et <code>PointLight</code> animée pour la flamme. Ombres portées activées sur tous les objets principaux.</p>
             </div>
             <div class="tech-card">
-                <h3>Effets spéciaux</h3>
-                <p>Bulle de savon avec iridescence et CubeCamera. Système de particules pour la flamme. Sprites billboards pour halos et reflets spéculaires. Brouillard atmosphérique.</p>
+                <h3>Textures &amp; Transparence</h3>
+                <p>Texture bois chargée (<code>textures/wood.jpg</code>) avec <code>RepeatWrapping</code>. Textures canvas procédurales pour les particules et halos. Bouquet en PNG transparent. Bulle avec <code>transmission</code> et <code>iridescence</code>.</p>
             </div>
             <div class="tech-card">
-                <h3>Interaction</h3>
-                <p>Contrôle orbital de la caméra (OrbitControls). Interface GUI (lil-gui) pour ajuster l'intensité de la flamme, la visibilité de la bulle et la lumière ambiante en temps réel.</p>
+                <h3>Interaction &amp; Animation</h3>
+                <p>Interface <code>lil-gui</code> pour contrôler la vitesse de la flamme, la visibilité de la bulle et l'intensité lumineuse. Bulle flottante animée par sinusoïdes. Caméra fixe avec <code>OrbitControls</code> désactivé. Brouillard atmosphérique via <code>THREE.Fog</code>.</p>
             </div>
         </div>
     </section>
 
     <footer>
-        Scène WebGL — Three.js &nbsp;·&nbsp; Toutes les géométries et textures sont procédurales
+        Scène WebGL — Three.js &nbsp;·&nbsp; Modèles 3D : crane.glb, truc_chelou.glb, vase.glb, pipe.glb, fond.glb
     </footer>
 
     <!-- Three.js -->
@@ -224,7 +231,6 @@
 
     <script type="module">
         import * as THREE from 'three';
-        // Injecte le canvas dans le wrapper plutôt que dans body
         const _origAppend = document.body.appendChild.bind(document.body);
         const wrapper = document.getElementById('webGL-wrapper');
         document.body.appendChild = function(el) {
