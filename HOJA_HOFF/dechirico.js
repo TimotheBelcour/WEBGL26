@@ -438,22 +438,18 @@ function drawPlatform() {
 
 
 function addSkyboxPlaceholder() {
-
+  const urls = [
     "textures/skybox/px.png",
     "textures/skybox/nx.png",
     "textures/skybox/py.png",
-function addBox(w, h, d, mat, x, y, z, parent) {
+    "textures/skybox/ny.png",
     "textures/skybox/pz.png",
     "textures/skybox/nz.png",
   ];
-
-  const cubeTexture = new THREE.CubeTextureLoader().load(urls);
-  window.scene.background = cubeTexture;
-
-  // Environment map (utile surtout avec des matériaux PBR type MeshStandardMaterial / MeshPhysicalMaterial)
-  window.scene.environment = cubeTexture;
+  window.scene.background = new THREE.CubeTextureLoader().load(urls);
 }
 
+function addBox(w, h, d, mat, x, y, z, parent) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z);
   m.castShadow = true;
@@ -649,7 +645,7 @@ function buildBuilding(cx, cz, mirrorX) {
   const glassThickness = 0.12; // épaisseur devant le mur
 
   // On agrandit un peu la fenêtre (et donc les cadres/vitrages) pour mieux voir l'effet
-  const glassScale = 1.2;
+  const glassScale = 1.12;
 
   const scaledGlassH = glassH * glassScale;
   const glassZFront = BD / 2 - 0.5; // plus reculé pour rester "dans" l'épaisseur et mieux voir l'effet de vitrage
@@ -661,7 +657,7 @@ function buildBuilding(cx, cz, mirrorX) {
 
   // 2 vitrages centraux (comme tes fenêtres latérales de la partie basse)
   const glassNb = 2;
-  const glassGap = 0.32; // espace entre les 2 vitrages (augmente la séparation)
+  const glassGap = 1.2; // espace entre les 2 vitrages (augmente la séparation)
   const glassUnitW = (glassTotalW - (glassNb - 1) * glassGap) / glassNb;
 
 
