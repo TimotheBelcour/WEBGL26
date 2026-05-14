@@ -62,7 +62,7 @@ const wallSpecularTexture = textureLoader.load(
 // Charger l'item 3D de la statue
 function addMirror() {
   // Plan miroir (à gauche de la statue) avec reflet temps réel via THREE.Reflector
-  const mirrorSize = { w: 70, h: 70 };
+  const mirrorSize = { w: 70, h: 80 };
 
   // Position miroir : à gauche de la statue (statue à x=20)
   // On place un peu devant (z proche de la statue) pour être visible.
