@@ -879,10 +879,55 @@ function buildBuilding(cx, cz, mirrorX) {
   return g;
 }
 
+function addLevitatingSphere() {
+  const cubeTextureLoader = new THREE.CubeTextureLoader();
+  const envMap = cubeTextureLoader.load([
+    "textures/skybox/px.png",
+    "textures/skybox/nx.png",
+    "textures/skybox/py.png",
+    "textures/skybox/ny.png",
+    "textures/skybox/pz.png",
+    "textures/skybox/nz.png",
+  ]);
+
+  const geometry = new THREE.SphereGeometry(8, 64, 64);
+  // Matériau "metal" (chrome-like) : plus froid + spéculaire fort
+  const material = new THREE.MeshPhongMaterial({
+    color: 0xC0C0C0,
+    envMap,
+    reflectivity: 1.0,
+    shininess: 250,
+    specular: 0xFFFFFF,
+  });
+
+  const sphere = new THREE.Mesh(geometry, material);
+  sphere.castShadow = true;
+  sphere.receiveShadow = true;
+
+  const baseY = 80;
+  sphere.position.set(0, baseY, 0);
+  window.scene.add(sphere);
+
+  // (Animation se fait dans render())
+  sphere.position.z = 100;
+
+  window._levitatingSphere = {
+    mesh: sphere,
+    baseY,
+    baseZ: sphere.position.z,
+    amplitude: 8,
+    speed: 1.2,
+    phase: 0,
+    depthAmplitude: 18,
+  };
+}
+
 function fillScene() {
   drawStatue();
   drawPlatform();
   drawLowWall();
+  addLevitatingSphere();
+
   const leftB = buildBuilding(-100, 190, false);
   const rightB = buildBuilding(100, 190, true);
 
@@ -970,6 +1015,22 @@ function render() {
   // Le miroir est géré automatiquement par THREE.Reflector (onBeforeRender)
   const time = Date.now() * 0.002;
 
+  // (Animation de la boule : voir plus bas)
+
+
+  if (window._levitatingSphere?.mesh) {
+    const s = window._levitatingSphere;
+    const t = time; // time déjà calculé
+    // Translation complète : X + Y (levitation) + Z (env demo)
+    s.mesh.position.x = (s.baseX ?? 0) + Math.sin(t * s.speed * 0.7 + s.phase) * (s.lateralAmplitude ?? 80);
+    s.mesh.position.y = s.baseY + Math.sin(t * s.speed + s.phase) * s.amplitude;
+// Bouger beaucoup plus loin sur l'axe Z pour la démo envMap
+s.mesh.position.z = (s.baseZ ?? 0) + Math.cos(t * s.speed * 0.9 + s.phase) * (s.depthAmplitude ?? 60);
+
+    // Démo envMap : déplacement 
+
+
+  }
 
   smokeParticles.forEach(sprite => {
     sprite.position.y += sprite.userData.speedY;
