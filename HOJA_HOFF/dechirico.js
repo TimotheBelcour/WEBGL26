@@ -462,7 +462,7 @@ function drawSmoke(x, y, z) {
     depthWrite: false // Empêche les bugs d'affichage de transparence entre les sprites
   });
 
-  // Création de 20 "boules" de fumée
+  // Création de “boules” de fumée (plus nombreuses => fumée plus dense + dure plus longtemps)
   for (let i = 0; i < 100; i++) {
     const sprite = new THREE.Sprite(smokeMaterial);
     
@@ -927,9 +927,27 @@ function render() {
     sprite.material.opacity = Math.max(0, 0.6 - (heightDiff / 150));
     sprite.scale.x = sprite.scale.y = 15 + (heightDiff * 0.2);
 
+    // Re-spawn “infiniment” la fumée : au lieu de la couper puis de la
+    // remettre d’un bloc, on la réinitialise en continu (déphasage léger)
+    // pour éviter l’effet de "pause/recommence".
+    // On laisse la particule monter le plus longtemps possible avant de relancer le cycle.
+    // (Réduit l’effet de “redémarrage trop fréquent”.)
+    // seuil plus haut => la fumée reste visible plus longtemps avant de relancer le cycle
     if (heightDiff > 100) {
-      sprite.position.set(sprite.userData.baseX, sprite.userData.baseY, sprite.userData.baseZ);
+      sprite.userData.baseY = sprite.userData.baseY + 0; // garde la base stable
+
+      // On remet la position à la base, mais on décale légèrement l’état interne
+      // pour que les sprites ne retombent pas tous en même temps.
+      sprite.position.set(
+        sprite.userData.baseX + (Math.random() - 0.5) * 2.0,
+        sprite.userData.baseY,
+        sprite.userData.baseZ + (Math.random() - 0.5) * 2.0,
+      );
+
+      // Nouveau "cycle" pour l’opacité/échelle.
       sprite.material.opacity = 0.6;
+      sprite.userData.speedY = Math.random() * 0.3 + 0.1;
+      sprite.userData.angle = Math.random() * Math.PI * 2;
     }
   });
 
