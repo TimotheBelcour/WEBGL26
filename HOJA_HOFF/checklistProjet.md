@@ -1,6 +1,6 @@
-- [ ] Esthetisme
+- [X] Esthetisme
 - [X] Mise en page de la page web
-- [ ] Paragraphe(s) d'explications techniques
+- [X] Paragraphe(s) d'explications techniques
 - [X] Légèreté du dossier (<3Mo)
 - [X] Géométrie
 - [X] Couleur
