@@ -1,11 +1,94 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Groupe : Lucas Charpentier & Ahmed Errebache</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
 </head>
+
 <body>
-    
+    <h1 style="text-align: center"> Lucas Charpentier - Ahmed Errebache</h1>
+    <div id="description">
+        <div class="top-section">
+            <div class="text-section">
+                <p>La scène ci-dessous est une réprésentation 3D du l'oeuvre "Nature morte 2", peinte par Jeffrey L. Schult en 2023.</p>
+                <p>Elle a été réalisée dans le cadre d'un projet en binôme lié à la ressource "Interaction Graphique et animation", encadré par notre professeur M. Villard.</p>
+                <p>L'outil principal utilisé pour la création de cette scène était Three.js. Le logiciel blender a également été utilisé pour la modélisation 3D de la coupelle et de la carafe. Pour finir, la mise en commun du code s'est effectuée sur GitLab.</p>
+                <p>Pour se déplacer dans la scène, maintenir le clic gauche permet de tourner autour d'un point, la molette permet de zoomer/dézoomer, et maintenir la touche majuscule ainsi que le clic gauche permet de se déplacer horizontalement et verticalement.</p>
+                <p>Voici ci-dessous une liste des points abordés et une brève explication de leur présence dans la scène.</p>
+            </div>
+            <div class="image-section">
+                <img src="img.png">
+                <div class="caption">
+                    Nature morte 2 - Jeffrey L. Schult - 2023
+                </div>
+            </div>
+        </div>
+        
+        <table>
+            <tr>
+                <td><strong>Esthetisme :</strong><br>L'apparence visuelle de la page a été travaillée, des couleurs aux polices d'écriture, en passant par la mise en forme de la page.</td>
+                <td><strong>Mise en page de la page web :</strong><br>Ce point étant lié à l'esthétisme, il n'y a rien à ajouter si ce n'est que descendre jusqu'en bas de la page permet de centrer la scène.</td>
+                <td><strong>Paragraphes d'explications techniques :</strong><br>Voir ci-dessus.</td>
+            </tr>
+            <tr>
+                <td><strong>Légèreté du dossier (< 3Mo) :</strong><br>Le dossier fait au total 2,31 Mo.</td>
+                <td><strong>Géométrie :</strong><br>La table, les oranges, les fleurs, la carafe et la coupelle sont des objets modélisés en 3D.</td>
+                <td><strong>Couleur :</strong><br>Les objets (hors mis les oranges et la table) possèdent un matériau composé d'une couleur, généralement associée à une valeur de "roughness" et de "metalness".</td>
+            </tr>
+            <tr>
+                <td><strong>Transparence :</strong><br>La coupelle possède un effet transparent.</td>
+                <td><strong>Eclairage :</strong><br>Une légère lumière ambiante est présente dans la scène, à laquelle s'ajoute une spotlight allant de la gauche vers la droite.</td>
+                <td><strong>Ombres portées :</strong><br>Les éléments placés sur la table possèdent une ombre portée vers la droite.</td>
+            </tr>
+            <tr>
+                <td><strong>Position de la caméra :</strong><br>La position par défaut de la caméra est similaire (bien que non identique) à celle de la peinture.</td>
+                <td><strong>Brouillard :</strong><br>Cliquer sur "Brouillard" dans le menu en haut à droite permet d'afficher un brouillard ambiant dans la scène.</td>
+                <td><strong>Effet miroir :</strong><br>Cliquer sur "Miroir" dans le menu en haut à droite permet d'afficher un miroir au bord de la table.</td>
+            </tr>
+            <tr>
+                <td><strong>Texture classique :</strong><br>Les oranges et la table possèdent une texture seamless.</td>
+                <td><strong>Texture avec transparence :</strong><br>La texture utilisée pour le sprite des fleurs possède un fond transparent.</td>
+                <td><strong>Sprites :</strong><br>Cliquer sur "Fleurs : Sprite" dans le menu en haut à droite permet d'interchanger les fleurs de modèles 3D vers un sprite.</td>
+            </tr>
+            <tr>
+                <td><strong>Environment map :</strong><br>Cliquer sur "Environment Map" dans le menu en haut à droite permet de définir une environment map ou non, bien qu'il n'y ait pas de différence dans notre cas puisque le fond est noir.</td>
+                <td><strong>Skybox :</strong><br>Une skybox composées de 6 faces noires est placée dans la scène.</td>
+                <td><strong>Specular maps :</strong><br>Les matériaux de certains objets comme la carafe possèdent des propriés de "roughness" et de "metalness" qui remplacent l'usage d'une specular map.</td>
+            </tr>
+            <tr>
+                <td><strong>Normal maps :</strong><br>La texture des oranges est associée à une normale map les rendant plus réalistes.</td>
+                <td><strong>Interaction par GUI :</strong><br>Le menu en haut à droite permet d'activer/modifier certains éléments de la scène.</td>
+                <td><strong>Animation :</strong><br>Cliquer sur l'orange à côté de la coupelle permet de la faire rouler.</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- API importée du site de Three.js -->
+    <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://threejs.org/build/three.module.js",
+                "three/addons/": "https://threejs.org/examples/jsm/"
+            }
+        }
+    </script>
+
+    <!-- JQuery pour afficher les erreurs -->
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+    <div id="scene-container"></div>
+        
+    <div id="webGL" class="centre"></div>
+
+    <script type="module" src="scene.js"></script>
+
 </body>
 </html>
