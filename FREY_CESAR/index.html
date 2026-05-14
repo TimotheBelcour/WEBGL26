@@ -4,45 +4,85 @@
 <head>
     <meta charset="UTF-8">
     <title>Modélisation d'une peinture</title>
-    <style>
-        body {
-            margin: 0;
-        }
-
-        canvas {
-            width: 100%;
-            height: 100%
-        }
-
-        .centre {
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
-    <!-- API importe du site de Three.js -->
-    <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims
-.js"></script>
-    <script type="importmap">
-{
-"imports": {
-"three": "https://threejs.org/build/three.module.js",
-"three/addons/": "https://threejs.org/examples/jsm/"
-}
-}
-</script>
-    <!-- JQuery pour afficher les erreurs -->
-    <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js
-"></script>
-    <!-- Un titre centre -->
-    <h1 class="centre">Modélisation d'une peinture</h1>
-    <div id="webGL" class="centre"></div>
-    <!-- Mon script avec un chemin relatif -->
-    <script type="module" src="peinture.js"></script>
-    <p class="centre"> Modélisation d'une peinture </p>
+<header>
+    <h1 class="centre">Nature morte aux prunes, figues, pain et récipients</h1>
+</header>
 
-    <img src="Tableau-webGL.jpg" alt="Peinture modélisée" class="centre" width="50%">
+<body>
+
+    <div class="map">
+
+        <div class="description">
+            <h1>Description de l'oeuvre</h1>
+            <ul>
+                <li>
+                    <p>Pour voir le miroir/ la pièce :</p>
+                </li>
+            </ul>
+        </div>
+
+        <!-- API importe du site de Three.js -->
+        <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+        <script type="importmap">
+            { "imports": { "three": "https://threejs.org/build/three.module.js", "three/addons/": "https://threejs.org/examples/jsm/" } }
+        </script>
+        <!-- JQuery pour afficher les erreurs -->
+        <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+        <!-- Un titre centre -->
+        <div id="webGL" class="centre"></div>
+
+        <!-- Mon script avec un chemin relatif -->
+        <script type="module" src="peinture.js"></script>
+
+    </div>
+
+    //Ajouter une section pour présenter comment voir le miroire/ la piece ect...
+
+
+    <div class="oeuvre">
+        <img src="Tableau-webGL.jpg" class="tableau" alt="Peinture modélisée" class="centre" width="600px">
+        <div class="texte_oeuvre">
+            <h1>Nature morte aux prunes, figues, pain et récipients</h1>
+            <p>Est une huile sur toile peinte par Luis Meléndez vers 1765-1775. L’œuvre représente des aliments simples de la vie quotidienne espagnole (pain, fruits, poteries en terre cuite) disposés sur une table en bois rustique sur un fond sombre. Le
+                tableau se distingue par son hyperréalisme saisissant : l'artiste parvient à rendre palpables les différentes textures, comme le craquant du pain ou le velouté des prunes. Grâce à un éclairage latéral puissant qui sculpte les volumes,
+                Meléndez transforme ces objets banals en une composition monumentale et élégante, typique de son style qui mêle tradition espagnole et précision scientifique du siècle des Lumières.</p>
+        </div>
+    </div>
+    <div class="container_technique">
+
+        <div class="technique">
+            <h1>Technique de modélisation</h1>
+            <div class="texte_technique">
+                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure nostrum deserunt quidem repellat ut. Labore dignissimos explicabo rem consequatur deleniti ipsam magnam pariatur tenetur, officia, repellat vero totam delectus inventore laborum
+                    assumenda hic iusto. Laborum quas incidunt maiores consectetur! Reiciendis explicabo ipsa libero reprehenderit assumenda earum. Qui ex soluta voluptas? Perspiciatis voluptatibus aspernatur dignissimos doloribus cupiditate odit, aliquid
+                    modi, facere omnis id similique eaque at? Et tempore illo iure possimus! Voluptate assumenda reiciendis omnis! Perspiciatis aperiam dignissimos ratione voluptas eos error a aliquid magnam. Maxime neque amet saepe nam eum quia facilis
+                    quis doloremque fugiat debitis fugit placeat a vel veniam optio earum eius veritatis, iusto adipisci error natus accusantium ipsam molestias. Dolore in nam qui laboriosam, distinctio, vel placeat velit non esse, corrupti provident
+                    ab. Fuga aliquid molestias pariatur sed debitis ratione alias sequi corrupti, incidunt repellendus accusamus vero accusantium inventore ut hic eos exercitationem minus fugit id? Ipsam sunt, reiciendis eum inventore consectetur ab,
+                    obcaecati velit, vel illo perferendis pariatur earum vero incidunt? Eos ut autem ipsum perspiciatis asperiores unde aliquam optio architecto iste, laboriosam, cum dignissimos. Laboriosam.</p>
+            </div>
+
+        </div>
+
+
+        <div class="technique">
+            <h1>Technique de modélisation</h1>
+            <div class="texte_technique">
+                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure nostrum deserunt quidem repellat ut. Labore dignissimos explicabo rem consequatur deleniti ipsam magnam pariatur tenetur, officia, repellat vero totam delectus inventore laborum
+                    assumenda hic iusto. Laborum quas incidunt maiores consectetur! Reiciendis explicabo ipsa libero reprehenderit assumenda earum. Qui ex soluta voluptas? Perspiciatis voluptatibus aspernatur dignissimos doloribus cupiditate odit, aliquid
+                    modi, facere omnis id similique eaque at? Et tempore illo iure possimus! Voluptate assumenda reiciendis omnis! Perspiciatis aperiam dignissimos ratione voluptas eos error a aliquid magnam. Maxime neque amet saepe nam eum quia facilis
+                    quis doloremque fugiat debitis fugit placeat a vel veniam optio earum eius veritatis, iusto adipisci error natus accusantium ipsam molestias. Dolore in nam qui laboriosam, distinctio, vel placeat velit non esse, corrupti provident
+                    ab. Fuga aliquid molestias pariatur sed debitis ratione alias sequi corrupti, incidunt repellendus accusamus vero accusantium inventore ut hic eos exercitationem minus fugit id? Ipsam sunt, reiciendis eum inventore consectetur ab,
+                    obcaecati velit, vel illo perferendis pariatur earum vero incidunt? Eos ut autem ipsum perspiciatis asperiores unde aliquam optio architecto iste, laboriosam, cum dignissimos. Laboriosam.</p>
+            </div>
+
+        </div>
+    </div>
+
+
+
 </body>
 
 </html>
