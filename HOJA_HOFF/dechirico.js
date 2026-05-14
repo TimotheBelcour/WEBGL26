@@ -645,18 +645,18 @@ function buildBuilding(cx, cz, mirrorX) {
   const glassThickness = 0.12; // épaisseur devant le mur
 
   // On agrandit un peu la fenêtre (et donc les cadres/vitrages) pour mieux voir l'effet
-  const glassScale = 1.12;
+  const glassScale = 1.2;
 
   const scaledGlassH = glassH * glassScale;
   const glassZFront = BD / 2 - 0.5; // plus reculé pour rester "dans" l'épaisseur et mieux voir l'effet de vitrage
 
   // Encadrement horizontal entre les deux piles latérales
-  const glassLeftX = -BW / 2 + edgePier + 0.15;
-  const glassRightX = BW / 2 - edgePier - 0.15;
+  const glassLeftX = -BW / 2 + edgePier;
+  const glassRightX = BW / 2 - edgePier;
   const glassTotalW = glassRightX - glassLeftX;
 
   // 2 vitrages centraux (comme tes fenêtres latérales de la partie basse)
-  const glassNb = 1;
+  const glassNb = 2;
   const glassGap = 0.32; // espace entre les 2 vitrages (augmente la séparation)
   const glassUnitW = (glassTotalW - (glassNb - 1) * glassGap) / glassNb;
 
@@ -665,13 +665,10 @@ function buildBuilding(cx, cz, mirrorX) {
     const gx = glassLeftX + glassUnitW / 2 + i * (glassUnitW + glassGap);
     const glassCy = glassYBottom + glassH / 2;
 
-    // Cadre (crème) très fin autour de la vitre
-    const frameW = glassUnitW * 1.02;
-    const frameH = glassH * 1.02;
-    addBox(frameW, frameH, glassThickness, mCream, gx, glassCy, glassZFront, g);
+    // Vitrage transparent (vitre = uniquement cette pièce doit être transparente)
+    // -> on évite d'élargir l'effet en gardant une épaisseur faible et en positionnant très légèrement devant le cadre
+    addBox(glassUnitW, glassH, glassThickness, mGlass, gx, glassCy, glassZFront + glassThickness * 0.5, g);
 
-    // Vitrage transparent
-    addBox(glassUnitW, glassH, glassThickness * 0.8, mGlass, gx, glassCy, glassZFront + 0.01, g);
   }
   
   // Poutres latérales pour les arches
