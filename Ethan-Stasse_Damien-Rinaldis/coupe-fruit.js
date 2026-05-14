@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {dat} from '../lib/dat.gui.min.js';
 
 var camera, renderer;
@@ -62,10 +63,6 @@ function fillScene() {
     drawTable();
     drawWall();
     drawfloor();
-    drawNoix();
-    drawRaisin();
-    drawTige();
-    drawPomme();
     drawMirror();
     drawVase();
 
@@ -82,12 +79,12 @@ function drawTable() {
     var Textureloader = new THREE.TextureLoader();
     var material = new THREE.MeshPhongMaterial({ map: Textureloader.load('./assets/wood.jpg') });
 
-    var table = new THREE.Mesh(new THREE.BoxGeometry(600, 30, 600), material);
-    table.position.set(0, 205, 500);
+    var table = new THREE.Mesh(new THREE.BoxGeometry(1200, 30, 600), material);
+    table.position.set(200, 205, 500);
     table.receiveShadow = true;
     tableGroup.add(table);
 
-    [[-280,40,220],[280,40,220],[-280,40,780],[280,40,780]].forEach(pos => {
+    [[-280,40,220],[680,40,220],[-280,40,780],[680,40,780]].forEach(pos => {
         var leg = new THREE.Mesh(new THREE.BoxGeometry(40, 300, 40), material);
         leg.position.set(...pos);
         tableGroup.add(leg);
@@ -235,176 +232,56 @@ function drawMirror(){
 }
 
 function drawVase() {
-    var S = 40;
-    // tazzaGroup posé sur la table : BASE_Y = TABLE_TOP = 220
-    var BASE_Y = 220, BASE_X = 0, BASE_Z = 500;
 
-    // Géométrie de la coupe (en unités locales = coords tazza * S) :
-    //   Fond intérieur y_local = 1.98*40 = 79
-    //   Bord de coupe  y_local = 2.28*40 = 91  rayon = 2.61*40 = 104
-    // Fruits posés sur le fond : centre_y = 79 + rayon_fruit
-    var FOND = 79; // y local du fond de la coupe
+    var loader = new GLTFLoader();
 
-    var Textureloader = new THREE.TextureLoader();
-    var vaseTexture = Textureloader.load('./assets/texture-vase.jpg');
-    vaseTexture.wrapS = THREE.RepeatWrapping;
-    vaseTexture.wrapT = THREE.RepeatWrapping;
-    vaseTexture.repeat.set(2, 1);
+    loader.load(
+        './assets/vase_fruit.glb',
+        function(gltf) {
+            var model = gltf.scene;
 
-    var creamMat = new THREE.MeshPhongMaterial({
-        map: vaseTexture, color: 0xffffff, shininess: 90, specular: 0x99aabb,
-    });
-    var blueMat = new THREE.MeshPhongMaterial({ color: 0x1c3d7a, shininess: 50 });
+            // Auto-scale : hauteur cible ~200 unites scene
+            var box3 = new THREE.Box3().setFromObject(model);
+            var size = new THREE.Vector3();
+            box3.getSize(size);
+            var targetHeight = 200;
+            var scale = targetHeight / size.y;
+            model.scale.setScalar(scale);
 
-    function lathe(profile, segments, mat) {
-        segments = segments || 120; mat = mat || creamMat;
-        var pts = profile.map(p => new THREE.Vector2(p[1]*S, p[0]*S));
-        var geo = new THREE.LatheGeometry(pts, segments);
-        geo.computeVertexNormals();
-        var m = new THREE.Mesh(geo, mat);
-        m.castShadow = true; m.receiveShadow = true;
-        return m;
-    }
+            // Recentrer et poser sur la table
+            box3.setFromObject(model);
+            var center = new THREE.Vector3();
+            box3.getCenter(center);
+            model.position.x = -center.x;
+            model.position.z = 500 - center.z;
+            model.position.y = 220 - box3.min.y * scale;
 
-    tazzaGroup.position.set(BASE_X, BASE_Y, BASE_Z);
-    window.scene.add(tazzaGroup);
+            // Orientation correcte
+            model.rotation.y = Math.PI + Math.PI / 2;
 
-    // ── Structure du vase ─────────────────────────────────────────────────────
-    tazzaGroup.add(lathe([
-        [0.00,0.00],[0.00,1.30],[0.04,1.36],[0.10,1.40],[0.16,1.38],
-        [0.26,1.34],[0.30,1.30],[0.30,1.10],[0.38,1.08],[0.44,1.04],
-        [0.48,0.98],[0.48,0.82],[0.54,0.78],[0.62,0.68],[0.72,0.54],
-        [0.82,0.42],[0.88,0.34],
-    ]));
-    tazzaGroup.add(lathe([[0.10,1.38],[0.28,1.38],[0.28,1.44],[0.10,1.44]], 120, blueMat));
-    tazzaGroup.add(lathe([
-        [0.88,0.34],[0.96,0.26],[1.04,0.20],[1.12,0.16],[1.18,0.14],
-        [1.26,0.16],[1.34,0.22],[1.60,0.78],[1.76,0.96],[1.52,0.50],
-        [1.58,0.15],[1.76,1.00],[1.86,1.32],[1.99,1.00],[1.94,0.42],
-    ]));
-    tazzaGroup.add(lathe([
-        [1.94,0.42],[1.92,0.70],[1.90,1.10],[1.90,1.50],[1.91,1.90],
-        [1.94,2.10],[1.98,2.28],[2.04,2.42],[2.12,2.52],[2.20,2.58],
-        [2.28,2.61],[2.34,2.60],[2.38,2.56],[2.40,2.50],[2.38,2.44],
-        [2.34,2.40],[2.30,2.36],[2.20,2.32],[2.06,2.26],[1.98,2.18],
-        [1.96,2.00],[1.95,1.60],[1.95,1.20],[1.96,0.80],[1.97,0.50],
-        [1.98,0.20],[1.98,0.00],
-    ]));
-    tazzaGroup.add(lathe([[2.22,2.52],[2.40,2.52],[2.40,2.58],[2.22,2.58]], 120, blueMat));
-    tazzaGroup.add(lathe([[1.92,0.90],[1.92,1.40],[1.96,1.40],[1.96,0.90]], 120, blueMat));
+            // Ombres + materiau
+            model.traverse(function(child) {
+                if (child.isMesh) {
+                    child.castShadow    = true;
+                    child.receiveShadow = true;
+                    if (child.material) child.material.needsUpdate = true;
+                }
+            });
 
-    // ── FRUITS (coordonnées locales, y part du fond de la coupe = 79) ─────────
-    var fruitTex = Textureloader.load('./assets/peau_fruit.jpg');
-    var tigeMat  = new THREE.MeshPhongMaterial({ color: 0x3d2005, shininess: 5 });
-
-    function addFruit(geo, mat, x, y, z, sx, sy, sz) {
-        var m = new THREE.Mesh(geo, mat);
-        m.scale.set(sx||1, sy||sx||1, sz||sx||1);
-        m.position.set(x, y, z);
-        m.castShadow = true;
-        tazzaGroup.add(m);
-        return m;
-    }
-    function addTige(x1,y1,z1, x2,y2,z2, r) {
-        var c = new THREE.CatmullRomCurve3([new THREE.Vector3(x1,y1,z1), new THREE.Vector3(x2,y2,z2)]);
-        tazzaGroup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 6, r||1.8, 6, false), tigeMat));
-    }
-
-    var sphGeo = r => new THREE.SphereGeometry(r, 28, 28);
-
-    // Pomme verte gauche : r=22, posée sur fond -> y = FOND+22 = 101, SANS tige
-    var pv1M = new THREE.MeshPhongMaterial({ map: fruitTex, color: 0x5a9820, shininess: 25, specular: 0x446622, emissive: 0x081000 });
-    addFruit(sphGeo(22), pv1M, -28, FOND+22, 12, 1.0, 0.93, 1.0);
-
-    // Pomme verte centre : r=21, SANS tige
-    var pv2M = new THREE.MeshPhongMaterial({ map: fruitTex, color: 0x4d8a18, shininess: 22, specular: 0x335511, emissive: 0x061000 });
-    addFruit(sphGeo(21), pv2M, 4, FOND+21, -8, 1.0, 0.92, 1.0);
-
-    // Pomme rouge-orange : r=23, SANS tige
-    var prM = new THREE.MeshPhongMaterial({ map: fruitTex, color: 0xcc4010, shininess: 35, specular: 0x882200, emissive: 0x150400 });
-    addFruit(sphGeo(23), prM, 24, FOND+23, 12, 1.05, 0.95, 1.0);
-
-    // Citron jaune : r=17, allongé, arrière-centre
-    var citM = new THREE.MeshPhongMaterial({ color: 0xddc015, shininess: 30, specular: 0x998800, emissive: 0x0a0800 });
-    addFruit(sphGeo(17), citM, -6, FOND+17, -28, 1.45, 0.88, 1.0);
-
-    // ── Grappe de raisins : bien remplie dedans, seulement 2-3 qui dépassent ──
-    // Raisins plus rouges comme dans la peinture
-    var rM = new THREE.MeshPhongMaterial({ color: 0xaa2828, shininess: 60, specular: 0xff8888, emissive: 0x0a0000 });
-    var rG = new THREE.SphereGeometry(8, 16, 16);
-
-    // INTÉRIEUR : grappe bien remplie (beaucoup de raisins dans le bol)
-    var grainsInside = [
-        // rangée basse
-        [52, FOND+8,  8], [65, FOND+8,  0], [58, FOND+8, 16], [76, FOND+8,  4], [70, FOND+8, -6],
-        // rangée 2
-        [54, FOND+20, 6], [67, FOND+20,-2], [60, FOND+20,14], [78, FOND+20, 2], [72, FOND+20,-8], [84, FOND+20, 4],
-        // rangée 3
-        [56, FOND+32, 4], [69, FOND+32,-4], [63, FOND+32,12], [80, FOND+32, 0], [74, FOND+32,-6],
-        // rangée 4
-        [58, FOND+44, 2], [71, FOND+44,-2], [65, FOND+44,10], [82, FOND+44, 0],
-        // rangée haute
-        [60, FOND+56, 4], [73, FOND+56,-1], [67, FOND+56, 8],
-    ];
-
-    // EXTÉRIEUR : seulement 2-3 grains qui dépassent le bord (x > 104)
-    var grainsOutside = [
-        [108, FOND+30, 2],   // juste sur le bord
-        [116, FOND+14, 4],   // tombe un peu
-        [122, FOND-4,  2],   // pend
-    ];
-
-    grainsInside.concat(grainsOutside).forEach(p => {
-        var g = new THREE.Mesh(rG, rM);
-        g.position.set(p[0], p[1], p[2]);
-        g.castShadow = true;
-        tazzaGroup.add(g);
-    });
-
-    // Tige : part du centre, passe sur le bord, retombe légèrement
-    var cgc = new THREE.CatmullRomCurve3([
-        new THREE.Vector3( 65, FOND+4,   4),
-        new THREE.Vector3( 72, FOND+28,  2),
-        new THREE.Vector3( 88, FOND+48,  1),
-        new THREE.Vector3(104, FOND+38,  2),  // bord
-        new THREE.Vector3(116, FOND+18,  3),
-        new THREE.Vector3(122, FOND-6,   3),
-    ]);
-    tazzaGroup.add(new THREE.Mesh(new THREE.TubeGeometry(cgc, 20, 1.5, 6, false), tigeMat));
-
-    // ── Noix dans le vase (avant-centre, 3 noix posées sur fond) ─────────────
-    var nMap = Textureloader.load('./assets/normal_walnut.png');
-    var nTex = Textureloader.load('./assets/walnut.jpg');
-    var nM = new THREE.MeshPhongMaterial({ normalMap: nMap, map: nTex });
-    // noix r=10 -> y = FOND+10 = 89
-    [
-        [-42, FOND+10, 24,  0.0,  0.4, -0.5],
-        [-18, FOND+10, 32,  0.3,  0.9,  0.2],
-        [  6, FOND+10, 26, -0.2,  0.6,  0.3],
-    ].forEach(n => {
-        var noix = new THREE.Mesh(new THREE.SphereGeometry(10, 28, 28), nM);
-        noix.scale.set(1.05, 0.88, 0.92);
-        noix.position.set(n[0], n[1], n[2]);
-        noix.rotation.set(n[3], n[4], n[5]);
-        noix.castShadow = true;
-        tazzaGroup.add(noix);
-    });
-
-    // ── Feuilles (gauche, sortent vers l'arrière-haut) ────────────────────────
-    var leafTex = Textureloader.load('./assets/leaf.png');
-    [
-        { pos: [-62, FOND+60, -8], rot: [-0.22, -0.55, 0.70], sc: [68, 32] },
-        { pos: [-50, FOND+78, -6], rot: [-0.38, -0.40, 0.52], sc: [58, 27] },
-        { pos: [-58, FOND+44,  6], rot: [-0.08, -0.50, 0.98], sc: [50, 23] },
-        { pos: [-76, FOND+38,  4], rot: [ 0.12, -0.28, 0.38], sc: [54, 25] },
-    ].forEach(ld => {
-        var lM = new THREE.MeshBasicMaterial({ map: leafTex, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide });
-        var leaf = new THREE.Mesh(new THREE.PlaneGeometry(ld.sc[0], ld.sc[1]), lM);
-        leaf.position.set(ld.pos[0], ld.pos[1], ld.pos[2]);
-        leaf.rotation.set(ld.rot[0], ld.rot[1], ld.rot[2]);
-        tazzaGroup.add(leaf);
-    });
+            // Ref globale pour GUI
+            tazzaGroup = model;
+            window.scene.add(model);
+            console.log('GLB charge, scale=' + scale.toFixed(2));
+        },
+        function(xhr) {
+            if (xhr.total) console.log('GLB : ' + Math.round(xhr.loaded/xhr.total*100) + '%');
+        },
+        function(err) {
+            console.error('Erreur GLB :', err);
+        }
+    );
 }
+
 
 // ── FILTRE PEINTURE ──────────────────────────────────────────────────────────
 function initPaintFilter() {

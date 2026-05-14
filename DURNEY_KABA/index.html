@@ -8,14 +8,40 @@
 	<style>
 		body {
 			margin: 0;
-			background: #f2f2f2;
+			min-height: 100vh;
+			background: #050403;
+			display: flex;
+			justify-content: center;
+			align-items: center;
 			font-family: Arial, sans-serif;
+			overflow: hidden;
 		}
 
 		#webGL {
-			width: 846px;
-			height: 494px;
-			margin: 24px auto;
+			position: relative;
+			width: min(704px, 100vw, calc(100vh * 704 / 1000));
+			height: min(1000px, 100vh, calc(100vw * 1000 / 704));
+			margin: 0 auto;
+		}
+
+		#webGL canvas {
+			display: block;
+			width: 100% !important;
+			height: 100% !important;
+			touch-action: none;
+			filter: contrast(1.06) saturate(0.94);
+		}
+
+		#webGL::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+			background:
+				radial-gradient(ellipse at 50% 43%, rgba(255, 255, 255, 0) 0%, rgba(0, 0, 0, 0.05) 54%, rgba(0, 0, 0, 0.42) 100%),
+				repeating-radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.05) 0 1px, rgba(255, 255, 255, 0) 1px 4px);
+			mix-blend-mode: soft-light;
+			opacity: 0.78;
 		}
 	</style>
 

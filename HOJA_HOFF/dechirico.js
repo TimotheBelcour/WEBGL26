@@ -11,6 +11,8 @@ var camera,
   clock = new THREE.Timer();
 window.scene = new THREE.Scene();
 
+var smokeParticles = [];
+
 const textureLoader = new THREE.TextureLoader();
 
 // Textures MUR + NORMAL MAP
@@ -75,7 +77,7 @@ function drawStatue() {
         child.receiveShadow = true;
       }
     });
-    object.scale.set(0.25, 0.25, 0.25);
+    object.scale.set(0.30, 0.30, 0.30);
     object.position.set(20, 0, 100);
     object.rotation.y = Math.PI;
     object.rotation.x = Math.PI / 2;
@@ -86,7 +88,7 @@ function drawStatue() {
   });
 }
 
-function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
+function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation, nbrVolets, espacementVolets) {
   const box = new THREE.BoxGeometry(longeur, hauteur, largeur);
   const material = new THREE.MeshPhongMaterial({ color: 0xf0e4c5 });
   const house = new THREE.Mesh(box, material);
@@ -99,6 +101,7 @@ function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
   const roof = drawRoof(longeur, largeur, hauteurToit, hauteur);
   house.add(roof);
 
+  // Porte
   const door = drawDoor(
     -longeur / 2,
     -hauteur / 2,
@@ -107,6 +110,18 @@ function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation) {
     hauteur * 0.75,
   );
   house.add(door);
+
+  const largeurFenetreTotale = longeur * 0.5;
+  const hauteurFenetre = hauteur * 0.35;
+
+  const windowsGroupFront = drawWindows(0, 0, largeurFenetreTotale, hauteurFenetre, nbrVolets, espacementVolets);
+  windowsGroupFront.position.z = largeur / 2 + 0.1;
+  house.add(windowsGroupFront);
+
+  const windowsGroupBack = drawWindows(0, 0, largeurFenetreTotale, hauteurFenetre, nbrVolets, espacementVolets);
+  windowsGroupBack.position.z = -largeur / 2 - 0.1;
+  windowsGroupBack.rotation.y = Math.PI; 
+  house.add(windowsGroupBack);
 
   house.rotation.y = (rotation * Math.PI) / 180;
   window.scene.add(house);
@@ -126,7 +141,48 @@ function test(x, y, z, largeur, hauteur) {
 }
 
 
-//function drawWindows()
+/**
+ * Crée une fenêtre simple pour la maison en utilisant la fonction drawDoor
+ * @param {*} x coordonnée x du centre de la fenêtre
+ * @param {*} y coordonnée y du sol de la fenêtre
+ * @param {*} longeur largeur totale de la fenêtre
+ * @param {*} hauteur hauteur de la fenêtre
+ * @param {*} nbr nombre de volets (ex: 2 pour une fenêtre à 2 volets)
+ * @param {*} espacement espacement entre les volets (ex: 0.1 pour 10% de la largeur de la fenêtre)
+ * @returns {THREE.Group} Le groupe contenant la fenêtre
+ */
+function drawWindows(x, y, longeur, hauteur, nbr, espacement) {
+  const windowGroup = new THREE.Group();
+
+  // L'espacement est calculé par rapport à la longueur totale (0.1 = 10%)
+  const espaceAbsolu = longeur * espacement;
+  
+  // Calcul de la largeur restante pour les volets eux-mêmes
+  const largeurUtile = longeur - (nbr - 1) * espaceAbsolu;
+  const largeurVolet = largeurUtile / nbr;
+
+  // Calcul du point de départ (gauche de la fenêtre) pour la centrer sur 'x'
+  const startX = x - longeur / 2 + largeurVolet / 2;
+
+  for (let i = 0; i < nbr; i++) {
+    const posX = startX + i * (largeurVolet + espaceAbsolu);
+    
+    // On appelle drawDoor pour créer chaque volet. On passe z=0 car on est en 2D sur la façade.
+    const volet = drawDoor(posX, y, 0, largeurVolet, hauteur);
+    
+    // TRÈS IMPORTANT : drawDoor tourne l'objet de 90° par défaut.
+    // On réinitialise la rotation pour que les volets forment une fenêtre bien plate (face à nous).
+    volet.rotation.y = 0;
+    
+    // On active les ombres pour plus de réalisme
+    volet.castShadow = true;
+    volet.receiveShadow = true;
+
+    windowGroup.add(volet);
+  }
+
+  return windowGroup;
+}
 
 /**
  * Crée une porte simple pour la maison
@@ -135,7 +191,7 @@ function test(x, y, z, largeur, hauteur) {
  * @param {*} z coordonnée z du centre de la porte (devrait être positionnée juste devant la façade de la maison)
  * @param {*} largeur largeur de la porte
  * @param {*} hauteur hauteur de la porte
- * @returns
+ * @returns {THREE.Mesh} La porte créée
  */
 function drawDoor(x, y, z, largeur, hauteur) {
   const box = new THREE.BoxGeometry(largeur, hauteur, 1); // Largeur, hauteur, profondeur de la porte
@@ -283,6 +339,7 @@ function drawLowWall() {
     }),
   );
   wall.position.set(0, 5, 0);
+  wall.castShadow = true;
   wall.receiveShadow = true;
   window.scene.add(wall);
 }
@@ -368,6 +425,71 @@ function makeArchPanel(iW, iH) {
   s.lineTo(r, 0);
   s.closePath();
   return s;
+}
+
+/**
+ * Génère une texture de fumée radiale (dégradé blanc vers transparent)
+ */
+function createSmokeTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const context = canvas.getContext('2d');
+  
+  const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, 'rgba(200, 200, 200, 1)'); // Centre opaque
+  gradient.addColorStop(1, 'rgba(200, 200, 200, 0)'); // Bords transparents
+  
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(canvas);
+}
+
+const smokeTexture = createSmokeTexture();
+
+/**
+ * Génère un système de particules de fumée (Sprites)
+ * @param {*} x Coordonnée X de la base de la fumée
+ * @param {*} y Coordonnée Y de la base de la fumée (sommet de la cheminée)
+ * @param {*} z Coordonnée Z de la base de la fumée
+ */
+function drawSmoke(x, y, z) {
+  const smokeMaterial = new THREE.SpriteMaterial({
+    map: smokeTexture,
+    color: 0xeeeeee,
+    transparent: true,
+    opacity: 0.6,
+    depthWrite: false // Empêche les bugs d'affichage de transparence entre les sprites
+  });
+
+  // Création de 20 "boules" de fumée
+  for (let i = 0; i < 20; i++) {
+    const sprite = new THREE.Sprite(smokeMaterial);
+    
+    // Position aléatoire autour du point central
+    const startX = x + (Math.random() - 0.5) * 10;
+    const startY = y + Math.random() * 50;
+    const startZ = z + (Math.random() - 0.5) * 10;
+    
+    sprite.position.set(startX, startY, startZ);
+    
+    // Taille aléatoire
+    const size = Math.random() * 15 + 10;
+    sprite.scale.set(size, size, size);
+
+    // Données utilisées pour l'animation
+    sprite.userData = {
+      baseX: startX,
+      baseY: y, // On réinitialisera à la base (y) et non startY
+      baseZ: startZ,
+      speedY: Math.random() * 0.3 + 0.1, // Vitesse de montée
+      wobbleSpeed: Math.random() * 0.05, // Vitesse d'oscillation
+      angle: Math.random() * Math.PI * 2
+    };
+
+    window.scene.add(sprite);
+    smokeParticles.push(sprite); // Ajout au tableau d'animation
+  }
 }
 
 // ---------------------------
@@ -526,8 +648,13 @@ function buildBuilding(cx, cz, mirrorX) {
 
     );
 
+    // Permet aux ombres d'apparaître correctement sur la fermeture du tunnel
+    backWall.castShadow = true;
+    backWall.receiveShadow = true;
+
     // On le place tout au fond (un peu avant la fin du tunnel)
-    backWall.position.set(ax, 8.0 / 2 + 0.2, -BD / 2 + 0.05);
+    // Décalage Z un peu plus grand pour éviter les auto-intersections / artefacts
+    backWall.position.set(ax, 8.0 / 2 + 0.2, -BD / 2 + 0.15);
     g.add(backWall);
 });
 
@@ -655,7 +782,6 @@ function buildBuilding(cx, cz, mirrorX) {
 function fillScene() {
   drawStatue();
   drawPlatform();
-  drawHouse(0, 50, 0, 50, 20, 14);
   drawLowWall();
   const leftB = buildBuilding(-100, 190, false);
   const rightB = buildBuilding(100, 190, true);
@@ -689,6 +815,7 @@ function init() {
   dirLight.position.set(240, 90, -90); 
   dirLight.castShadow = true;
 
+
   dirLight.shadow.mapSize.width = 2048;
   dirLight.shadow.mapSize.height = 2048;
   
@@ -699,16 +826,21 @@ function init() {
   
   window.scene.add(dirLight);
 
+  window.scene.fog = new THREE.Fog(0xaaaaaa, 100, 1200);
   const gui = new GUI();
   const lightFolder = gui.addFolder('Éclairage De Chirico');
   
   lightFolder.add(dirLight.position, 'x', -500, 500).name('Position X (Soleil)');
   lightFolder.add(dirLight.position, 'y', 10, 300).name('Hauteur (Ombres)');
   lightFolder.add(dirLight.position, 'z', -500, 500).name('Position Z');
-  
   lightFolder.add(dirLight, 'intensity', 0, 3).name('Intensité');
   
   lightFolder.open();
+
+  const fogFolder = gui.addFolder('Brouillard');
+  fogFolder.add(window.scene.fog, 'near', 0, 1000).name('Début (Near)');
+  fogFolder.add(window.scene.fog, 'far', 300, 4000).name('Fin (Far)');
+  fogFolder.open();
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(canvasWidth, canvasHeight);
@@ -731,8 +863,27 @@ function animate() {
   requestAnimationFrame(animate);
   render();
 }
+
 function render() {
   cameraControls.update(clock.getDelta());
+  
+  const time = Date.now() * 0.002;
+  
+  smokeParticles.forEach(sprite => {
+    sprite.position.y += sprite.userData.speedY;
+    
+    sprite.position.x += Math.sin(time + sprite.userData.angle) * 0.1;
+    
+    const heightDiff = sprite.position.y - sprite.userData.baseY;
+    sprite.material.opacity = Math.max(0, 0.6 - (heightDiff / 150));
+    sprite.scale.x = sprite.scale.y = 15 + (heightDiff * 0.2);
+
+    if (heightDiff > 100) {
+      sprite.position.set(sprite.userData.baseX, sprite.userData.baseY, sprite.userData.baseZ);
+      sprite.material.opacity = 0.6;
+    }
+  });
+
   renderer.render(window.scene, camera);
 }
 
@@ -742,14 +893,12 @@ function addToDOM() {
 
 init();
 fillScene();
-drawStatue();
-drawPlatform();
-drawHouse(-95, 0, -140, 65, 24, 16, 8, 145);
-drawHouse(-50, 0, -450, 50, 20, 12, 6, 200);
+
+drawHouse(-95, 0, -140, 65, 24, 16, 8, 145, 3, 0.15);
+drawHouse(-50, 0, -450, 50, 20, 12, 6, 200, 4, 0.20);
 drawCheminee(50, 40, 200, -80, 0, -280);
-drawCheminee(50, 50, 8, -80, 200, -280)
-drawDoor(0, 0, 10, 10, 20);
-drawLowWall();
-drawStatue();
+drawCheminee(50, 50, 8, -80, 200, -280);
+drawSmoke(-80, 210, -280);
+
 animate();
 addToDOM();
