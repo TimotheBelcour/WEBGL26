@@ -151,9 +151,34 @@ function drawHouse(x, y, z, longeur, largeur, hauteur, hauteurToit, rotation, nb
   const material = new THREE.MeshPhongMaterial({ color: 0xf0e4c5 });
   const house = new THREE.Mesh(box, material);
 
+
+  // Stocker les dimensions de base pour pouvoir re-scaler via GUI
+  house.userData.base = {
+    longeur,
+    largeur,
+    hauteur,
+    hauteurToit,
+    rotation,
+    nbrVolets,
+    espacementVolets,
+  };
+
+  // Stocker aussi la position/rotation de base (pour appliquer un scale centré)
+  house.userData.initial = {
+    position: house.position.clone(),
+    rotation: house.rotation.clone(),
+  };
+
+  // On positionne le mesh avant de sauvegarder la position initiale
   house.position.set(x, y + hauteur / 2, z);
   house.receiveShadow = true;
   house.castShadow = true;
+
+  // MAJ de la position/rotation initiale après positionnement
+  house.userData.initial.position.copy(house.position);
+  house.userData.initial.rotation.copy(house.rotation);
+
+
 
   // Ajout du toit
   const roof = drawRoof(longeur, largeur, hauteurToit, hauteur);
@@ -932,6 +957,23 @@ function fillScene() {
   drawLowWall();
   addLevitatingSphere();
 
+  // Maisons à côté de la cheminée (références pour le GUI)
+  const house1 = drawHouse(-95, 0, -140, 65, 24, 16, 8, 145, 3, 0.15);
+  const house2 = drawHouse(-50, 0, -450, 50, 20, 12, 6, 200, 4, 0.20);
+
+  // drawHouse ne renvoie pas le mesh : on le récupère dans la scène.
+  // (évite l'erreur quand house1/house2 sont undefined)
+  const h1 = window.scene.getObjectByName("house1") || window.scene.children.find(o => o?.position?.x === -95);
+  const h2 = window.scene.getObjectByName("house2") || window.scene.children.find(o => o?.position?.x === -50);
+
+  if (h1) h1.name = "house1";
+  if (h2) h2.name = "house2";
+
+  window._houses = [h1, h2];
+
+
+
+  // Buildings (arches + escaliers)
   const leftB = buildBuilding(-100, 190, false);
   const rightB = buildBuilding(100, 190, true);
 
@@ -944,10 +986,11 @@ function fillScene() {
   rightB.stairsGroup.rotation.y = Math.PI;
 
   // Décaler l'escalier du building gauche vers la droite
-  leftB.stairsGroup.position.y -=0.1 ;
+  leftB.stairsGroup.position.y -= 0.1;
   leftB.stairsGroup.position.z += 21.5;
+
   // Décaler l'escalier du building droit vers la gauche
-  rightB.stairsGroup.position.y -=0.1 ;
+  rightB.stairsGroup.position.y -= 0.1;
   rightB.stairsGroup.position.z += 21.5;
 
 }
@@ -956,6 +999,7 @@ function init() {
   const canvasWidth = 846,
     canvasHeight = 494,
     canvasRatio = canvasWidth / canvasHeight;
+
 
   const hemiLight = new THREE.HemisphereLight(0xaaaaaa, 0x444444, 0.4);
   window.scene.add(hemiLight);
@@ -994,9 +1038,33 @@ function init() {
   // GUI : déplacer la statue sur les axes X et Z
   const statueFolder = gui.addFolder('Statue (X/Z)');
   const statueParams = { x: 20, z: 100 };
+  
   statueFolder.add(statueParams, 'x', -200, 200, 0.1).name('Position X');
   statueFolder.add(statueParams, 'z', -200, 400, 0.1).name('Position Z');
   statueFolder.open();
+
+
+  // GUI : agrandir / rapetisser les 2 maisons à côté de la cheminée
+  const housesFolder = gui.addFolder('Maisons (Scale)');
+
+  // 1. Créer un objet de contrôle
+  const settings = {
+    house1Scale: 1.0,
+    house2Scale: 1.0,
+  };
+
+  housesFolder.add(settings, 'house1Scale', 0.1, 5.0).name('Taille Maison 1').onChange((value) => {
+    const h1 = window.scene.getObjectByName('house1');
+    if (h1) h1.scale.set(value, value, value);
+  });
+
+  housesFolder.add(settings, 'house2Scale', 0.1, 5.0).name('Taille Maison 2').onChange((value) => {
+    const h2 = window.scene.getObjectByName('house2');
+    if (h2) h2.scale.set(value, value, value);
+  });
+
+  housesFolder.open();
+
 
   window._statueParams = statueParams;
 
@@ -1032,8 +1100,11 @@ function render() {
     window._statueMesh.position.z = window._statueParams.z;
   }
 
+  // (Scale maisons géré directement par le GUI onChange)
 
   // Le miroir est géré automatiquement par THREE.Reflector (onBeforeRender)
+
+
   const time = Date.now() * 0.002;
 
   // (Animation de la boule : voir plus bas)
@@ -1098,8 +1169,6 @@ fillScene();
 addMirror();
 
 
-drawHouse(-95, 0, -140, 65, 24, 16, 8, 145, 3, 0.15);
-drawHouse(-50, 0, -450, 50, 20, 12, 6, 200, 4, 0.20);
 drawCheminee(50, 40, 200, -80, 0, -280);
 drawCheminee(50, 50, 8, -80, 200, -280);
 drawSmoke(-80, 210, -280);
