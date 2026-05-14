@@ -1,25 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
 
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8" />
     <title>Modélisation d'une peinture</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css" />
 </head>
 
 <header>
-    <h1 class="centre">Nature morte aux prunes, figues, pain et récipients</h1>
+    <h1 class="centre">Projets Web GL 2025-2026</h1>
+    <p>Lucas CESAR & Alyssia FREY --- R4-13 (PF Villard)</p>
 </header>
 
 <body>
-
     <div class="map">
-
         <div class="description">
             <h1>Description de l'oeuvre</h1>
             <ul>
                 <li>
-                    <p>Pour voir le miroir/ la pièce :</p>
+                    <p>
+                        Pour voir le miroir/ la pièce : //Ajouter une section pour présenter comment voir le miroire/ la piece ect...
+                    </p>
                 </li>
             </ul>
         </div>
@@ -36,53 +37,74 @@
 
         <!-- Mon script avec un chemin relatif -->
         <script type="module" src="peinture.js"></script>
-
     </div>
-
-    //Ajouter une section pour présenter comment voir le miroire/ la piece ect...
-
 
     <div class="oeuvre">
-        <img src="Tableau-webGL.jpg" class="tableau" alt="Peinture modélisée" class="centre" width="600px">
-        <div class="texte_oeuvre">
-            <h1>Nature morte aux prunes, figues, pain et récipients</h1>
-            <p>Est une huile sur toile peinte par Luis Meléndez vers 1765-1775. L’œuvre représente des aliments simples de la vie quotidienne espagnole (pain, fruits, poteries en terre cuite) disposés sur une table en bois rustique sur un fond sombre. Le
-                tableau se distingue par son hyperréalisme saisissant : l'artiste parvient à rendre palpables les différentes textures, comme le craquant du pain ou le velouté des prunes. Grâce à un éclairage latéral puissant qui sculpte les volumes,
-                Meléndez transforme ces objets banals en une composition monumentale et élégante, typique de son style qui mêle tradition espagnole et précision scientifique du siècle des Lumières.</p>
+        <div class="titre_principal">
+            <h1>Tableau de référence</h1>
+        </div>
+
+        <div class="contenu_haut">
+            <div class="image_box">
+                <img src="Tableau-webGL.jpg" class="tableau" alt="Peinture modélisée" width="600px" />
+            </div>
+
+            <div class="texte_oeuvre">
+                <h1>Nature morte aux prunes, figues, pain et récipients</h1>
+                <p>
+                    Est une huile sur toile peinte par Luis Meléndez vers 1765-1775.<br /><br /> L’œuvre représente des aliments simples de la vie quotidienne espagnole (pain, fruits, poteries en terre cuite) disposés sur une table en bois rustique sur
+                    un fond sombre. <br /><br />Le tableau se distingue par son hyperréalisme saisissant : l'artiste parvient à rendre palpables les différentes textures, comme le craquant du pain ou le velouté des prunes. Grâce à un éclairage latéral
+                    puissant qui sculpte les volumes, Meléndez transforme ces objets banals en une composition monumentale et élégante, typique de son style qui mêle tradition espagnole et précision scientifique du siècle des Lumières.
+                </p>
+            </div>
+        </div>
+
+        <div class="texte_oeuvre large">
+            <h1>Description immersive</h1>
+            <p>
+                Cette scène 3D est une réinterprétation numérique de la nature morte aux prunes et aux figues.<br /> L’espace est structuré autour d’une table en bois massif où la géométrie précise des fruits et des récipients capte la lumière. Le rendu
+                utilise des textures classiques enrichies par des normal maps et specular maps pour simuler le grain de la peau des fruits et le reflet de la céramique. Un effet miroir dynamique au sol ainsi qu'un brouillard de profondeur viennent renforcer
+                l'immersion, tandis qu'une interface GUI permet d'interagir en temps réel avec l'intensité lumineuse et les paramètres d'affichage
+            </p>
         </div>
     </div>
+
     <div class="container_technique">
-
+        <div class="titre_principal_technique">
+            <h1>Explications techniques</h1>
+        </div>
         <div class="technique">
-            <h1>Technique de modélisation</h1>
+            <h1>Analyse technique du rendu 3D</h1>
             <div class="texte_technique">
-                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure nostrum deserunt quidem repellat ut. Labore dignissimos explicabo rem consequatur deleniti ipsam magnam pariatur tenetur, officia, repellat vero totam delectus inventore laborum
-                    assumenda hic iusto. Laborum quas incidunt maiores consectetur! Reiciendis explicabo ipsa libero reprehenderit assumenda earum. Qui ex soluta voluptas? Perspiciatis voluptatibus aspernatur dignissimos doloribus cupiditate odit, aliquid
-                    modi, facere omnis id similique eaque at? Et tempore illo iure possimus! Voluptate assumenda reiciendis omnis! Perspiciatis aperiam dignissimos ratione voluptas eos error a aliquid magnam. Maxime neque amet saepe nam eum quia facilis
-                    quis doloremque fugiat debitis fugit placeat a vel veniam optio earum eius veritatis, iusto adipisci error natus accusantium ipsam molestias. Dolore in nam qui laboriosam, distinctio, vel placeat velit non esse, corrupti provident
-                    ab. Fuga aliquid molestias pariatur sed debitis ratione alias sequi corrupti, incidunt repellendus accusamus vero accusantium inventore ut hic eos exercitationem minus fugit id? Ipsam sunt, reiciendis eum inventore consectetur ab,
-                    obcaecati velit, vel illo perferendis pariatur earum vero incidunt? Eos ut autem ipsum perspiciatis asperiores unde aliquam optio architecto iste, laboriosam, cum dignissimos. Laboriosam.</p>
+                <p>
+                    La scène a été développée avec la bibliothèque Three.js, en mettant l'accent sur le réalisme des matériaux et de l'environnement. La structure repose sur une gestion avancée de la géométrie et des couleurs, optimisée pour garantir un dossier léger.<br
+                    /><br /> Pour l'immersion, une Skybox et une Environment Map ont été intégrées afin de simuler des reflets réalistes sur les objets, complétées par un effet miroir dynamique au sol.<br /><br /> L'éclairage, composé de sources directionnelles,
+                    génère des ombres portées précises qui soulignent le relief créé par les normal maps et les specular maps. <br /><br />Enfin, l'ajout d'un brouillard de distance permet de lier harmonieusement les objets à l'arrière-plan.
+                </p>
             </div>
-
         </div>
 
-
         <div class="technique">
-            <h1>Technique de modélisation</h1>
+            <h1>Matériaux et Effets de Surface</h1>
             <div class="texte_technique">
-                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure nostrum deserunt quidem repellat ut. Labore dignissimos explicabo rem consequatur deleniti ipsam magnam pariatur tenetur, officia, repellat vero totam delectus inventore laborum
-                    assumenda hic iusto. Laborum quas incidunt maiores consectetur! Reiciendis explicabo ipsa libero reprehenderit assumenda earum. Qui ex soluta voluptas? Perspiciatis voluptatibus aspernatur dignissimos doloribus cupiditate odit, aliquid
-                    modi, facere omnis id similique eaque at? Et tempore illo iure possimus! Voluptate assumenda reiciendis omnis! Perspiciatis aperiam dignissimos ratione voluptas eos error a aliquid magnam. Maxime neque amet saepe nam eum quia facilis
-                    quis doloremque fugiat debitis fugit placeat a vel veniam optio earum eius veritatis, iusto adipisci error natus accusantium ipsam molestias. Dolore in nam qui laboriosam, distinctio, vel placeat velit non esse, corrupti provident
-                    ab. Fuga aliquid molestias pariatur sed debitis ratione alias sequi corrupti, incidunt repellendus accusamus vero accusantium inventore ut hic eos exercitationem minus fugit id? Ipsam sunt, reiciendis eum inventore consectetur ab,
-                    obcaecati velit, vel illo perferendis pariatur earum vero incidunt? Eos ut autem ipsum perspiciatis asperiores unde aliquam optio architecto iste, laboriosam, cum dignissimos. Laboriosam.</p>
+                <p>
+                    Le rendu visuel s'appuie sur une combinaison de textures classiques et techniques. <br />L'utilisation de normal maps permet d'ajouter du détail aux géométries sans alourdir le poids du projet, tandis que les specular maps gèrent la
+                    brillance sélective des objets.<br /><br /> La scène exploite également la transparence (matériaux translucides et textures avec canal alpha) pour un rendu fidèle des récipients.
+                    <br><br>Des sprites ont été ajoutés pour simuler des éléments légers comme des flammes de bougies ou des particules, offrant un contraste visuel avec les modèles 3D plus massifs.
+                </p>
             </div>
-
+        </div>
+        <div class="technique">
+            <h1>Mise en scène et Interaction</h1>
+            <div class="texte_technique">
+                <p>
+                    La position de la caméra a été étudiée pour offrir un angle de vue similaire à l'œuvre originale, tout en permettant une exploration libre via les contrôles. <br /><br />L'ambiance lumineuse repose sur un système d'éclairage complexe
+                    simulant la lumière naturelle, indispensable à la projection des ombres portées.<br /><br /> Une interface GUI interactive permet à l'utilisateur de modifier les paramètres en temps réel (intensité lumineuse, densité du brouillard).
+                    <br /><br />Le dynamisme de la scène est assuré par des animations fluides sur certains objets, rendant la nature morte vivante et interactive.
+                </p>
+            </div>
         </div>
     </div>
-
-
-
 </body>
 
 </html>

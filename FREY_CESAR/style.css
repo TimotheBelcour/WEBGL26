@@ -10,9 +10,9 @@ canvas {
 }
 
 h1 {
-    color: #ffffff;
+    color: #000000;
     margin: 0.5rem 0;
-    font-family: 'Georgia', serif;
+    font-family: lobster, cursive;
     font-size: 1.5rem;
 }
 
@@ -21,11 +21,18 @@ h1 {
 }
 
 header {
-    background-color: #92504A;
+    background-color: #ffffff63;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.67);
     padding: 0.5rem;
     margin: 1% 1% 1% 1%;
     border-radius: 1rem;
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.67);
+}
+
+header p {
+    color: #000000;
+    font-family: lobster, cursive;
+    margin: 0.5rem 0;
+    text-align: center;
 }
 
 .map {
@@ -51,15 +58,28 @@ header {
 }
 
 p {
-    color: #ffffff;
+    color: #000000;
+    font-family: lobster, cursive;
     margin: 2% 1% 2% 1%;
 }
 
-.texte_oeuvre h1 {
+
+/*
+.titre_oeuvre {
+    display: flex;
+    color: rgb(255, 255, 255)
+}
+
+.titre_oeuvre h1 {
     color: #ffffff;
+}
+
+.texte_oeuvre h1 {
+    color: #000000;
     margin: 1% 1% 1% 1%;
     padding: 0.5rem;
     background-color: #92504A;
+    font-family: lobster, cursive;
     width: 90%;
     text-align: center;
     border-radius: 1rem;
@@ -67,20 +87,34 @@ p {
 }
 
 .texte_oeuvre {
-    color: #ffffff;
+    color: #000000;
     margin: 1% 1% 1% 1%;
     padding: 0.5rem;
     background-color: #92504A;
-    width: 50%;
+    width: 85%;
     border-radius: 1rem;
     box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.67);
 }
 
 .oeuvre {
+    background-color: #00000077;
+    padding: 0.5rem;
+    border-radius: 1rem;
+    width: 95%;
+    margin: 2%;
     display: flex;
-    flex-direction: row-reverse;
+    flex-direction: column;
     flex-wrap: nowrap;
     align-items: flex-start;
+}
+
+.container_texte_oeuvre {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    width: 100%;
 }
 
 .tableau {
@@ -88,34 +122,147 @@ p {
     border-radius: 1rem;
     box-shadow: 0px 4px 8px rgba(122, 122, 122, 0.67);
 }
+*/
+
+.container_technique {
+    background-color: #00000077;
+    padding: 1rem;
+    gap: 20px;
+    border-radius: 1rem;
+    width: 95%;
+    margin: 2%;
+    display: flex;
+    flex-direction: row;
+    /* Aligne les éléments horizontalement */
+    flex-wrap: wrap;
+    /* Permet de passer à la ligne */
+    justify-content: center;
+}
+
+.titre_principal_technique {
+    width: 100%;
+    /* Force le titre à prendre toute la ligne du haut */
+    display: flex;
+    justify-content: flex-start;
+    /* "flex-end" pour le mettre à DROITE comme demandé */
+    margin-bottom: 20px;
+}
+
+.titre_principal_technique h1 {
+    color: rgb(255, 255, 255);
+    margin-right: 2%;
+    /* Petit décalage du bord droit */
+}
 
 .technique {
     display: flex;
     flex-direction: column;
     align-items: center;
-    color: #ffffff;
-    margin: 1% 1% 1% 4%;
-    padding: 0.5rem;
+    color: #000000;
+    padding: 1rem;
     background-color: #C58C61;
-    width: 50%;
-    border-radius: 1rem;
     box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.67);
+    /* On ajuste la largeur pour que les 3 rentrent côte à côte (environ 30% chacun) */
+    width: 30%;
+    min-width: 250px;
+    /* Sécurité pour les petits écrans */
+    border-radius: 1rem;
 }
 
 .technique h1 {
-    color: #ffffff;
-    margin: 1% 1% 1% 1%;
+    color: #000000;
+    font-size: 1.2rem;
+    margin-bottom: 15px;
     padding: 0.5rem;
-    background-color: #C58C61;
-    width: 90%;
+    background-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.67);
+    /* Plus léger pour le titre interne */
+    width: 100%;
     text-align: center;
+    border-radius: 0.5rem;
+}
+
+.texte_technique p {
+    color: #000000;
+    /* Texte noir sur fond beige pour la lisibilité */
+    margin: 0;
+    font-size: 0.9rem;
+    text-align: justify;
+}
+
+
+/*//////////////////////*/
+
+
+/* Container global */
+
+.oeuvre {
+    display: flex;
+    flex-direction: column;
+    background-color: #00000077;
+    padding: 1rem;
+    gap: 20px;
+    border-radius: 1rem;
+    width: 95%;
+    margin: 2%;
+}
+
+
+/* Alignement du titre principal */
+
+.titre_principal h1 {
+    text-align: left;
+    color: #ffffff;
+}
+
+
+/* Alignement Image + Premier texte */
+
+.contenu_haut {
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+
+/* Style des blocs bordeaux */
+
+.texte_oeuvre {
+    color: #000000;
+    padding: 0.5rem;
+    background-color: rgb(146, 80, 74);
+    width: 85%;
     border-radius: 1rem;
     box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.67);
 }
 
-.container_technique {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
+.texte_oeuvre h1 {
+    color: #000000;
+    margin: 1% 1% 1% 1%;
+    padding: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.2);
+    font-family: lobster, cursive;
+    width: auto;
+    border-radius: 1rem;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.67);
+}
+
+
+/* Le premier texte prend le reste de la place à droite de l'image */
+
+.contenu_haut .texte_oeuvre {
+    flex: 1;
+}
+
+
+/* Le texte du bas prend 100% de la largeur disponible */
+
+.texte_oeuvre.large {
+    width: auto;
+}
+
+.tableau {
+    border-radius: 1rem;
+    display: block;
 }
