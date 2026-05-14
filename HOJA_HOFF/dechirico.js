@@ -463,7 +463,7 @@ function drawSmoke(x, y, z) {
   });
 
   // Création de 20 "boules" de fumée
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 100; i++) {
     const sprite = new THREE.Sprite(smokeMaterial);
     
     // Position aléatoire autour du point central
@@ -537,7 +537,17 @@ const mCornice = new THREE.MeshLambertMaterial({ color: CORNICE_COL });
 const mShutter = new THREE.MeshLambertMaterial({ color: SHUTTER });
 const mSlat = new THREE.MeshLambertMaterial({ color: 0x2A4A28 });
 const mArch = new THREE.MeshLambertMaterial({ color: ARCH_INNER, side: THREE.DoubleSide });
-const mGlass = new THREE.MeshLambertMaterial({ color: GLASS_COL, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
+const mGlass = new THREE.MeshPhongMaterial({ 
+  color: GLASS_COL,
+  transparent: true,
+  opacity: 0.05, // transparence au max (vitre très transparente)
+
+  depthWrite: false,
+  side: THREE.DoubleSide,
+  emissive: 0x4a8080,
+  shininess: 100
+});
+
 // Matériau mur-maison (diffuse + normal) pour escaliers + arches
 const mMurMaison = new THREE.MeshLambertMaterial({
   map: buildingTexture,
@@ -583,10 +593,49 @@ function buildBuilding(cx, cz, mirrorX) {
   // Partie haute du bâtiment (au-dessus des arches)
   const topHeight = BH - archMiddleY - 8.0 / 2;
   addBox(BW, topHeight, BD, mCream, 0, archMiddleY + 9.5 / 2 + topHeight / 2, 0, g);
+
+  // Vitres (fenêtres) devant la façade ENTRE les poutres latérales des arches,
+  // du bas (sous les arches) jusqu’au haut (au-dessus des arches).
+  const glassYBottom = bottomHeight; // top du bloc bas (repère local)
+  const glassYTop = archMiddleY + topHeight; // fin du bloc haut
+  const glassH = glassYTop - glassYBottom;
+
+  const glassThickness = 0.12; // épaisseur devant le mur
+
+  // On agrandit un peu la fenêtre (et donc les cadres/vitrages) pour mieux voir l'effet
+  const glassScale = 1.12;
+
+  const scaledGlassH = glassH * glassScale;
+  const glassZFront = BD / 2 - 0.5; // plus reculé pour rester "dans" l'épaisseur et mieux voir l'effet de vitrage
+
+  // Encadrement horizontal entre les deux piles latérales
+  const glassLeftX = -BW / 2 + edgePier + 0.15;
+  const glassRightX = BW / 2 - edgePier - 0.15;
+  const glassTotalW = glassRightX - glassLeftX;
+
+  // 2 vitrages centraux (comme tes fenêtres latérales de la partie basse)
+  const glassNb = 1;
+  const glassGap = 0.32; // espace entre les 2 vitrages (augmente la séparation)
+  const glassUnitW = (glassTotalW - (glassNb - 1) * glassGap) / glassNb;
+
+
+  for (let i = 0; i < glassNb; i++) {
+    const gx = glassLeftX + glassUnitW / 2 + i * (glassUnitW + glassGap);
+    const glassCy = glassYBottom + glassH / 2;
+
+    // Cadre (crème) très fin autour de la vitre
+    const frameW = glassUnitW * 1.02;
+    const frameH = glassH * 1.02;
+    addBox(frameW, frameH, glassThickness, mCream, gx, glassCy, glassZFront, g);
+
+    // Vitrage transparent
+    addBox(glassUnitW, glassH, glassThickness * 0.8, mGlass, gx, glassCy, glassZFront + 0.01, g);
+  }
   
   // Poutres latérales pour les arches
   addBox(edgePier, BH, BD, mCream, -BW / 2 + edgePier / 2, by, 0, g);
   addBox(edgePier, BH, BD, mCream, BW / 2 - edgePier / 2, by, 0, g);
+
 
   for (let i = 0; i < 1; i++) {
     const px = (archXs[i] + archXs[i + 1]) / 2;
