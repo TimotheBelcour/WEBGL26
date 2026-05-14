@@ -38,23 +38,41 @@ header p {
 .map {
     display: flex;
     flex-direction: row;
-    justify-content: space-around;
     align-items: flex-start;
     margin-bottom: 4%;
+    margin-top: 4%;
+    justify-content: space-evenly
 }
 
 .description {
     display: flex;
     flex-direction: column;
-    width: 20%;
-    background-color: #ffffff8d;
+    width: 35%;
+    background-color: #00000078;
     border-radius: 1rem;
     align-items: flex-start;
 }
 
+.description h1 {
+    color: #ffffff;
+    margin: 1% 1% 1% 1%;
+    padding: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.2);
+    font-family: lobster, cursive;
+    width: auto;
+    border-radius: 1rem;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.67);
+}
+
+.description p {
+    color: #ffffff;
+    font-family: lobster, cursive;
+    margin: 1% 1% 1% 1%;
+}
+
 .description li {
     margin: 0.5rem 0;
-    list-style-type: circle;
+    color: #ffffff;
 }
 
 p {
@@ -63,74 +81,13 @@ p {
     margin: 2% 1% 2% 1%;
 }
 
-
-/*
-.titre_oeuvre {
-    display: flex;
-    color: rgb(255, 255, 255)
-}
-
-.titre_oeuvre h1 {
-    color: #ffffff;
-}
-
-.texte_oeuvre h1 {
-    color: #000000;
-    margin: 1% 1% 1% 1%;
-    padding: 0.5rem;
-    background-color: #92504A;
-    font-family: lobster, cursive;
-    width: 90%;
-    text-align: center;
-    border-radius: 1rem;
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.67);
-}
-
-.texte_oeuvre {
-    color: #000000;
-    margin: 1% 1% 1% 1%;
-    padding: 0.5rem;
-    background-color: #92504A;
-    width: 85%;
-    border-radius: 1rem;
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.67);
-}
-
-.oeuvre {
-    background-color: #00000077;
-    padding: 0.5rem;
-    border-radius: 1rem;
-    width: 95%;
-    margin: 2%;
-    display: flex;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: flex-start;
-}
-
-.container_texte_oeuvre {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-evenly;
-    flex-wrap: wrap;
-    width: 100%;
-}
-
-.tableau {
-    margin: 1% 4% 1% 1%;
-    border-radius: 1rem;
-    box-shadow: 0px 4px 8px rgba(122, 122, 122, 0.67);
-}
-*/
-
 .container_technique {
     background-color: #00000077;
     padding: 1rem;
     gap: 20px;
     border-radius: 1rem;
     width: 95%;
-    margin: 2%;
+    margin: 1.5%;
     display: flex;
     flex-direction: row;
     /* Aligne les éléments horizontalement */
@@ -191,10 +148,7 @@ p {
 }
 
 
-/*//////////////////////*/
-
-
-/* Container global */
+/* Container global oeuvre */
 
 .oeuvre {
     display: flex;
@@ -204,7 +158,7 @@ p {
     gap: 20px;
     border-radius: 1rem;
     width: 95%;
-    margin: 2%;
+    margin: 1.5%;
 }
 
 
@@ -231,7 +185,7 @@ p {
 .texte_oeuvre {
     color: #000000;
     padding: 0.5rem;
-    background-color: rgb(146, 80, 74);
+    background-color: #ffffff42;
     width: 85%;
     border-radius: 1rem;
     box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.67);
@@ -252,7 +206,11 @@ p {
 /* Le premier texte prend le reste de la place à droite de l'image */
 
 .contenu_haut .texte_oeuvre {
-    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-content: center;
+    flex-wrap: nowrap;
 }
 
 
