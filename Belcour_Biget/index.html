@@ -144,23 +144,27 @@
         </div>
 
         <div class="tech-category">
-            <strong>Modélisation et Géométrie :</strong> L'architecture de la maison, la piscine et le plongeoir exploitent les primitives géométriques natives (<code>BoxGeometry</code>, <code>PlaneGeometry</code>). Les palmiers sont construits via une approche modulaire combinant <code>CylinderGeometry</code> et <code>ConeGeometry</code>, instanciés puis clonés (<code>.clone()</code>) pour optimiser les performances. La végétation (herbe) bénéficie d'une génération procédurale : une boucle itérative crée des centaines de brins d'herbe avec des modulations aléatoires (<code>Math.random()</code>) appliquées sur leur position, leur échelle verticale et leur inclinaison, offrant un rendu organique.
+            <strong>Modélisation et Géométrie :</strong> L'architecture de la maison, la piscine et le plongeoir exploitent les primitives géométriques natives (<code>BoxGeometry</code>, <code>PlaneGeometry</code>). Les palmiers sont construits via une approche modulaire combinant <code>CylinderGeometry</code> et <code>ConeGeometry</code>, instanciés puis clonés (<code>.clone()</code>) pour optimiser les performances. La végétation (herbe) bénéficie d'une génération procédurale avec des modulations aléatoires (<code>Math.random()</code>) offrant un rendu organique.
         </div>
 
         <div class="tech-category">
-            <strong>Matériaux et Couleurs :</strong> La palette Pop Art californienne de David Hockney est reproduite fidèlement en utilisant des <code>MeshBasicMaterial</code>. Les teintes ont été extraites avec précision (ex: saumon 0xE3A081, bleu piscine 0x3081A3, jaune vif 0xF1C40F) pour correspondre à l'aplat de couleur caractéristique de la toile.
+            <strong>Matériaux et Textures avancées :</strong> La palette Pop Art de David Hockney est reproduite en utilisant principalement des <code>MeshLambertMaterial</code> pour réagir aux lumières et aux ombres. Pour contraster avec les aplats de couleurs, le plongeoir utilise un <code>MeshStandardMaterial</code> couplé à une texture classique et une <i>Normal Map</i> afin de simuler le relief des veines du bois sous le soleil sans alourdir la géométrie.
         </div>
 
         <div class="tech-category">
-            <strong>Transparence et Système de Particules (Sprite) :</strong> La scène gère la transparence à deux niveaux. Les baies vitrées de la maison utilisent un matériau avec l'attribut <code>transparent: true</code> et une opacité réduite pour simuler le verre. L'éclaboussure centrale ("The Splash") est rendue via un <code>THREE.Sprite</code>, garantissant que l'image fait toujours face à la caméra. Une texture PNG est appliquée avec un <code>alphaTest: 0.5</code>, permettant une découpe nette des pixels transparents sans générer d'artefacts de profondeur (z-fighting) avec la surface de l'eau.
+            <strong>Réflexions et Transparence :</strong> La scène gère des effets optiques avancés. Les baies vitrées utilisent un module <code>Reflector</code> pour créer un effet miroir dynamique, reflétant l'environnement et préservant l'illusion de profondeur sans dévoiler un intérieur vide. L'éclaboussure centrale ("The Splash") gère sa transparence via un <code>THREE.Sprite</code> (faisant toujours face à la caméra) avec un <code>alphaTest: 0.5</code>, permettant une découpe nette du PNG sans artefacts de profondeur (z-fighting) avec l'eau.
+        </div>
+
+        <div class="tech-category">
+            <strong>Animation :</strong> Pour apporter un subtil souffle de vie à cette scène très figée, la boucle de rendu (<code>requestAnimationFrame</code>) intègre une animation trigonométrique (<code>Math.sin</code>) basée sur le temps, faisant très légèrement osciller le feuillage des palmiers pour simuler la brise californienne.
         </div>
 
 		<div class="tech-category">
-            <strong>Éclairage et Ombres :</strong> Le réalisme de la scène repose sur un système d'éclairage double. Une <code>AmbientLight</code> assure une luminosité de base constante, tandis qu'une <code>DirectionalLight</code> simule le soleil californien. Le moteur de rendu a été configuré avec <code>shadowMap.enabled = true</code> et utilise le type <code>PCFSoftShadowMap</code> pour obtenir des ombres aux bordures adoucies. Chaque objet majeur (maison, toit, palmiers, chaise) est paramétré pour projeter des ombres (<code>castShadow</code>) sur le sol et la piscine (<code>receiveShadow</code>). La résolution de la carte d'ombres a été fixée à 2048x2048 pixels pour garantir une précision optimale des silhouettes projetées.
+            <strong>Éclairage et Ombres :</strong> Le réalisme repose sur un système double. Une <code>AmbientLight</code> assure la luminosité de base, tandis qu'une <code>DirectionalLight</code> simule le soleil. Le moteur utilise le type <code>PCFSoftShadowMap</code> pour obtenir des ombres aux bordures adoucies. Chaque objet majeur est paramétré pour projeter des ombres (<code>castShadow</code>) sur le sol et la piscine (<code>receiveShadow</code>) avec une carte d'ombres haute résolution de 2048x2048 pixels.
         </div>
         
         <div class="tech-category">
-            <strong>Interaction (GUI) :</strong> L'interface de contrôle a été développée avec la bibliothèque <code>dat.gui</code>. Elle offre une manipulation en temps réel des paramètres physiques de la scène. L'utilisateur peut ajuster l'intensité de la lumière ambiante ainsi que la puissance et la position tridimensionnelle (X, Y, Z) du soleil. Cette interactivité permet non seulement de passer d'une ambiance de plein midi (fidèle à Hockney) à un éclairage de fin de journée, mais sert également d'outil de débogage pour observer la réaction des matériaux <code>MeshLambertMaterial</code> aux sources lumineuses dynamiques.
+            <strong>Interaction (GUI) :</strong> L'interface développée avec <code>dat.gui</code> offre une manipulation en temps réel. L'utilisateur peut ajuster l'intensité lumineuse et la position tridimensionnelle (X, Y, Z) du soleil, permettant de passer d'une ambiance de plein midi à un éclairage de fin de journée, tout en observant la réaction de la <i>Normal Map</i> et des ombres en direct.
         </div>
     </div>
 

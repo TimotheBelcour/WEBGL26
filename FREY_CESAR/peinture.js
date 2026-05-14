@@ -26,7 +26,7 @@ function fillScene() {
     window.scene.add(new THREE.AmbientLight(0xffffff, 0.15));
 
     // Lumière directionnelle principale
-    light = new THREE.DirectionalLight(0xffffff, 3);
+    light = new THREE.DirectionalLight(0xffe5c7, 3);
     light.position.set(650, 600, 50);
     light.target.position.set(0, 100, -40);
 
@@ -42,13 +42,14 @@ function fillScene() {
     light.shadow.camera.top = 300;
     light.shadow.camera.bottom = -300;
 
-    const pichetSpot = new THREE.PointLight(0xffffff, 0.8, 150);
-    pichetSpot.position.set(-80, 150, -60);
-    window.scene.add(pichetSpot);
+    window.scene.background = new THREE.CubeTextureLoader()
+        .setPath("textures/skybox/")
+        .load(["px.jpg", "nx.jpg", "py.jpg", "ny.jpg", "pz.jpg", "nz.jpg"]);
+
+    window.scene.environment = window.scene.background;
 
     window.scene.add(light);
     window.scene.add(light.target);
-
 
     var textureLoader = new THREE.TextureLoader();
 
@@ -171,6 +172,9 @@ function fillScene() {
                 child.castShadow = true;
                 child.receiveShadow = true;
                 child.material = new THREE.MeshStandardMaterial({
+                    envMap: window.scene.environment,
+                    metalness: 0.1,
+
                     roughness: 0.05,
                 });
             }
@@ -399,7 +403,11 @@ function fillScene() {
                 child.material = new THREE.MeshPhongMaterial({
                     map: pichetTexture,
 
-                    shininess: 80, // Brillance porcelaine
+                    envMap: window.scene.environment,
+                    combine: THREE.MultiplyOperation, // Mélange la texture et les reflets
+                    reflectivity: 0.5,
+
+                    shininess: 100, // Brillance porcelaine
                     specular: new THREE.Color(0x444444),
 
                     flatShading: false,
@@ -414,7 +422,6 @@ function fillScene() {
 
         window.scene.add(object);
     });
-
 
     //Poisson
     const fishTexture = textureLoader.load("textures/fish_texture.png");
@@ -447,7 +454,6 @@ function fillScene() {
         window.scene.add(object);
     });
 
-
     //Courges
 
     const courgTexture = textureLoader.load("textures/courge.png");
@@ -462,10 +468,10 @@ function fillScene() {
     const courgData = [
         { x: -25, y: 110, z: -80, s: [1.1, 1.5, 1.2], r: [-1.8, -0.5, 1.8] }, // devant
         { x: -36, y: 111, z: -75, s: [0.9, 1.3, 0.9], r: [-0.5, 0, -0.3] }, // au millieu 
-        { x: -40, y: 111, z: -80, s: [1.1, 1.5, 1.2], r: [-0.3, 0, 0] } // à droite
+        { x: -40, y: 111, z: -80, s: [1.1, 1.5, 1.2], r: [-0.3, 0, 0] }, // à droite
     ];
 
-    courgData.forEach(data => {
+    courgData.forEach((data) => {
         let fig = new THREE.Mesh(figGeometry, figMaterial);
         fig.castShadow = true;
         fig.receiveShadow = true;
@@ -486,13 +492,12 @@ function fillScene() {
         points.push(new THREE.Vector2(2.5, 0)); // Base large qui s'enfonce
 
         const stemGeo = new THREE.LatheGeometry(points, 16);
-        const stemMat = new THREE.MeshStandardMaterial({ color: 0x726A28 });
+        const stemMat = new THREE.MeshStandardMaterial({ color: 0x726a28 });
         const stem = new THREE.Mesh(stemGeo, stemMat);
         //enfoncement dans le fruit 
         stem.position.set(0, 3, 0);
         fig.add(stem);
     });
-
 
     //Prunes
 
@@ -540,7 +545,7 @@ function fillScene() {
         prune.position.set(data.x, data.y, data.z);
         prune.scale.set(data.sx, data.sy, data.sz);
 
-        // réalisme : on tourne un peu la texture aléatoirement (éviter effet clone)
+        // Tourner un peu la texture aléatoirement (éviter effet clone)
         prune.rotation.x = -Math.PI / 2 + (Math.random() * 0.4 - 0.2);
         prune.rotation.y = Math.random() * Math.PI;
         prune.rotation.z = Math.random() * Math.PI;
@@ -548,47 +553,63 @@ function fillScene() {
         window.scene.add(prune);
     });
 
-
     //particule animation
     const particlesCount = 100;
     const pGeometry = new THREE.BufferGeometry();
     const pPositions = new Float32Array(particlesCount * 3);
 
     for (let i = 0; i < particlesCount; i++) {
-        // On les répartit surtout autour du pichet et du pain
+        // Répartir surtout autour du pichet et du pain
         pPositions[i * 3] = (Math.random() - 0.5) * 300; // X
         pPositions[i * 3 + 1] = Math.random() * 200 + 100; // Y 
         pPositions[i * 3 + 2] = (Math.random() - 0.5) * 300; // Z
     }
 
-    pGeometry.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+    pGeometry.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
 
-    // On crée un petit point flou pour chaque particule
+    // Petit point flou pour chaque particule
     const pMaterial = new THREE.PointsMaterial({
         color: 0xffffff,
         size: 2,
         transparent: true,
         opacity: 0.6,
         blending: THREE.AdditiveBlending,
-        depthWrite: false
+        depthWrite: false,
     });
 
     window.dust = new THREE.Points(pGeometry, pMaterial);
     window.scene.add(window.dust);
 
-    // --- LE RAYON DE LUMIÈRE ---
+    // LE RAYON DE LUMIÈRE
     const beamGeom = new THREE.CylinderGeometry(5, 80, 400, 32);
     const beamMat = new THREE.MeshBasicMaterial({
         color: 0xffffff,
         transparent: true,
         opacity: 0.15,
         side: THREE.DoubleSide,
-        depthWrite: false
+        depthWrite: false,
     });
     const beam = new THREE.Mesh(beamGeom, beamMat);
     beam.position.set(170, 250, 100);
     beam.rotation.z = -Math.PI / 4;
     window.scene.add(beam);
+
+    var bougieTexture = textureLoader.load("textures/bougie.png");
+
+    var bougieMaterial = new THREE.SpriteMaterial({
+        map: bougieTexture,
+        transparent: true,
+        opacity: 0.8,
+        blending: THREE.AdditiveBlending,
+    });
+
+    var bougieSprite = new THREE.Sprite(bougieMaterial);
+
+    bougieSprite.position.set(100, 130, 20);
+
+    bougieSprite.scale.set(30, 60, 1.0);
+
+    window.scene.add(bougieSprite);
 }
 
 // Miroir
@@ -604,7 +625,6 @@ const mirror = new Reflector(mirrorGeometry, {
 mirror.position.set(-248, 200, 0);
 mirror.rotation.y = Math.PI / 2; // Orienté vers le centre de la scène
 window.scene.add(mirror);
-
 
 function init() {
     var canvasWidth = 846;
@@ -734,42 +754,57 @@ function setupGui() {
 
     var gui = new dat.GUI();
 
-    var f1 = gui.addFolder('Aides Visuelles');
+    var f1 = gui.addFolder("Aides Visuelles");
     f1.add(effectController, "newGridX").name("Grille XZ");
     f1.add(effectController, "newGridY").name("Grille YZ");
     f1.add(effectController, "newGridZ").name("Grille XY");
     f1.add(effectController, "newGround").name("Sol");
     f1.add(effectController, "newAxes").name("Axes");
 
-    var f2 = gui.addFolder('Brouillard');
+    var f2 = gui.addFolder("Brouillard");
 
-    f2.add(effectController, "fogEnabled").name("Activer Brouillard").onChange(function(value) {
-        if (value) {
-            window.scene.fog = new THREE.Fog(effectController.fogColor, effectController.fogNear, effectController.fogFar);
-        } else {
-            window.scene.fog = null;
-        }
-    });
-    f2.add(effectController, "fogNear", 0, 500).name("Brouillard Proche").onChange(function(value) {
-        window.scene.fog.near = value;
-    });
-    f2.add(effectController, "fogFar", 200, 1000).name("Brouillard Lointain").onChange(function(value) {
-        window.scene.fog.far = value;
-    });
-    f2.addColor(effectController, "fogColor").name("Couleur Fond").onChange(function(value) {
-        window.scene.fog.color.setHex(value);
-        renderer.setClearColor(value, 1.0);
-    });
+    f2.add(effectController, "fogEnabled")
+        .name("Activer Brouillard")
+        .onChange(function(value) {
+            if (value) {
+                window.scene.fog = new THREE.Fog(
+                    effectController.fogColor,
+                    effectController.fogNear,
+                    effectController.fogFar,
+                );
+            } else {
+                window.scene.fog = null;
+            }
+        });
+    f2.add(effectController, "fogNear", 0, 500)
+        .name("Brouillard Proche")
+        .onChange(function(value) {
+            window.scene.fog.near = value;
+        });
+    f2.add(effectController, "fogFar", 200, 1000)
+        .name("Brouillard Lointain")
+        .onChange(function(value) {
+            window.scene.fog.far = value;
+        });
+    f2.addColor(effectController, "fogColor")
+        .name("Couleur Fond")
+        .onChange(function(value) {
+            window.scene.fog.color.setHex(value);
+            renderer.setClearColor(value, 1.0);
+        });
 
-    var f3 = gui.addFolder('Lumières');
-    f3.add(effectController, "lightIntensity", 0, 10).name("Intensité Dir.").onChange(function(value) {
-        light.intensity = value;
-    });
-    f3.add(effectController, "lightPosX", -1000, 1000).name("Position X").onChange(function(value) {
-        light.position.x = value;
-    });
+    var f3 = gui.addFolder("Lumières");
+    f3.add(effectController, "lightIntensity", 0, 10)
+        .name("Intensité Dir.")
+        .onChange(function(value) {
+            light.intensity = value;
+        });
+    f3.add(effectController, "lightPosX", -1000, 1000)
+        .name("Position X")
+        .onChange(function(value) {
+            light.position.x = value;
+        });
 }
-
 
 try {
     init();

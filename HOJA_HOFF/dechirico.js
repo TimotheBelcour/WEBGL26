@@ -4,12 +4,20 @@ import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GUI } from "three/addons/libs/lil-gui.module.min.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+
 
 var camera,
   renderer,
   cameraControls,
   clock = new THREE.Timer();
 window.scene = new THREE.Scene();
+
+// ---------------------------
+// Mirror (plan) temps réel
+// ---------------------------
+let mirror;
+
 
 var smokeParticles = [];
 
@@ -52,24 +60,70 @@ const wallSpecularTexture = textureLoader.load(
 
 
 // Charger l'item 3D de la statue
+function addMirror() {
+  // Plan miroir (à gauche de la statue) avec reflet temps réel via THREE.Reflector
+  const mirrorSize = { w: 70, h: 80 };
+
+  // Position miroir : à gauche de la statue (statue à x=20)
+  // On place un peu devant (z proche de la statue) pour être visible.
+  const mirrorX = 70;
+  const mirrorY = 40;
+  const mirrorZ = 80;
+
+  const geometry = new THREE.PlaneGeometry(mirrorSize.w, mirrorSize.h);
+
+  // Reflector gère automatiquement la caméra de réflexion + clipping
+  mirror = new Reflector(geometry, {
+    textureWidth: 1024,
+    textureHeight: 1024,
+    color: 0xAFC7FF,
+    clipBias: 0.01,
+  });
+
+  mirror.position.set(mirrorX, mirrorY, mirrorZ);
+
+  // Le miroir doit faire face vers la statue
+  mirror.rotation.y = Math.PI / -6;
+
+  mirror.material.transparent = true;
+  mirror.material.opacity = 0.95;
+
+  window.scene.add(mirror);
+}
+
+
+// Charger l'item 3D de la statue
 function drawStatue() {
   var loader = new OBJLoader();
   var textureLoader = new THREE.TextureLoader();
+
+  // Environment map (cube) pour la statue
+  const cubeTextureLoader = new THREE.CubeTextureLoader();
+  const envMap = cubeTextureLoader.load([
+    "textures/skybox/px.png",
+    "textures/skybox/nx.png",
+    "textures/skybox/py.png",
+    "textures/skybox/ny.png",
+    "textures/skybox/pz.png",
+    "textures/skybox/nz.png",
+  ]);
 
   // Charger les textures
   var baseColorTexture = textureLoader.load("textures/statue.png");
   var normalTexture = textureLoader.load("textures/statue_normal.png");
   var specularTexture = textureLoader.load("textures/statue_specular.png");
 
-  // Créer le matériau avec les textures
+  // Créer le matériau avec les textures + envMap
   var material = new THREE.MeshPhongMaterial({
     map: baseColorTexture,
     normalMap: normalTexture,
     specularMap: specularTexture,
-    shininess: 30,
+    envMap: envMap,
+    reflectivity: 0.6,
+    shininess: 80,
   });
 
-  loader.load("textures/statue.obj", function (object) {
+  loader.load("objet3D/statue.obj", function (object) {
     object.traverse(function (child) {
       if (child instanceof THREE.Mesh) {
         child.material = material;
@@ -79,11 +133,15 @@ function drawStatue() {
     });
     object.scale.set(0.30, 0.30, 0.30);
     object.position.set(20, 0, 100);
-    object.rotation.y = Math.PI;
-    object.rotation.x = Math.PI / 2;
+    object.rotation.y = Math.PI / 10;
+    object.rotation.x = Math.PI / 100;
     object.receiveShadow = true;
     object.castShadow = true;
     window.scene.add(object);
+
+    // Référence pour le GUI (déplacements X/Y/Z)
+    window._statueMesh = object;
+
     console.log("✅ Statue chargée avec Phong + normalMap!");
   });
 }
@@ -462,8 +520,8 @@ function drawSmoke(x, y, z) {
     depthWrite: false // Empêche les bugs d'affichage de transparence entre les sprites
   });
 
-  // Création de 20 "boules" de fumée
-  for (let i = 0; i < 20; i++) {
+  // Création de “boules” de fumée (plus nombreuses => fumée plus dense + dure plus longtemps)
+  for (let i = 0; i < 100; i++) {
     const sprite = new THREE.Sprite(smokeMaterial);
     
     // Position aléatoire autour du point central
@@ -537,7 +595,17 @@ const mCornice = new THREE.MeshLambertMaterial({ color: CORNICE_COL });
 const mShutter = new THREE.MeshLambertMaterial({ color: SHUTTER });
 const mSlat = new THREE.MeshLambertMaterial({ color: 0x2A4A28 });
 const mArch = new THREE.MeshLambertMaterial({ color: ARCH_INNER, side: THREE.DoubleSide });
-const mGlass = new THREE.MeshLambertMaterial({ color: GLASS_COL, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
+const mGlass = new THREE.MeshPhongMaterial({ 
+  color: GLASS_COL,
+  transparent: true,
+  opacity: 0.05, // transparence au max (vitre très transparente)
+
+  depthWrite: false,
+  side: THREE.DoubleSide,
+  emissive: 0x4a8080,
+  shininess: 100
+});
+
 // Matériau mur-maison (diffuse + normal) pour escaliers + arches
 const mMurMaison = new THREE.MeshLambertMaterial({
   map: buildingTexture,
@@ -583,10 +651,46 @@ function buildBuilding(cx, cz, mirrorX) {
   // Partie haute du bâtiment (au-dessus des arches)
   const topHeight = BH - archMiddleY - 8.0 / 2;
   addBox(BW, topHeight, BD, mCream, 0, archMiddleY + 9.5 / 2 + topHeight / 2, 0, g);
+
+  // Vitres (fenêtres) devant la façade ENTRE les poutres latérales des arches,
+  // du bas (sous les arches) jusqu’au haut (au-dessus des arches).
+  const glassYBottom = bottomHeight; // top du bloc bas (repère local)
+  const glassYTop = archMiddleY + topHeight; // fin du bloc haut
+  const glassH = glassYTop - glassYBottom;
+
+  const glassThickness = 0.12; // épaisseur devant le mur
+
+  // On agrandit un peu la fenêtre (et donc les cadres/vitrages) pour mieux voir l'effet
+  const glassScale = 1.12;
+
+  const scaledGlassH = glassH * glassScale;
+  const glassZFront = BD / 2 - 0.5; // plus reculé pour rester "dans" l'épaisseur et mieux voir l'effet de vitrage
+
+  // Encadrement horizontal entre les deux piles latérales
+  const glassLeftX = -BW / 2 + edgePier;
+  const glassRightX = BW / 2 - edgePier;
+  const glassTotalW = glassRightX - glassLeftX;
+
+  // 2 vitrages centraux (comme tes fenêtres latérales de la partie basse)
+  const glassNb = 2;
+  const glassGap = 1.2; // espace entre les 2 vitrages (augmente la séparation)
+  const glassUnitW = (glassTotalW - (glassNb - 1) * glassGap) / glassNb;
+
+
+  for (let i = 0; i < glassNb; i++) {
+    const gx = glassLeftX + glassUnitW / 2 + i * (glassUnitW + glassGap);
+    const glassCy = glassYBottom + glassH / 2;
+
+    // Vitrage transparent (vitre = uniquement cette pièce doit être transparente)
+    // -> on évite d'élargir l'effet en gardant une épaisseur faible et en positionnant très légèrement devant le cadre
+    addBox(glassUnitW, glassH, glassThickness, mGlass, gx, glassCy, glassZFront + glassThickness * 0.5, g);
+
+  }
   
   // Poutres latérales pour les arches
   addBox(edgePier, BH, BD, mCream, -BW / 2 + edgePier / 2, by, 0, g);
   addBox(edgePier, BH, BD, mCream, BW / 2 - edgePier / 2, by, 0, g);
+
 
   for (let i = 0; i < 1; i++) {
     const px = (archXs[i] + archXs[i + 1]) / 2;
@@ -779,10 +883,55 @@ function buildBuilding(cx, cz, mirrorX) {
   return g;
 }
 
+function addLevitatingSphere() {
+  const cubeTextureLoader = new THREE.CubeTextureLoader();
+  const envMap = cubeTextureLoader.load([
+    "textures/skybox/px.png",
+    "textures/skybox/nx.png",
+    "textures/skybox/py.png",
+    "textures/skybox/ny.png",
+    "textures/skybox/pz.png",
+    "textures/skybox/nz.png",
+  ]);
+
+  const geometry = new THREE.SphereGeometry(8, 64, 64);
+  // Matériau "metal" (chrome-like) : plus froid + spéculaire fort
+  const material = new THREE.MeshPhongMaterial({
+    color: 0xC0C0C0,
+    envMap,
+    reflectivity: 1.0,
+    shininess: 250,
+    specular: 0xFFFFFF,
+  });
+
+  const sphere = new THREE.Mesh(geometry, material);
+  sphere.castShadow = true;
+  sphere.receiveShadow = true;
+
+  const baseY = 80;
+  sphere.position.set(0, baseY, 0);
+  window.scene.add(sphere);
+
+  // (Animation se fait dans render())
+  sphere.position.z = 100;
+
+  window._levitatingSphere = {
+    mesh: sphere,
+    baseY,
+    baseZ: sphere.position.z,
+    amplitude: 8,
+    speed: 1.2,
+    phase: 0,
+    depthAmplitude: 18,
+  };
+}
+
 function fillScene() {
   drawStatue();
   drawPlatform();
   drawLowWall();
+  addLevitatingSphere();
+
   const leftB = buildBuilding(-100, 190, false);
   const rightB = buildBuilding(100, 190, true);
 
@@ -828,7 +977,7 @@ function init() {
 
   window.scene.fog = new THREE.Fog(0xaaaaaa, 100, 1200);
   const gui = new GUI();
-  const lightFolder = gui.addFolder('Éclairage De Chirico');
+  const lightFolder = gui.addFolder('Éclairage');
   
   lightFolder.add(dirLight.position, 'x', -500, 500).name('Position X (Soleil)');
   lightFolder.add(dirLight.position, 'y', 10, 300).name('Hauteur (Ombres)');
@@ -842,7 +991,17 @@ function init() {
   fogFolder.add(window.scene.fog, 'far', 300, 4000).name('Fin (Far)');
   fogFolder.open();
 
+  // GUI : déplacer la statue sur les axes X et Z
+  const statueFolder = gui.addFolder('Statue (X/Z)');
+  const statueParams = { x: 20, z: 100 };
+  statueFolder.add(statueParams, 'x', -200, 200, 0.1).name('Position X');
+  statueFolder.add(statueParams, 'z', -200, 400, 0.1).name('Position Z');
+  statueFolder.open();
+
+  window._statueParams = statueParams;
+
   renderer = new THREE.WebGLRenderer({ antialias: true });
+
   renderer.setSize(canvasWidth, canvasHeight);
   
   renderer.shadowMap.enabled = true;
@@ -866,9 +1025,34 @@ function animate() {
 
 function render() {
   cameraControls.update(clock.getDelta());
-  
+
+  // GUI : déplacer la statue sur les axes X et Z
+  if (window._statueParams && window._statueMesh) {
+    window._statueMesh.position.x = window._statueParams.x;
+    window._statueMesh.position.z = window._statueParams.z;
+  }
+
+
+  // Le miroir est géré automatiquement par THREE.Reflector (onBeforeRender)
   const time = Date.now() * 0.002;
-  
+
+  // (Animation de la boule : voir plus bas)
+
+
+  if (window._levitatingSphere?.mesh) {
+    const s = window._levitatingSphere;
+    const t = time; // time déjà calculé
+    // Translation complète : X + Y (levitation) + Z (env demo)
+    s.mesh.position.x = (s.baseX ?? 0) + Math.sin(t * s.speed * 0.7 + s.phase) * (s.lateralAmplitude ?? 80);
+    s.mesh.position.y = s.baseY + Math.sin(t * s.speed + s.phase) * s.amplitude;
+// Bouger beaucoup plus loin sur l'axe Z pour la démo envMap
+s.mesh.position.z = (s.baseZ ?? 0) + Math.cos(t * s.speed * 0.9 + s.phase) * (s.depthAmplitude ?? 60);
+
+    // Démo envMap : déplacement 
+
+
+  }
+
   smokeParticles.forEach(sprite => {
     sprite.position.y += sprite.userData.speedY;
     
@@ -878,9 +1062,27 @@ function render() {
     sprite.material.opacity = Math.max(0, 0.6 - (heightDiff / 150));
     sprite.scale.x = sprite.scale.y = 15 + (heightDiff * 0.2);
 
+    // Re-spawn “infiniment” la fumée : au lieu de la couper puis de la
+    // remettre d’un bloc, on la réinitialise en continu (déphasage léger)
+    // pour éviter l’effet de "pause/recommence".
+    // On laisse la particule monter le plus longtemps possible avant de relancer le cycle.
+    // (Réduit l’effet de “redémarrage trop fréquent”.)
+    // seuil plus haut => la fumée reste visible plus longtemps avant de relancer le cycle
     if (heightDiff > 100) {
-      sprite.position.set(sprite.userData.baseX, sprite.userData.baseY, sprite.userData.baseZ);
+      sprite.userData.baseY = sprite.userData.baseY + 0; // garde la base stable
+
+      // On remet la position à la base, mais on décale légèrement l’état interne
+      // pour que les sprites ne retombent pas tous en même temps.
+      sprite.position.set(
+        sprite.userData.baseX + (Math.random() - 0.5) * 2.0,
+        sprite.userData.baseY,
+        sprite.userData.baseZ + (Math.random() - 0.5) * 2.0,
+      );
+
+      // Nouveau "cycle" pour l’opacité/échelle.
       sprite.material.opacity = 0.6;
+      sprite.userData.speedY = Math.random() * 0.3 + 0.1;
+      sprite.userData.angle = Math.random() * Math.PI * 2;
     }
   });
 
@@ -893,6 +1095,8 @@ function addToDOM() {
 
 init();
 fillScene();
+addMirror();
+
 
 drawHouse(-95, 0, -140, 65, 24, 16, 8, 145, 3, 0.15);
 drawHouse(-50, 0, -450, 50, 20, 12, 6, 200, 4, 0.20);

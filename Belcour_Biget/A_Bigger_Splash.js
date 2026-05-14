@@ -82,9 +82,31 @@ function init() {
   house.castShadow = true;
   house.receiveShadow = true;
 
-  // Plongeoir
+  // --- PLONGEOIR ---
   const divingBoardGeo = new THREE.BoxGeometry(1, 0.2, 6);
-  const divingBoardMat = new THREE.MeshLambertMaterial({ color: 0xf1c40f }); // Jaune vif
+
+  // 1. Chargement des textures
+  const textureLoader = new THREE.TextureLoader();
+  const woodTexture = textureLoader.load("bois.png"); 
+  const woodNormal = textureLoader.load("bois_normal.png"); // Ton image bleue générée
+
+  // On étire la texture pour qu'elle suive la longueur de la planche
+  woodTexture.wrapS = THREE.RepeatWrapping;
+  woodTexture.wrapT = THREE.RepeatWrapping;
+  woodTexture.repeat.set(1, 4);
+  
+  woodNormal.wrapS = THREE.RepeatWrapping;
+  woodNormal.wrapT = THREE.RepeatWrapping;
+  woodNormal.repeat.set(1, 4);
+
+  // 2. Nouveau matériau avec relief (MeshStandardMaterial)
+  const divingBoardMat = new THREE.MeshStandardMaterial({ 
+      color: 0xf1c40f,      // Le fameux jaune vif de Hockney
+      map: woodTexture,     // La texture avec les veines
+      normalMap: woodNormal,// Le relief des veines
+      roughness: 0.75       // Aspect légèrement mat du bois
+  }); 
+
   const divingBoard = new THREE.Mesh(divingBoardGeo, divingBoardMat);
 
   divingBoard.position.set(2, 1, 13); // Positionné sur le bord droit
@@ -365,10 +387,19 @@ function init() {
   
   // --- BOUCLE D'ANIMATION ---
   function animate() {
-    requestAnimationFrame(animate);
-    renderer.render(scene, camera);
-  }
-  animate();
-}
+  requestAnimationFrame(animate);
+  
+  // On récupère le temps en secondes
+  const time = Date.now() * 0.001; 
 
-init();
+  // On fait osciller les feuilles très légèrement
+  // Le chiffre 0.1 est la force (très faible), le 2 est la vitesse
+  leaves1.rotation.z = Math.sin(time * 2) * 0.1;
+  leaves2.rotation.z = Math.sin(time * 2) * 0.1;
+
+  renderer.render(scene, camera);
+  }
+  // --- LANCEMENT ---
+  animate(); // On lance la boucle de mouvement
+}
+init(); // On lance la création
