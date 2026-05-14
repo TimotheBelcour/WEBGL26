@@ -12,9 +12,9 @@
 - [X] Effet miroir
 - [X] Texture classique
 - [X] Texture avec transparence
-- [ ] Sprites //Bougies 
-- [ ] Environment map
-- [ ] Skybox
+- [X] Sprites //Bougie 
+- [X] Environment map
+- [X] Skybox
 - [X] specular maps
 - [X] normal maps
 - [X] Interaction par GUI

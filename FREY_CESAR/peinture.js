@@ -545,7 +545,7 @@ function fillScene() {
     prune.position.set(data.x, data.y, data.z);
     prune.scale.set(data.sx, data.sy, data.sz);
 
-    // réalisme : on tourne un peu la texture aléatoirement (éviter effet clone)
+    // Tourner un peu la texture aléatoirement (éviter effet clone)
     prune.rotation.x = -Math.PI / 2 + (Math.random() * 0.4 - 0.2);
     prune.rotation.y = Math.random() * Math.PI;
     prune.rotation.z = Math.random() * Math.PI;
@@ -559,7 +559,7 @@ function fillScene() {
   const pPositions = new Float32Array(particlesCount * 3);
 
   for (let i = 0; i < particlesCount; i++) {
-    // On les répartit surtout autour du pichet et du pain
+    // Répartir surtout autour du pichet et du pain
     pPositions[i * 3] = (Math.random() - 0.5) * 300; // X
     pPositions[i * 3 + 1] = Math.random() * 200 + 100; // Y
     pPositions[i * 3 + 2] = (Math.random() - 0.5) * 300; // Z
@@ -567,7 +567,7 @@ function fillScene() {
 
   pGeometry.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
 
-  // On crée un petit point flou pour chaque particule
+  // Petit point flou pour chaque particule
   const pMaterial = new THREE.PointsMaterial({
     color: 0xffffff,
     size: 2,
@@ -580,7 +580,7 @@ function fillScene() {
   window.dust = new THREE.Points(pGeometry, pMaterial);
   window.scene.add(window.dust);
 
-  // --- LE RAYON DE LUMIÈRE ---
+  // LE RAYON DE LUMIÈRE
   const beamGeom = new THREE.CylinderGeometry(5, 80, 400, 32);
   const beamMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
@@ -593,6 +593,23 @@ function fillScene() {
   beam.position.set(170, 250, 100);
   beam.rotation.z = -Math.PI / 4;
   window.scene.add(beam);
+
+  var bougieTexture = textureLoader.load("textures/bougie.png");
+
+  var bougieMaterial = new THREE.SpriteMaterial({
+    map: bougieTexture,
+    transparent: true,
+    opacity: 0.8,
+    blending: THREE.AdditiveBlending,
+  });
+
+  var bougieSprite = new THREE.Sprite(bougieMaterial);
+
+  bougieSprite.position.set(100, 130, 20);
+
+  bougieSprite.scale.set(30, 60, 1.0);
+
+  window.scene.add(bougieSprite);
 }
 
 // Miroir
