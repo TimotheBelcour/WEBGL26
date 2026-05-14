@@ -1,4 +1,4 @@
-- [ ] Esthetisme
+- [X] Esthetisme
 - [ ] Mise en page de la page web
 - [ ] Paragraphe(s) d'explications techniques
 - [ ] Légèreté du dossier (<3Mo)
@@ -12,7 +12,7 @@
 - [X] Effet miroir
 - [X] Texture classique
 - [X] Texture avec transparence
-- [ ] Sprites
+- [ ] Sprites //Bougies 
 - [ ] Environment map
 - [ ] Skybox
 - [X] specular maps
