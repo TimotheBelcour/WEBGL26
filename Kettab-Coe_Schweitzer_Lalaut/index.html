@@ -3,24 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tableau - Kettab-Coe | Schweitzer | Lalaut</title>
+    <title>Tableau 3D - Kettab-Coe | Schweitzer | Lalaut</title>
     <style>
-        body { margin: 0; overflow: hidden; font-family: Arial, Helvetica, sans-serif; }
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
         #info {
             position: absolute;
-            top: 10px;
-            left: 10px;
+            top: 15px;
+            left: 15px;
             color: white;
-            background: rgba(0, 0, 0, 0.6);
-            padding: 8px 16px;
-            border-radius: 20px;
-            pointer-events: none;
+            background: rgba(0,0,0,0.55);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            letter-spacing: 0.5px;
             z-index: 100;
+            pointer-events: none;
+        }
+        #explications {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            max-width: 500px;
+            background: rgba(0,0,0,0.65);
+            color: #eee;
+            padding: 16px 22px;
+            border-radius: 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            pointer-events: none;
+        }
+        #explications h3 {
+            margin-top: 0;
+            font-weight: 600;
+            font-size: 16px;
+            color: #ffd966;
+        }
+        .dg.ac {
+            z-index: 200 !important;
         }
     </style>
 </head>
 <body>
-    <div id="info"></div>
+    <div id="info">Kettab-Coe | Schweitzer | Lalaut</div>
+    <div id="explications">
+        <h3>🎨 Techniques utilisées</h3>
+        <p>
+            <strong>Three.js r128</strong> – OBJ chargés & texturés (bouteille, tonneau, table) · Verre transparent avec spécular map ·
+            Sprite attaché à la caméra · Skybox équirectangulaire + <em>environment map</em> pour des reflets réalistes ·
+            Ombres portées douces (PCFSoft) · Brouillard exponentiel · Sol miroir (<em>Reflector</em>) ·
+            Normal map sur la table · <em>specular map</em> sur le verre · Contrôles GUI (dat.GUI) · Animation du tonneau.
+        </p>
+    </div>
+
+    <script src="https://unpkg.com/dat.gui@0.7.7/build/dat.gui.min.js"></script>
     <script type="importmap">
         {
             "imports": {

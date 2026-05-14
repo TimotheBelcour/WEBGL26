@@ -9,20 +9,21 @@ function init() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x87ceeb); // Bleu ciel clair
 
-  // 2. Caméra (vue de face comme le tableau)
-  const camera = new THREE.PerspectiveCamera(
-    75,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    1000,
-  );
+  // On cible le rectangle blanc créé dans le HTML
+  const container = document.getElementById('webGL');
+
+  // 2. Caméra (adaptée à la taille du rectangle, plus à celle de l'écran entier)
+  const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
   camera.position.set(0, 5, 15);
   camera.lookAt(0, 5, 0);
 
   // 3. Renderer (le moteur de rendu)
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  document.body.appendChild(renderer.domElement);
+  renderer.setSize(container.clientWidth, container.clientHeight);
+    
+  // On met la 3D DANS le rectangle blanc, et plus à la fin du body
+  container.appendChild(renderer.domElement);
+
   // Activation des ombres
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -81,9 +82,31 @@ function init() {
   house.castShadow = true;
   house.receiveShadow = true;
 
-  // Plongeoir
+  // --- PLONGEOIR ---
   const divingBoardGeo = new THREE.BoxGeometry(1, 0.2, 6);
-  const divingBoardMat = new THREE.MeshLambertMaterial({ color: 0xf1c40f }); // Jaune vif
+
+  // 1. Chargement des textures
+  const textureLoader = new THREE.TextureLoader();
+  const woodTexture = textureLoader.load("bois.png"); 
+  const woodNormal = textureLoader.load("bois_normal.png"); // Ton image bleue générée
+
+  // On étire la texture pour qu'elle suive la longueur de la planche
+  woodTexture.wrapS = THREE.RepeatWrapping;
+  woodTexture.wrapT = THREE.RepeatWrapping;
+  woodTexture.repeat.set(1, 4);
+  
+  woodNormal.wrapS = THREE.RepeatWrapping;
+  woodNormal.wrapT = THREE.RepeatWrapping;
+  woodNormal.repeat.set(1, 4);
+
+  // 2. Nouveau matériau avec relief (MeshStandardMaterial)
+  const divingBoardMat = new THREE.MeshStandardMaterial({ 
+      color: 0xf1c40f,      // Le fameux jaune vif de Hockney
+      map: woodTexture,     // La texture avec les veines
+      normalMap: woodNormal,// Le relief des veines
+      roughness: 0.75       // Aspect légèrement mat du bois
+  }); 
+
   const divingBoard = new THREE.Mesh(divingBoardGeo, divingBoardMat);
 
   divingBoard.position.set(2, 1, 13); // Positionné sur le bord droit
@@ -139,7 +162,7 @@ function init() {
   windowGroup.add(glass);
 
   // 2. Le Matériau du cadre (Blanc)
-  const frameMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const frameMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
 
   // 3. Les bordures Horizontales (Haut et Bas)
   const horizontalGeo = new THREE.BoxGeometry(12, 0.15, 0.15); // Un peu plus large que la vitre (6.2)
@@ -345,12 +368,38 @@ function init() {
   splash.position.set(2, 1, 9); // Juste au bout du plongeoir
   scene.add(splash);
 
+  // --- MENU GUI INTERACTIF ---
+  // On utilise "dat" qui a été importé tout en haut du fichier
+  const gui = new dat.GUI();
+
+  // Dossier pour régler la lumière de base
+  const ambientFolder = gui.addFolder('Lumière Ambiante');
+  ambientFolder.add(ambientLight, 'intensity', 0, 3).name('Intensité').step(0.1);
+  ambientFolder.open();
+
+  // Dossier pour régler le Soleil et les Ombres
+  const sunFolder = gui.addFolder('Soleil (Ombres)');
+  sunFolder.add(sunLight, 'intensity', 0, 3).name('Intensité').step(0.1);
+  sunFolder.add(sunLight.position, 'x', -20, 20).name('Position X');
+  sunFolder.add(sunLight.position, 'y', 5, 30).name('Hauteur Y');
+  sunFolder.add(sunLight.position, 'z', -20, 20).name('Position Z');
+  sunFolder.open();
+  
   // --- BOUCLE D'ANIMATION ---
   function animate() {
-    requestAnimationFrame(animate);
-    renderer.render(scene, camera);
-  }
-  animate();
-}
+  requestAnimationFrame(animate);
+  
+  // On récupère le temps en secondes
+  const time = Date.now() * 0.001; 
 
-init();
+  // On fait osciller les feuilles très légèrement
+  // Le chiffre 0.1 est la force (très faible), le 2 est la vitesse
+  leaves1.rotation.z = Math.sin(time * 2) * 0.1;
+  leaves2.rotation.z = Math.sin(time * 2) * 0.1;
+
+  renderer.render(scene, camera);
+  }
+  // --- LANCEMENT ---
+  animate(); // On lance la boucle de mouvement
+}
+init(); // On lance la création

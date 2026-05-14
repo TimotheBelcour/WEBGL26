@@ -1,37 +1,331 @@
 <!DOCTYPE html>
-<html>
-	<head>
-		<meta charset="UTF-8">
-		<title>coupe de fruit</title>
-		<style>
-			body { margin: 0; }
-			canvas { width: 100%; height: 100% }
-			.centre{text-align: center;}
-		</style>
-	</head>
+<html lang="fr">
 
-	<body>
-		<!-- API importé du site de Three.js -->
-		<script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
-		<script type="importmap">
-			{
-				"imports": {
-					"three": "https://threejs.org/build/three.module.js",
-					"three/addons/": "https://threejs.org/examples/jsm/"
-				}
-			}
-		</script>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coupe de Fruit - Reproduction WebGL</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 
-		<!-- Un titre centré -->
-		<h1 class="centre"> coupe de fruit</h1>
+  <style>
+    :root {
+      color-scheme: light;
+      --fond: #373636;
+      --surface: #626161;
+      --surface-claire: #000000;
+      --surface-sombre: #ffffff;
+      --texte: #1e1a14;
+      --texte-doux: #c0ad90;
+      --accent: #338dd1b3;
+      --accent-froid: #5c7cb2;
+      --trait: rgba(90, 70, 40, 0.18);
+      --ombre: rgba(60, 40, 10, 0.12);
+    }
 
-		<!-- Pour mettre le rendu Web GL centré -->
-		<div id="webGL" class="centre"></div>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        <img src="coupe-fruit.jpg" alt="Peinture modélisée" class="centre" width="50%">
+    body {
+      min-height: 100vh;
+      background-color: var(--fond);
+      background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(181, 131, 42, 0.07) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 90%, rgba(122, 92, 62, 0.06) 0%, transparent 55%);
+      color: var(--texte);
+      font-family: "DM Mono", monospace;
+    }
 
-		<!-- Mon script avec un chemin relatif -->
-		<script  type='module' src="coupe-fruit.js"></script>
+    header {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 52px 24px 28px;
+      text-align: center;
+      border-bottom: 1px solid var(--trait);
+      position: relative;
+    }
 
-	</body>
-</html>	
+    header::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-froid));
+      margin: 20px auto 0;
+      border-radius: 2px;
+    }
+
+    h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 600;
+      font-size: clamp(3rem, 6vw, 5.2rem);
+      letter-spacing: 0.04em;
+      color: var(--texte);
+      line-height: 1;
+    }
+
+    h2 {
+      margin-top: 10px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.05rem;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--texte-doux);
+      letter-spacing: 0.06em;
+    }
+
+    h3 {
+      font-family: "DM Mono", monospace;
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--trait);
+    }
+
+    p, li {
+      color: var(--texte-doux);
+      line-height: 1.7;
+      font-size: 0.83rem;
+      font-family: "DM Mono", monospace;
+      font-weight: 300;
+    }
+
+    ul {
+      padding-left: 16px;
+    }
+
+    li + li {
+      margin-top: 6px;
+    }
+
+    b {
+      color: var(--accent-froid);
+      font-weight: 400;
+    }
+
+    /* ── LAYOUT ── */
+
+    .page {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 20px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+      align-items: start;
+    }
+
+    /* Colonne gauche : WebGL + référence empilés */
+    .left-column {
+      display: grid;
+      gap: 20px;
+    }
+
+    /* Colonne droite : contrôles + cahier des charges */
+    .side {
+      display: grid;
+      gap: 20px;
+    }
+
+    /* ── PANNEAUX ── */
+
+    .scene-panel,
+    .info-panel,
+    .reference-panel {
+      border-radius: 10px;
+      border: 1px solid var(--trait);
+      background: var(--surface);
+      box-shadow: 0 4px 24px var(--ombre);
+    }
+
+    .scene-panel {
+      overflow: hidden;
+    }
+
+    #webGL {
+      position: relative;
+      width: 100%;
+      height: 580px;
+      background: radial-gradient(circle at 50% 40%, #1a1610 0%, #0d0b08 100%);
+    }
+
+    #webGL canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .reference-panel,
+    .info-panel {
+      padding: 18px;
+    }
+
+    #guiPanel {
+      overflow: hidden;
+    }
+
+    #guiPanel .dg {
+      float: none;
+      width: 100% !important;
+      text-shadow: none;
+    }
+
+    #guiPanel .dg .close-button {
+      position: static;
+      width: 100% !important;
+    }
+
+    #guiPanel .dg .property-name {
+      width: 46%;
+    }
+
+    #guiPanel .dg .c {
+      width: 54%;
+    }
+
+    .reference-panel img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--trait);
+    }
+
+    .reference-panel p {
+      margin: 10px 0 0;
+      font-size: 0.78rem;
+      font-style: italic;
+    }
+
+    /* ── SECTION TECHNIQUE ── */
+
+    .technical-text {
+      max-width: 1180px;
+      margin: 0 auto 48px;
+      padding: 0 24px;
+    }
+
+    .technical-text .info-panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .technical-text .info-panel article {
+      padding: 20px;
+      border-right: 1px solid var(--trait);
+    }
+
+    .technical-text .info-panel article:last-child {
+      border-right: none;
+    }
+
+    /* ── RESPONSIVE ── */
+
+    @media (max-width: 980px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+
+      .technical-text .info-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .technical-text .info-panel article {
+        border-right: none;
+        border-bottom: 1px solid var(--trait);
+      }
+
+      .technical-text .info-panel article:last-child {
+        border-bottom: none;
+      }
+    }
+
+    @media (max-width: 620px) {
+      header,
+      .page,
+      .technical-text {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+  <script type="importmap">
+  {
+      "imports": {
+          "three": "https://threejs.org/build/three.module.js",
+          "three/addons/": "https://threejs.org/examples/jsm/"
+      }
+  }
+  </script>
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+  <header>
+    <h1>Coupe-fruit</h1>
+    <h2>Reproduction WebGL d'après Cathy Cheneau</h2>
+  </header>
+
+  <main class="page">
+
+    <!-- Colonne gauche : WebGL puis tableau de référence -->
+    <div class="left-column">
+      <section class="scene-panel" aria-label="Scene WebGL">
+        <div id="webGL"></div>
+      </section>
+
+      <section class="reference-panel">
+        <h3>Tableau de référence</h3>
+        <img src="coupe-fruit.jpg" alt="Coupe de fruit, Cathy Cheneau">
+        <p></p>
+      </section>
+    </div>
+
+    <!-- Colonne droite : contrôles + cahier des charges -->
+    <aside class="side">
+      <section class="info-panel" id="guiPanel" aria-label="Controles interactifs">
+        <h3>Interaction</h3>
+      </section>
+
+      <section class="info-panel">
+        <h3>Cahier des charges</h3>
+        <ul>
+          <li><b>Esthétisme :</b> Reproduction de la géométrie, de la lumière et du style de l'œuvre.</li>
+          <li><b>Mise en page :</b> Interface moderne et équilibrée.</li>
+          <li><b>Légèreté (&lt;3Mo) :</b> Procédures algorithmiques garantissant un poids minimal.</li>
+          <li><b>Interaction :</b> Contrôle dynamique via GUI.</li>
+        </ul>
+      </section>
+    </aside>
+
+  </main>
+
+  <section class="technical-text">
+    <div class="info-panel">
+      <article>
+        <h3>Caméra & Espace</h3>
+      </article>
+      <article>
+        <h3>Transparences & Effets</h3>
+      </article>
+      <article>
+        <h3>Matières & Optimisation</h3>
+      </article>
+    </div>
+  </section>
+
+  <script type="module" src="coupe-fruit.js"></script>
+</body>
+
+</html>

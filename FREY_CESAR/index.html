@@ -1,48 +1,130 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
 
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8" />
     <title>Modélisation d'une peinture</title>
-    <style>
-        body {
-            margin: 0;
-        }
-
-        canvas {
-            width: 100%;
-            height: 100%
-        }
-
-        .centre {
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css" />
 </head>
 
-<body>
-    <!-- API importe du site de Three.js -->
-    <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims
-.js"></script>
-    <script type="importmap">
-{
-"imports": {
-"three": "https://threejs.org/build/three.module.js",
-"three/addons/": "https://threejs.org/examples/jsm/"
-}
-}
-</script>
-    <!-- JQuery pour afficher les erreurs -->
-    <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js
-"></script>
-    <!-- Un titre centre -->
-    <h1 class="centre">Modélisation d'une peinture</h1>
-    <div id="webGL" class="centre"></div>
-    <!-- Mon script avec un chemin relatif -->
-    <script type="module" src="peinture.js"></script>
-    <p class="centre"> Modélisation d'une peinture </p>
+<header>
+    <h1 class="centre">Projets Web GL 2025-2026</h1>
+    <p>Lucas CESAR & Alyssia FREY --- R4-13 (PF Villard)</p>
+</header>
 
-    <img src="Tableau-webGL.jpg" alt="Peinture modélisée" class="centre" width="50%">
+<body>
+    <div class="map">
+        <div class="description">
+            <h1>Description de l'oeuvre</h1>
+            <ul>
+                <li>
+                    <p>
+                        <strong>Pour voir le miroir dans la pièce :</strong><br /> Désactivez le brouillard dans les paramètres (GUI) et dézoomez la scène, il sera a votre droite.
+                    </p>
+                </li>
+                <br />
+                <li>
+                    <p>
+                        <strong>Pour explorer la nature morte :</strong><br /> Utilisez la molette pour zoomer sur les détails du pain ou des prunes, et le <strong>clic gauche</strong> pour tourner autour des objets et le clic droit pour déplacer la caméra.
+                    </p>
+                </li>
+                <br />
+                <li>
+                    <p>
+                        <strong>Pour admirer les effets de lumière :</strong><br /> Observez les grains de poussière en suspension et le rayon lumineux qui traverse la scène. Vous pouvez modifier l'intensité et la position de la lumière via l'onglet <strong>Lumières</strong>.
+                    </p>
+                </li>
+                <br />
+                <li>
+                    <p>
+                        <strong>Pour une vue technique :</strong><br /> Activez les <strong>Aides Visuelles</strong> dans le menu en haut à droite pour afficher les grilles de construction et les axes de coordonnées.
+                    </p>
+                </li>
+            </ul>
+        </div>
+
+
+
+        <!-- API importe du site de Three.js -->
+        <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+        <script type="importmap">
+            { "imports": { "three": "https://threejs.org/build/three.module.js", "three/addons/": "https://threejs.org/examples/jsm/" } }
+        </script>
+        <!-- JQuery pour afficher les erreurs -->
+        <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+        <!-- Un titre centre -->
+        <div id="webGL" class="centre"></div>
+
+        <!-- Mon script avec un chemin relatif -->
+        <script type="module" src="peinture.js"></script>
+    </div>
+
+    <div class="oeuvre">
+        <div class="titre_principal">
+            <h1>Tableau de référence</h1>
+        </div>
+
+        <div class="contenu_haut">
+            <div class="image_box">
+                <img src="Tableau-webGL.jpg" class="tableau" alt="Peinture modélisée" width="600px" />
+            </div>
+
+            <div class="texte_oeuvre">
+                <h1>Nature morte aux prunes, figues, pain et récipients</h1>
+                <p>
+                    Est une huile sur toile peinte par Luis Meléndez vers 1765-1775.<br /><br /> L’œuvre représente des aliments simples de la vie quotidienne espagnole (pain, fruits, poteries en terre cuite) disposés sur une table en bois rustique sur
+                    un fond sombre. <br /><br />Le tableau se distingue par son hyperréalisme saisissant : l'artiste parvient à rendre palpables les différentes textures, comme le craquant du pain ou le velouté des prunes. Grâce à un éclairage latéral
+                    puissant qui sculpte les volumes, Meléndez transforme ces objets banals en une composition monumentale et élégante, typique de son style qui mêle tradition espagnole et précision scientifique du siècle des Lumières.
+                </p>
+            </div>
+        </div>
+
+        <div class="texte_oeuvre large">
+            <h1>Description immersive</h1>
+            <p>
+                Cette scène 3D est une réinterprétation numérique de la nature morte aux prunes et aux figues.<br /> L’espace est structuré autour d’une table en bois massif où la géométrie précise des fruits et des récipients capte la lumière. Le rendu
+                utilise des textures classiques enrichies par des normal maps et specular maps pour simuler le grain de la peau des fruits et le reflet de la céramique. Un effet miroir dynamique au sol ainsi qu'un brouillard de profondeur viennent renforcer
+                l'immersion, tandis qu'une interface GUI permet d'interagir en temps réel avec l'intensité lumineuse et les paramètres d'affichage
+            </p>
+        </div>
+    </div>
+
+    <div class="container_technique">
+        <div class="titre_principal_technique">
+            <h1>Explications techniques</h1>
+        </div>
+        <div class="technique">
+            <h1>Analyse technique du rendu 3D</h1>
+            <div class="texte_technique">
+                <p>
+                    La scène a été développée avec la bibliothèque Three.js, en mettant l'accent sur le réalisme des matériaux et de l'environnement. La structure repose sur une gestion avancée de la géométrie et des couleurs, optimisée pour garantir un dossier léger.<br
+                    /><br /> Pour l'immersion, une Skybox et une Environment Map ont été intégrées afin de simuler des reflets réalistes sur les objets, complétées par un effet miroir dynamique au sol.<br /><br /> L'éclairage, composé de sources directionnelles,
+                    génère des ombres portées précises qui soulignent le relief créé par les normal maps et les specular maps. <br /><br />Enfin, l'ajout d'un brouillard de distance permet de lier harmonieusement les objets à l'arrière-plan.
+                </p>
+            </div>
+        </div>
+
+        <div class="technique">
+            <h1>Matériaux et effets de Surface</h1>
+            <div class="texte_technique">
+                <p>
+                    Le rendu visuel s'appuie sur une combinaison de textures classiques et techniques. <br />L'utilisation de normal maps permet d'ajouter du détail aux géométries sans alourdir le poids du projet, tandis que les specular maps gèrent la
+                    brillance sélective des objets.<br /><br /> La scène exploite également la transparence (matériaux translucides et textures avec canal alpha) pour un rendu fidèle des récipients.
+                    <br><br>Des sprites ont été ajoutés pour simuler des éléments légers comme des flammes de bougies ou des particules, offrant un contraste visuel avec les modèles 3D plus massifs.
+                </p>
+            </div>
+        </div>
+        <div class="technique">
+            <h1>Mise en scène et interaction</h1>
+            <div class="texte_technique">
+                <p>
+                    La position de la caméra a été étudiée pour offrir un angle de vue similaire à l'œuvre originale, tout en permettant une exploration libre via les contrôles. <br /><br />L'ambiance lumineuse repose sur un système d'éclairage complexe
+                    simulant la lumière naturelle, indispensable à la projection des ombres portées.<br /><br /> Une interface GUI interactive permet à l'utilisateur de modifier les paramètres en temps réel (intensité lumineuse, densité du brouillard).
+                    <br /><br />Le dynamisme de la scène est assuré par des animations fluides sur certains objets, rendant la nature morte vivante et interactive.
+                </p>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

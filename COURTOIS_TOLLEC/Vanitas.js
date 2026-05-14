@@ -1,23 +1,41 @@
 "use strict";
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { OrbitControls }  from 'three/addons/controls/OrbitControls.js';
+import { GUI }            from 'three/addons/libs/lil-gui.module.min.js';
+import { GLTFLoader }     from 'three/addons/loaders/GLTFLoader.js';
+
+/* ═══════════════════════════════════════════════════
+   VANITAS — scène unifiée
+   candle.js + bubble.js + crane.glb + truc_chelou.glb
+   ═══════════════════════════════════════════════════ */
 
 var camera, renderer, scene;
 var cameraControls;
 var clock = new THREE.Clock();
 
-/* Alias lisibles */
+/* ── CubeCamera bulle ── */
+var bubbleCubeCamera, bubbleCubeRenderTarget, reflectionScene;
+var bubbleFrameCount = 0;
+
+/* ── Textures ── */
 var texLoader = new THREE.TextureLoader();
 var texWood   = texLoader.load('textures/wood.jpg');
 texWood.wrapS = texWood.wrapT = THREE.RepeatWrapping;
 texWood.repeat.set(2, 2);
 
-function matWood()  { return new THREE.MeshPhongMaterial({ map: texWood }); }
-function matBlack() { return new THREE.MeshPhongMaterial({ color: 0x111111 }); }
-function matVideo(tex) {
-    return new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide });
-}
+function matWood() { return new THREE.MeshPhongMaterial({ map: texWood }); }
 
+/* ── Paramètres GUI ── */
+var guiParams = {
+    flameSpeed:    1.0,
+    flameVisible:  true,
+    bubbleVisible: true,
+    ambientLight:  0.4,
+};
+
+/* ═══════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════ */
 function init() {
     var W = window.innerWidth, H = window.innerHeight;
 
@@ -26,18 +44,73 @@ function init() {
     renderer.setSize(W, H);
     renderer.setClearColor(0x1a1a2e, 1.0);
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     document.body.appendChild(renderer.domElement);
 
-    scene  = new THREE.Scene();
+    scene = new THREE.Scene();
     scene.fog = new THREE.Fog(0x1a1a2e, 40, 120);
 
     camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 500);
-    camera.position.set(0, 8, 60);
-    camera.lookAt(0, 0, 0);
+    camera.position.set(0, 4.7, 13);
+    camera.lookAt(0, 4.7, 0);
 
     cameraControls = new OrbitControls(camera, renderer.domElement);
     cameraControls.enableDamping = true;
     cameraControls.dampingFactor = 0.08;
+    cameraControls.target.set(0, 4.7, 0);
+    cameraControls.enabled = false;
+
+    /* ── Scène de reflet pour la bulle (skybox complète, bubble.js) ── */
+    reflectionScene = new THREE.Scene();
+
+    function makeSkyFace(bgColor, panels) {
+        var size = 1024;
+        var c = document.createElement('canvas'); c.width = c.height = size;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = bgColor; ctx.fillRect(0, 0, size, size);
+        panels.forEach(function(p) {
+            var grd = ctx.createRadialGradient(p.cx, p.cy, 0, p.cx, p.cy, p.r);
+            grd.addColorStop(0, p.glowColor); grd.addColorStop(0.5, p.glowMid); grd.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grd; ctx.fillRect(p.cx-p.r, p.cy-p.r, p.r*2, p.r*2);
+            ctx.save();
+            ctx.translate(p.x + p.w/2, p.y + p.h/2);
+            ctx.rotate(40 * Math.PI / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+            ctx.restore();
+        });
+        return new THREE.CanvasTexture(c);
+    }
+
+    var frontTex = makeSkyFace('#0d0d1a', [
+        { cx:330, cy:350, r:60, glowColor:'rgba(0,0,0,0)', glowMid:'rgba(0,0,0,0)', color:'#ffffff', x:815, y:640, w:204, h:263 },
+        { cx:410, cy:350, r:60, glowColor:'rgba(0,0,0,0)', glowMid:'rgba(0,0,0,0)', color:'#ffffff', x:640, y:494, w:161, h:234 },
+    ]);
+
+    function makeDarkFace() {
+        var c = document.createElement('canvas'); c.width = c.height = 64;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#0d0d1a'; ctx.fillRect(0,0,64,64);
+        return new THREE.CanvasTexture(c);
+    }
+
+    var skyMaterials = [
+        new THREE.MeshBasicMaterial({ map: makeDarkFace(), side: THREE.BackSide }),
+        new THREE.MeshBasicMaterial({ map: makeDarkFace(), side: THREE.BackSide }),
+        new THREE.MeshBasicMaterial({ map: makeDarkFace(), side: THREE.BackSide }),
+        new THREE.MeshBasicMaterial({ map: makeDarkFace(), side: THREE.BackSide }),
+        new THREE.MeshBasicMaterial({ map: frontTex,       side: THREE.BackSide }),
+        new THREE.MeshBasicMaterial({ map: makeDarkFace(), side: THREE.BackSide }),
+    ];
+    reflectionScene.add(new THREE.Mesh(new THREE.BoxGeometry(200,200,200), skyMaterials));
+
+    bubbleCubeRenderTarget = new THREE.WebGLCubeRenderTarget(64, {
+        format: THREE.RGBAFormat,
+        generateMipmaps: true,
+        minFilter: THREE.LinearMipmapLinearFilter,
+    });
+    bubbleCubeCamera = new THREE.CubeCamera(0.1, 200, bubbleCubeRenderTarget);
+    scene.add(bubbleCubeCamera);
 
     window.addEventListener('resize', function() {
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -46,255 +119,409 @@ function init() {
     });
 }
 
+/* ═══════════════════════════════════════════════════
+   HELPERS
+   ═══════════════════════════════════════════════════ */
 function makePlane(w, h, mat, px, py, pz, rx, ry, rz) {
     var g = new THREE.PlaneGeometry(w, h);
     var m = new THREE.Mesh(g, mat);
     m.position.set(px, py, pz);
-    m.rotation.set(rx || 0, ry || 0, rz || 0);
+    m.rotation.set(rx||0, ry||0, rz||0);
     m.receiveShadow = true;
     scene.add(m);
     return m;
 }
 
-function fillScene() {
-    /* ── LUMIÈRES ─────────────────────────────────────────── */
-    var ambient = new THREE.AmbientLight(0xffffff, 0.4);
-    scene.add(ambient);
+/* ═══════════════════════════════════════════════════
+   LUMIÈRES
+   ═══════════════════════════════════════════════════ */
+function buildLights() {
+    window._ambient = new THREE.AmbientLight(0xffeedd, guiParams.ambientLight);
+    scene.add(window._ambient);
 
-    var sun = new THREE.DirectionalLight(0xffffff, 1.2);
-    sun.position.set(10, 20, 10);
+    var sun = new THREE.DirectionalLight(0xfff5e0, 1.0);
+    sun.position.set(6, 14, 8);
     sun.castShadow = true;
+    sun.shadow.mapSize.width  = 2048;
+    sun.shadow.mapSize.height = 2048;
+    sun.shadow.camera.near = 1; sun.shadow.camera.far = 40;
+    sun.shadow.camera.left = sun.shadow.camera.bottom = -10;
+    sun.shadow.camera.right = sun.shadow.camera.top = 10;
+    sun.shadow.bias = -0.001;
     scene.add(sun);
 
-    var pointFire = new THREE.PointLight(0xff6633, 2.0, 12);
-    pointFire.position.set(-14, 3, 0);
-    scene.add(pointFire);
-
-    var pointJuke = new THREE.PointLight(0xaa44ff, 1.5, 12);
-    pointJuke.position.set(-4, 3, 0);
-    scene.add(pointJuke);
-
-    var pointTV = new THREE.PointLight(0x4488ff, 1.5, 12);
-    pointTV.position.set(6, 3, 0);
-    scene.add(pointTV);
-
-    // Sol
-    makePlane(40, 60, matWood(), 0, -2, 0, -Math.PI / 2, 0, 0);
-
-    /* ── LAMPE À HUILE ────────────────────────────────────── */
-
-    // Corps cylindrique
-    var lampBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(1, 1, 1, 16),
-        new THREE.MeshPhongMaterial({ color: 0x8B6914, shininess: 80 })
-    );
-    lampBody.position.set(-14, -1.65, 0);
-    lampBody.castShadow = true;
-    scene.add(lampBody);
-
-
-    // Bec / cheminée
-    var lampNeck = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.07, 0.11, 0.38, 8),
-        new THREE.MeshPhongMaterial({ color: 0x4a3008 })
-    );
-    lampNeck.position.set(-14, -0.92, 0);
-    lampNeck.castShadow = true;
-    scene.add(lampNeck);
-
-    // Petite mèche visible
-    var lampWick = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.025, 0.025, 0.1, 6),
-        new THREE.MeshPhongMaterial({ color: 0x2a1a00 })
-    );
-    lampWick.position.set(-14, -0.67, 0);
-    scene.add(lampWick);
-
-    /* ── SYSTÈME DE PARTICULES FLAMME ────────────────────── */
-    var PARTICLE_COUNT = 150;
-    var flamePositions = new Float32Array(PARTICLE_COUNT * 3);
-    var flameSizes     = new Float32Array(PARTICLE_COUNT);
-    var flameColors    = new Float32Array(PARTICLE_COUNT * 3);
-    var flameData      = [];
-
-    for (var i = 0; i < PARTICLE_COUNT; i++) {
-        var life = Math.random(); // démarrage étalé
-        flameData.push({
-            life:    life,
-            maxLife: 0.35 + Math.random() * 0.55,
-            vx:      (Math.random() - 0.5) * 0.013,
-            vy:      0.022 + Math.random() * 0.028,
-            vz:      (Math.random() - 0.5) * 0.013,
-            x:       (Math.random() - 0.5) * 0.14,
-            y:       -0.62 + Math.random() * 0.05,
-            z:       (Math.random() - 0.5) * 0.14
-        });
-
-        var p = flameData[i];
-        flamePositions[i * 3]     = p.x - 14;
-        flamePositions[i * 3 + 1] = p.y + p.vy * p.life * p.maxLife * 60;
-        flamePositions[i * 3 + 2] = p.z;
-        flameSizes[i] = 15;
-
-        // Couleur initiale orange
-        flameColors[i * 3]     = 1.0;
-        flameColors[i * 3 + 1] = 0.4;
-        flameColors[i * 3 + 2] = 0.05;
-    }
-
-    var flameGeo = new THREE.BufferGeometry();
-    flameGeo.setAttribute('position', new THREE.BufferAttribute(flamePositions, 3));
-    flameGeo.setAttribute('size',     new THREE.BufferAttribute(flameSizes, 1));
-    flameGeo.setAttribute('color',    new THREE.BufferAttribute(flameColors, 3));
-
-    // Texture de particule : dégradé radial chaud
-    var flameCanvas = document.createElement('canvas');
-    flameCanvas.width = flameCanvas.height = 64;
-    var ctx  = flameCanvas.getContext('2d');
-    var grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grad.addColorStop(0.00, 'rgba(255, 255, 210, 1.0)');
-    grad.addColorStop(0.18, 'rgba(255, 210,  60, 0.95)');
-    grad.addColorStop(0.45, 'rgba(255,  80,  10, 0.55)');
-    grad.addColorStop(1.00, 'rgba(255,  20,   0, 0.0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 64, 64);
-    var flameTex = new THREE.CanvasTexture(flameCanvas);
-
-    var flameMat = new THREE.PointsMaterial({
-        size:         0.38,
-        map:          flameTex,
-        vertexColors: true,
-        transparent:  true,
-        opacity:      0.9,
-        depthWrite:   false,
-        blending:     THREE.AdditiveBlending
-    });
-
-    var flameParticles = new THREE.Points(flameGeo, flameMat);
-    scene.add(flameParticles);
-
-    // Halo lumineux fixe autour de la flamme (sprite flou)
-    var glowCanvas = document.createElement('canvas');
-    glowCanvas.width = glowCanvas.height = 128;
-    var gctx  = glowCanvas.getContext('2d');
-    var ggrad = gctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    ggrad.addColorStop(0.0,  'rgba(255, 200, 80, 0.35)');
-    ggrad.addColorStop(0.4,  'rgba(255, 100, 20, 0.12)');
-    ggrad.addColorStop(1.0,  'rgba(255,  50,  0, 0.0)');
-    gctx.fillStyle = ggrad;
-    gctx.fillRect(0, 0, 128, 128);
-    var glowTex = new THREE.CanvasTexture(glowCanvas);
-
-    var glowMat = new THREE.SpriteMaterial({
-        map:       glowTex,
-        blending:  THREE.AdditiveBlending,
-        depthWrite: false,
-        transparent: true,
-        opacity:   0.8
-    });
-    var glowSprite = new THREE.Sprite(glowMat);
-    glowSprite.scale.set(1.8, 2.2, 1.0);
-    glowSprite.position.set(-14, -0.4, 0);
-    scene.add(glowSprite);
-
-    // Exposer les références pour render()
-    window._flame = {
-        particles:  flameParticles,
-        data:       flameData,
-        positions:  flamePositions,
-        sizes:      flameSizes,
-        colors:     flameColors,
-        pointFire:  pointFire,
-        glow:       glowSprite
-    };
+    window._pointFire = new THREE.PointLight(0xff6633, 9.0, 100);
+    window._pointFire.position.set(1.9, 2.2, -1.2);
+    window._pointFire.castShadow = true;
+    scene.add(window._pointFire);
 }
 
+/* ═══════════════════════════════════════════════════
+   SOL + TABLETTE
+   ═══════════════════════════════════════════════════ */
+function buildFloor() {
+    //makePlane(30, 30, matWood(), 0, -0.01, 0, -Math.PI/2);
+
+    var shelf = new THREE.Mesh(
+        new THREE.BoxGeometry(12, 0.15, 3),
+        new THREE.MeshPhongMaterial({ color: 0x8a8a7a, shininess: 10 })
+    );
+    shelf.position.set(0, 0, 0);
+    shelf.receiveShadow = true;
+    shelf.castShadow = true;
+    scene.add(shelf);
+}
+
+/* ═══════════════════════════════════════════════════
+   FLAMME PARTICULES
+   ═══════════════════════════════════════════════════ */
+function buildFlame() {
+    var OX=1.9, OY=2.2, OZ=-1.2;
+    var N=150;
+    var pos=new Float32Array(N*3), siz=new Float32Array(N), col=new Float32Array(N*3);
+    var data=[];
+
+    for (var i=0; i<N; i++) {
+        var life=Math.random();
+        data.push({
+            life:life, maxLife:0.35+Math.random()*0.55,
+            vx:(Math.random()-0.5)*0.013, vy:0.022+Math.random()*0.028, vz:(Math.random()-0.5)*0.013,
+            x:(Math.random()-0.5)*0.12, y:OY+Math.random()*0.04, z:OZ+(Math.random()-0.5)*0.12
+        });
+        var p=data[i];
+        pos[i*3]=OX+p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z;
+        siz[i]=15; col[i*3]=1; col[i*3+1]=0.4; col[i*3+2]=0.05;
+    }
+
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+    geo.setAttribute('size',     new THREE.BufferAttribute(siz,1));
+    geo.setAttribute('color',    new THREE.BufferAttribute(col,3));
+
+    var fc=document.createElement('canvas'); fc.width=fc.height=64;
+    var fctx=fc.getContext('2d');
+    var fg=fctx.createRadialGradient(32,32,0,32,32,32);
+    fg.addColorStop(0,'rgba(255,255,210,1)'); fg.addColorStop(0.18,'rgba(255,210,60,0.95)');
+    fg.addColorStop(0.45,'rgba(255,80,10,0.55)'); fg.addColorStop(1,'rgba(255,20,0,0)');
+    fctx.fillStyle=fg; fctx.fillRect(0,0,64,64);
+
+    var mat=new THREE.PointsMaterial({
+        size:0.32, map:new THREE.CanvasTexture(fc), vertexColors:true,
+        transparent:true, opacity:0.9, depthWrite:false, blending:THREE.AdditiveBlending
+    });
+    var particles=new THREE.Points(geo,mat);
+    scene.add(particles);
+
+    var gc=document.createElement('canvas'); gc.width=gc.height=128;
+    var gctx=gc.getContext('2d');
+    var gg=gctx.createRadialGradient(64,64,0,64,64,64);
+    gg.addColorStop(0,'rgba(255,200,80,0.35)'); gg.addColorStop(0.4,'rgba(255,100,20,0.12)');
+    gg.addColorStop(1,'rgba(255,50,0,0)');
+    gctx.fillStyle=gg; gctx.fillRect(0,0,128,128);
+    var glowSprite=new THREE.Sprite(new THREE.SpriteMaterial({
+        map:new THREE.CanvasTexture(gc), blending:THREE.AdditiveBlending,
+        depthWrite:false, transparent:true, opacity:0.8
+    }));
+    glowSprite.scale.set(1.4,1.8,1);
+    glowSprite.position.set(OX, OY+0.12, OZ);
+    scene.add(glowSprite);
+
+    /* Mèche */
+    var wickMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.04, 0.03, 0.3, 8),
+        new THREE.MeshPhongMaterial({ color: 0x1a0a00 })
+    );
+    wickMesh.position.set(OX, OY - 0.05, OZ);
+    scene.add(wickMesh);
+
+    window._flame={ particles, data, positions:pos, sizes:siz, colors:col,
+                    glow:glowSprite, ox:OX, oy:OY, oz:OZ };
+}
+
+
+/* ═══════════════════════════════════════════════════
+   FLEURS (billboard PNG au dessus du vase)
+   ═══════════════════════════════════════════════════ */
+function buildFlowers() {
+    var flowerTex = texLoader.load('textures/flowers.png');
+    var flowerMat = new THREE.MeshBasicMaterial({
+        map: flowerTex,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+    });
+    var flowerMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 4.5), flowerMat);
+    flowerMesh.position.set(-0.5, 4.1, -2.2);
+    flowerMesh.rotation.y = 0.15;
+    scene.add(flowerMesh);
+
+    /* Petite fleur bleue en bas à gauche */
+    var blueTex = texLoader.load('textures/flower.png');
+    var blueMat = new THREE.MeshBasicMaterial({
+        map: blueTex,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+    });
+    var blueMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), blueMat);
+    blueMesh.position.set(-2.6, 0.4, 2.5);
+    blueMesh.rotation.y = 0.3;
+    scene.add(blueMesh);
+}
+/* ═══════════════════════════════════════════════════
+   BULLE DE SAVON
+   ═══════════════════════════════════════════════════ */
+function buildBubble() {
+    var BX=0, BY=8, BZ=3.5, BR=1.0;
+
+    var bubbleMat=new THREE.MeshPhysicalMaterial({
+        color:0xffffff, metalness:0.1, roughness:0.0,
+        transmission:0.95, thickness:0.03,
+        transparent:true, opacity:0.22,
+        side:THREE.DoubleSide,
+        envMap:bubbleCubeRenderTarget.texture,
+        envMapIntensity:1.5,
+        iridescence:1.0, iridescenceIOR:1.45,
+        iridescenceThicknessRange:[80,500],
+        reflectivity:0.9, ior:1.4,
+        clearcoat:1.0, clearcoatRoughness:0.0,
+    });
+
+    var bubbleMesh=new THREE.Mesh(new THREE.SphereGeometry(BR,48,48), bubbleMat);
+    bubbleMesh.position.set(BX,BY,BZ);
+    scene.add(bubbleMesh);
+
+    function makeSpot(ox,oy,oz,scale) {
+        var sc=document.createElement('canvas'); sc.width=sc.height=64;
+        var sctx=sc.getContext('2d');
+        var sg=sctx.createRadialGradient(32,32,0,32,32,28);
+        sg.addColorStop(0,'rgba(255,255,255,0.95)'); sg.addColorStop(0.35,'rgba(255,255,255,0.5)');
+        sg.addColorStop(0.7,'rgba(220,235,255,0.15)'); sg.addColorStop(1,'rgba(255,255,255,0)');
+        sctx.fillStyle=sg; sctx.save(); sctx.translate(32,32); sctx.rotate(Math.PI/4);
+        sctx.fillRect(-20,-20,40,40); sctx.restore();
+        var sp=new THREE.Sprite(new THREE.SpriteMaterial({
+            map:new THREE.CanvasTexture(sc), transparent:true, opacity:0.92,
+            depthWrite:false, blending:THREE.AdditiveBlending
+        }));
+        sp.scale.set(scale,scale,1);
+        sp.position.set(BX+ox, BY+oy, BZ+oz);
+        scene.add(sp); return sp;
+    }
+
+    var spot1=makeSpot(-0.45,0.55,BR*0.95,0.55);
+    var spot2=makeSpot( 0.15,0.65,BR*0.9, 0.28);
+
+    window._bubble={ mesh:bubbleMesh, mat:bubbleMat, spot1, spot2, x:BX, y:BY, z:BZ, r:BR };
+}
+
+/* ═══════════════════════════════════════════════════
+   MODÈLES GLB
+   ═══════════════════════════════════════════════════ */
+function buildModels() {
+    var loader=new GLTFLoader();
+
+    /* Crâne — scale natif 0.01, on remonte à 100 pour avoir ~1 unité */
+    loader.load('crane.glb', function(gltf) {
+        var model=gltf.scene;
+        model.scale.set(10,10,10);
+        model.position.set(-2.0, 1.65, 0.2);
+        model.rotation.y = -0.4;
+        model.traverse(function(child) {
+            if (child.isMesh) {
+                child.castShadow=true;
+                child.receiveShadow=true;
+            }
+        });
+        scene.add(model);
+    }, undefined, function(err){ console.error('crane.glb :', err); });
+
+    /* Fond / arche de pierre */
+    loader.load('fond.glb', function(gltf) {
+        var model = gltf.scene;
+        model.scale.set(5, 2, 2);
+        model.position.set(0, 3.4, 2.3);
+        model.rotation.set(0, -Math.PI/2, 0);
+        model.traverse(function(child) {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+                child.material = new THREE.MeshPhongMaterial({
+                    color: 0x8a8a7a,
+                    shininess: 5,
+                });
+            }
+        });
+        scene.add(model);
+    }, undefined, function(err){ console.error('fond.glb :', err); });
+
+    /* Vase avec fleurs */
+    loader.load('vase.glb', function(gltf) {
+        var model = gltf.scene;
+        model.scale.set(0.8, 0.8, 0.8);
+        model.position.set(-0.5, 0.08, -2.5);
+        model.rotation.set(0, 0.3, 0);
+        model.traverse(function(child) {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
+        });
+        scene.add(model);
+    }, undefined, function(err){ console.error('vase.glb :', err); });
+
+    /* Pipe */
+    loader.load('pipe.glb', function(gltf) {
+        var model = gltf.scene;
+        model.scale.set(0.3, 0.3, 0.3);
+        model.position.set(2.9, 0.45, 2.1);
+        model.rotation.set(1.6, 0.04, -0.45);
+        model.traverse(function(child) {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
+        });
+        scene.add(model);
+    }, undefined, function(err){ console.error('pipe.glb :', err); });
+
+    /* truc_chelou = lampe à huile, positionnée sous la flamme */
+    loader.load('truc_chelou.glb', function(gltf) {
+        var model=gltf.scene;
+        model.scale.set(1.85, 1.85, 1.85);
+        model.position.set(1.5, 0.55, -1.6);
+        model.rotation.set(0, -Math.PI/2 - 0.7 + 1.571, 0);
+        model.traverse(function(child) {
+            if (child.isMesh) {
+                child.castShadow=true;
+                child.receiveShadow=true;
+                /* Éclaircir le matériau — couleur laiton doré */
+                child.material = new THREE.MeshPhongMaterial({
+                    color: 0x8B6914,
+                    shininess: 90,
+                    specular: new THREE.Color(0xaaaa44),
+                });
+            }
+        });
+        scene.add(model);
+        window._trucChelou=model;
+    }, undefined, function(err){ console.error('truc_chelou.glb :', err); });
+}
+
+/* ═══════════════════════════════════════════════════
+   GUI
+   ═══════════════════════════════════════════════════ */
+function buildGUI() {
+    var gui=new GUI({ title:'Vanitas — contrôles' });
+
+    gui.add(guiParams,'flameSpeed',0.1,3.0,0.1).name('Vitesse flamme');
+
+    gui.add(guiParams,'flameVisible').name('Flamme visible').onChange(function(v) {
+        if (window._flame) {
+            window._flame.particles.visible=v;
+            window._flame.glow.visible=v;
+            window._pointFire.visible=v;
+        }
+    });
+
+    gui.add(guiParams,'bubbleVisible').name('Bulle visible').onChange(function(v) {
+        if (window._bubble) {
+            window._bubble.mesh.visible=v;
+            window._bubble.spot1.visible=v;
+            window._bubble.spot2.visible=v;
+        }
+    });
+
+    gui.add(guiParams,'ambientLight',0.0,1.0,0.05).name('Lumière ambiante').onChange(function(v) {
+        if (window._ambient) window._ambient.intensity=v;
+    });
+}
+
+/* ═══════════════════════════════════════════════════
+   FILL SCENE
+   ═══════════════════════════════════════════════════ */
+function fillScene() {
+    buildLights();
+    buildFloor();
+    buildFlame();
+    buildFlowers();
+    buildBubble();
+    buildModels();
+}
+
+/* ═══════════════════════════════════════════════════
+   ANIMATE / RENDER
+   ═══════════════════════════════════════════════════ */
 function animate() {
     window.requestAnimationFrame(animate);
     render();
 }
 
 function render() {
-    var delta = clock.getDelta();
-    var t     = clock.elapsedTime;
+    var delta=clock.getDelta();
+    var t=clock.elapsedTime;
 
     cameraControls.update(delta);
 
-    
+    /* Flamme */
     if (window._flame) {
-        var f  = window._flame;
-        var fd = f.data;
-        var fp = f.positions;
-        var fs = f.sizes;
-        var fc = f.colors;
+        var f=window._flame, fd=f.data, fp=f.positions, fs=f.sizes, fc=f.colors;
+        var OX=f.ox, OY=f.oy, OZ=f.oz;
 
-        for (var i = 0; i < fd.length; i++) {
-            var p = fd[i];
-            p.life += delta / p.maxLife;
+        for (var i=0; i<fd.length; i++) {
+            var p=fd[i];
+            p.life+=(delta/p.maxLife)*guiParams.flameSpeed;
 
-            if (p.life >= 1.0) {
-                p.life    = 0;
-                p.maxLife = 0.35 + Math.random() * 0.55;
-                p.x = (Math.random() - 0.5) * 0.14;
-                p.y = -0.62;
-                p.z = (Math.random() - 0.5) * 0.14;
-                p.vx = (Math.random() - 0.5) * 0.013;
-                p.vy = 0.022 + Math.random() * 0.028;
-                p.vz = (Math.random() - 0.5) * 0.013;
+            if (p.life>=1.0) {
+                p.life=0; p.maxLife=0.35+Math.random()*0.55;
+                p.x=(Math.random()-0.5)*0.12; p.y=OY; p.z=OZ+(Math.random()-0.5)*0.12;
+                p.vx=(Math.random()-0.5)*0.013; p.vy=0.022+Math.random()*0.028; p.vz=(Math.random()-0.5)*0.013;
             }
 
-            p.vx += (Math.random() - 0.5) * 0.003;
-            p.vz += (Math.random() - 0.5) * 0.003;
-            p.vx *= 0.95;
-            p.vz *= 0.95;
+            p.vx+=(Math.random()-0.5)*0.003; p.vz+=(Math.random()-0.5)*0.003;
+            p.vx*=0.95; p.vz*=0.95; p.vy*=0.998;
+            p.x+=p.vx*guiParams.flameSpeed;
+            p.y+=p.vy*guiParams.flameSpeed;
+            p.z+=p.vz*guiParams.flameSpeed;
 
-    
-            p.vy *= 0.998;
-            p.x += p.vx;
-            p.y += p.vy;
-            p.z += p.vz;
+            fp[i*3]=OX+p.x; fp[i*3+1]=p.y; fp[i*3+2]=p.z;
 
-            fp[i * 3]     = p.x - 14;
-            fp[i * 3 + 1] = p.y;
-            fp[i * 3 + 2] = p.z;
+            var lr=p.life;
+            fs[i]=lr<0.25?THREE.MathUtils.lerp(4,26,lr/0.25):THREE.MathUtils.lerp(26,1,(lr-0.25)/0.75);
 
-
-            var lr = p.life;
-            fs[i] = lr < 0.25
-                ? THREE.MathUtils.lerp(4,  26, lr / 0.25)
-                : THREE.MathUtils.lerp(26,  1, (lr - 0.25) / 0.75);
-
-            if (lr < 0.2) {
-                // Cœur : blanc chaud
-                fc[i * 3]     = 1.0;
-                fc[i * 3 + 1] = THREE.MathUtils.lerp(1.0, 0.65, lr / 0.2);
-                fc[i * 3 + 2] = THREE.MathUtils.lerp(0.7, 0.05, lr / 0.2);
-            } else if (lr < 0.6) {
-                // Milieu : orange vif
-                fc[i * 3]     = 1.0;
-                fc[i * 3 + 1] = THREE.MathUtils.lerp(0.65, 0.25, (lr - 0.2) / 0.4);
-                fc[i * 3 + 2] = 0.02;
+            if (lr<0.2){
+                fc[i*3]=1; fc[i*3+1]=THREE.MathUtils.lerp(1,0.65,lr/0.2); fc[i*3+2]=THREE.MathUtils.lerp(0.7,0.05,lr/0.2);
+            } else if (lr<0.6){
+                fc[i*3]=1; fc[i*3+1]=THREE.MathUtils.lerp(0.65,0.25,(lr-0.2)/0.4); fc[i*3+2]=0.02;
             } else {
-                // Sommet : rouge sombre → quasi invisible
-                fc[i * 3]     = THREE.MathUtils.lerp(1.0, 0.3, (lr - 0.6) / 0.4);
-                fc[i * 3 + 1] = THREE.MathUtils.lerp(0.25, 0.02, (lr - 0.6) / 0.4);
-                fc[i * 3 + 2] = 0.0;
+                fc[i*3]=THREE.MathUtils.lerp(1,0.3,(lr-0.6)/0.4); fc[i*3+1]=THREE.MathUtils.lerp(0.25,0.02,(lr-0.6)/0.4); fc[i*3+2]=0;
             }
         }
 
-        f.particles.geometry.attributes.position.needsUpdate = true;
-        f.particles.geometry.attributes.size.needsUpdate     = true;
-        f.particles.geometry.attributes.color.needsUpdate    = true;
+        f.particles.geometry.attributes.position.needsUpdate=true;
+        f.particles.geometry.attributes.size.needsUpdate=true;
+        f.particles.geometry.attributes.color.needsUpdate=true;
 
-        f.pointFire.intensity =
-            1.7
-            + Math.sin(t * 13.7) * 0.28
-            + Math.sin(t *  8.1) * 0.16
-            + Math.sin(t *  3.3) * 0.08;
+        window._pointFire.intensity=
+            1.7+Math.sin(t*13.7)*0.28+Math.sin(t*8.1)*0.16+Math.sin(t*3.3)*0.08;
+        f.glow.material.opacity=
+            0.7+Math.sin(t*9.4)*0.12+Math.sin(t*5.1)*0.06;
+    }
 
-        // Légère oscillation du halo
-        f.glow.material.opacity =
-            0.7 + Math.sin(t * 9.4) * 0.12 + Math.sin(t * 5.1) * 0.06;
+    /* Bulle */
+    if (window._bubble) {
+        var b=window._bubble;
+        var fy=Math.sin(t*0.4)*0.08, fx=Math.sin(t*0.27)*0.04;
+        b.mesh.position.y=b.y+fy; b.mesh.position.x=b.x+fx;
+        b.spot1.position.x=b.x+fx-0.45; b.spot1.position.y=b.y+fy+0.55;
+        b.spot2.position.x=b.x+fx+0.15; b.spot2.position.y=b.y+fy+0.65;
+
+        bubbleFrameCount++;
+        if (bubbleFrameCount%3===0) {
+            bubbleCubeCamera.position.copy(b.mesh.position);
+            bubbleCubeCamera.update(renderer, reflectionScene);
+            b.mat.envMap=bubbleCubeRenderTarget.texture;
+            b.mat.needsUpdate=true;
+        }
     }
 
     renderer.render(scene, camera);
@@ -302,6 +529,5 @@ function render() {
 
 init();
 fillScene();
+buildGUI();
 animate();
-
-
