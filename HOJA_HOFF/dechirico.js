@@ -138,6 +138,10 @@ function drawStatue() {
     object.receiveShadow = true;
     object.castShadow = true;
     window.scene.add(object);
+
+    // Référence pour le GUI (déplacements X/Y/Z)
+    window._statueMesh = object;
+
     console.log("✅ Statue chargée avec Phong + normalMap!");
   });
 }
@@ -973,7 +977,7 @@ function init() {
 
   window.scene.fog = new THREE.Fog(0xaaaaaa, 100, 1200);
   const gui = new GUI();
-  const lightFolder = gui.addFolder('Éclairage De Chirico');
+  const lightFolder = gui.addFolder('Éclairage');
   
   lightFolder.add(dirLight.position, 'x', -500, 500).name('Position X (Soleil)');
   lightFolder.add(dirLight.position, 'y', 10, 300).name('Hauteur (Ombres)');
@@ -987,7 +991,17 @@ function init() {
   fogFolder.add(window.scene.fog, 'far', 300, 4000).name('Fin (Far)');
   fogFolder.open();
 
+  // GUI : déplacer la statue sur les axes X et Z
+  const statueFolder = gui.addFolder('Statue (X/Z)');
+  const statueParams = { x: 20, z: 100 };
+  statueFolder.add(statueParams, 'x', -200, 200, 0.1).name('Position X');
+  statueFolder.add(statueParams, 'z', -200, 400, 0.1).name('Position Z');
+  statueFolder.open();
+
+  window._statueParams = statueParams;
+
   renderer = new THREE.WebGLRenderer({ antialias: true });
+
   renderer.setSize(canvasWidth, canvasHeight);
   
   renderer.shadowMap.enabled = true;
@@ -1011,6 +1025,13 @@ function animate() {
 
 function render() {
   cameraControls.update(clock.getDelta());
+
+  // GUI : déplacer la statue sur les axes X et Z
+  if (window._statueParams && window._statueMesh) {
+    window._statueMesh.position.x = window._statueParams.x;
+    window._statueMesh.position.z = window._statueParams.z;
+  }
+
 
   // Le miroir est géré automatiquement par THREE.Reflector (onBeforeRender)
   const time = Date.now() * 0.002;
