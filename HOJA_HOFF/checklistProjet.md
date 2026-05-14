@@ -13,7 +13,7 @@
 - [X] Texture classique
 - [X] Texture avec transparence
 - [X] Sprites
-- [ ] Environment map
+- [X] Environment map
 - [X] Skybox
 - [X] specular maps
 - [X] normal maps
