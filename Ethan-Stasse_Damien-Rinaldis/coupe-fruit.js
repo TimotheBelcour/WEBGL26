@@ -293,85 +293,7 @@ function drawfloor(){
     window.scene.add(floor);
 }
 
-function drawNoix(){
-    var Textureloader = new THREE.TextureLoader();
-    var NoixMaterial = new THREE.MeshPhongMaterial({
-        normalMap: Textureloader.load('./assets/normal_walnut.png'),
-        map: Textureloader.load('./assets/walnut.jpg'),
-        flatShading: false
-    });
-    var NoixGeom = new THREE.SphereGeometry( 5, 32, 32 );
-    NoixGeom.computeVertexNormals();
-    [
-        { pos: [ 95, 233, 620], rot: [0.0,  0.3, -0.5] },
-        { pos: [115, 233, 605], rot: [0.2,  0.9, -0.3] },
-        { pos: [ 80, 233, 605], rot: [0.0, -0.4, -0.6] },
-        { pos: [100, 233, 588], rot: [0.1,  1.2,  0.2] },
-    ].forEach(({ pos, rot }) => {
-        var noix = new THREE.Mesh(NoixGeom, NoixMaterial);
-        noix.scale.set(2.6, 2.3, 2.1);
-        noix.position.set(...pos);
-        noix.rotation.set(...rot);
-        noix.castShadow = true;
-        noix.receiveShadow = true;
-        noixtableGroup.add(noix);
-    });
-}
 
-function drawRaisin(){
-    var Textureloader = new THREE.TextureLoader();
-    var RaisinMaterial = new THREE.MeshPhongMaterial({
-        map: Textureloader.load('./assets/peau_fruit.jpg'),
-        flatShading: false, color: 0xb87868, shininess: 40, specular: 0xffddcc
-    });
-    var RaisinGeom = new THREE.SphereGeometry( 4, 24, 24 );
-    RaisinGeom.computeVertexNormals();
-    [
-        [158, 228, 555], [172, 228, 563], [165, 228, 575],
-        [157, 228, 583], [172, 228, 581], [163, 228, 593],
-    ].forEach(pos => {
-        var r = new THREE.Mesh(RaisinGeom, RaisinMaterial);
-        r.scale.set(2.0, 1.8, 1.8);
-        r.position.set(...pos);
-        r.castShadow = true; r.receiveShadow = true;
-        troisraisinGroup.add(r);
-    });
-    var rs = new THREE.Mesh(RaisinGeom, RaisinMaterial);
-    rs.scale.set(2.0, 1.8, 1.8);
-    rs.position.set(-35, 228, 605);
-    rs.castShadow = true; rs.receiveShadow = true;
-    raisinGroup.add(rs);
-}
-
-function drawTige() {
-    var material = new THREE.MeshPhongMaterial({ color: 0x4a3010, shininess: 8, side: THREE.DoubleSide });
-    [
-        { group: troisraisinGroup, pts: [[163,228,593],[162,232,580],[160,238,568],[158,244,555]], r: 1.0 },
-        { group: raisinGroup, pts: [[-35,228,605],[-42,235,600],[-50,242,596]], r: 0.9 },
-    ].forEach(({ group, pts, r }) => {
-        var curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-        var tige = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, r, 8, false), material);
-        tige.frustumCulled = false;
-        tige.castShadow = true;
-        group.add(tige);
-    });
-}
-
-function drawPomme() {
-    var Textureloader = new THREE.TextureLoader();
-    var PommeMat = new THREE.MeshPhongMaterial({
-        map: Textureloader.load('./assets/peau_fruit.jpg'),
-        color: 0x6aaa30, shininess: 25, emissive: 0x0a1a05, specular: 0x88bb55
-    });
-    var PommeGeom = new THREE.SphereGeometry( 5, 32, 32 );
-    PommeGeom.computeVertexNormals();
-    var pomme = new THREE.Mesh(PommeGeom, PommeMat);
-    pomme.scale.set(4.4, 4.2, 4.3);
-    pomme.position.set(100, 242, 560);
-    pomme.castShadow = true;
-    pomme.receiveShadow = true;
-    pommetableGroup.add(pomme);
-}
 
 function drawMirror(){
     const mirror = new Reflector(new THREE.PlaneGeometry(400, 500), {
@@ -438,10 +360,33 @@ function drawVase() {
 }
 
 function initPaintFilter() {
+    const container = document.getElementById('webGL');
+
     paintCanvas = document.createElement('canvas');
-    paintCanvas.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;display:none;';
-    document.getElementById('webGL').appendChild(paintCanvas);
+    paintCanvas.style.position = 'absolute';
+    paintCanvas.style.top = '0';
+    paintCanvas.style.left = '0';
+    paintCanvas.style.width = '100%';
+    paintCanvas.style.height = '100%';
+    paintCanvas.style.pointerEvents = 'none';
+    paintCanvas.style.zIndex = '10';
+    paintCanvas.style.display = 'none'; // caché par défaut, activé par la checkbox GUI
+
+    container.appendChild(paintCanvas);
     paintCtx = paintCanvas.getContext('2d');
+
+    function resize() {
+        const rect = container.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+
+        paintCanvas.width = rect.width * dpr;
+        paintCanvas.height = rect.height * dpr;
+
+        paintCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
 }
 
 function applyPaintFilter() {
@@ -449,18 +394,23 @@ function applyPaintFilter() {
     var container = document.getElementById('webGL');
     var w = container.clientWidth;
     var h = container.clientHeight;
+
     paintCanvas.width  = w;
     paintCanvas.height = h;
+
     paintCtx.clearRect(0, 0, w, h);
+
     paintCtx.globalAlpha = 0.18;
     paintCtx.fillStyle = '#c8a870';
     paintCtx.fillRect(0, 0, w, h);
+
     paintCtx.globalAlpha = 0.12;
     var grainColors = ['#c8b48a','#b09068','#d4c090','#a08858','#e0cc96','#887050'];
     for (var i = 0; i < 25000; i++) {
         paintCtx.fillStyle = grainColors[i % grainColors.length];
         paintCtx.fillRect(Math.random()*w, Math.random()*h, Math.random()*2.2, Math.random()*2.2);
     }
+
     var brushColors = ['#9a7a50','#b09060','#7a5830','#c0a070','#605028','#a08858'];
     paintCtx.globalAlpha = 0.09;
     for (var i = 0; i < 3000; i++) {
@@ -475,6 +425,7 @@ function applyPaintFilter() {
         paintCtx.lineTo(x+Math.cos(ang)*len, y+Math.sin(ang)*len);
         paintCtx.stroke();
     }
+
     paintCtx.globalAlpha = 0.06;
     paintCtx.strokeStyle = '#3a2810';
     for (var k = 0; k < 80; k++) {
@@ -484,9 +435,15 @@ function applyPaintFilter() {
         paintCtx.lineWidth = 0.4+Math.random()*0.6;
         paintCtx.beginPath();
         paintCtx.moveTo(x, y);
-        paintCtx.quadraticCurveTo(x+Math.cos(ang2+0.5)*len2*0.5, y+Math.sin(ang2+0.5)*len2*0.5, x+Math.cos(ang2)*len2, y+Math.sin(ang2)*len2);
+        paintCtx.quadraticCurveTo(
+            x+Math.cos(ang2+0.5)*len2*0.5,
+            y+Math.sin(ang2+0.5)*len2*0.5,
+            x+Math.cos(ang2)*len2,
+            y+Math.sin(ang2)*len2
+        );
         paintCtx.stroke();
     }
+
     var vig = paintCtx.createRadialGradient(w*0.5, h*0.48, h*0.18, w*0.5, h*0.5, h*0.85);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
     vig.addColorStop(0.55,'rgba(15,8,2,0.10)');
@@ -502,6 +459,8 @@ function disablePaintFilter() {
     paintCanvas.style.display = 'none';
 }
 
+
+
 function init() {
     var canvasRatio = 846 / 494;
     renderer = new THREE.WebGLRenderer( { antialias: true } );
@@ -515,7 +474,12 @@ function init() {
     cameraControls = new OrbitControls(camera, renderer.domElement);
     cameraControls.target.set(250, 350, 500);
     camera.position.set(200, 390, 1150);
-    cameraControls.enablePan = true;
+    // Caméra lockée par défaut (mode tableau)
+    cameraControls.enablePan = false;
+    cameraControls.minAzimuthAngle = -0.2;
+    cameraControls.maxAzimuthAngle =  0.2;
+    cameraControls.minPolarAngle   = Math.PI / 4;
+    cameraControls.maxPolarAngle   = Math.PI / 2.3;
     cameraControls.minDistance = 200;
     cameraControls.maxDistance = 4000;
     cameraControls.update();
@@ -601,13 +565,17 @@ function updateLight() {
 }
 
 function setupGui() {
-    var defLight = { intensiteLumiere: 2.13, azimuth: 46, altitude: 68 };
-    var gui, ctrlI, ctrlAz, ctrlAl;
+    var defLight = { intensiteLumiere: 1.84, azimuth: 32, altitude: 20 };
+    var defCam   = { azimuth: 0, altitude: 20 };
+    var gui, ctrlI, ctrlAz, ctrlAl, ctrlCamAz, ctrlCamAl;
 
 effectController = {
     intensiteLumiere: defLight.intensiteLumiere,
     azimuth:   defLight.azimuth,
     altitude:  defLight.altitude,
+
+    camAzimuth:  defCam.azimuth,
+    camAltitude: defCam.altitude,
 
     ombres: true,
 
@@ -622,6 +590,54 @@ effectController = {
     resetCamera: function() {
         cameraControls.target.set(250, 350, 500);
         camera.position.set(200, 390, 1150);
+        effectController.camAzimuth  = defCam.azimuth;
+        effectController.camAltitude = defCam.altitude;
+        if (ctrlCamAz) ctrlCamAz.updateDisplay();
+        if (ctrlCamAl) ctrlCamAl.updateDisplay();
+        cameraControls.update();
+    },
+
+    mirrorView: function() {
+        // 1. Activer caméra libre
+        effectController.cameraLibre = true;
+        if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
+        cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
+        cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
+        cameraControls.enablePan = true;
+
+        // 2. Placer la caméra azimuth 77°, altitude 0°, avec un peu plus de distance
+        effectController.camAzimuth  = 77;
+        effectController.camAltitude = 0;
+        if (ctrlCamAz) ctrlCamAz.updateDisplay();
+        if (ctrlCamAl) ctrlCamAl.updateDisplay();
+        var az   = 77 * Math.PI / 180;
+        var dist = 900; // dezoom par rapport à la distance de base (~950)
+        camera.position.set(
+            cameraControls.target.x + dist * Math.sin(az),
+            cameraControls.target.y,
+            cameraControls.target.z + dist * Math.cos(az)
+        );
+        cameraControls.update();
+    },
+
+    windowView: function() {
+        effectController.cameraLibre = true;
+        if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
+        cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
+        cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
+        cameraControls.enablePan = true;
+
+        effectController.camAzimuth  = -103;
+        effectController.camAltitude = 0;
+        if (ctrlCamAz) ctrlCamAz.updateDisplay();
+        if (ctrlCamAl) ctrlCamAl.updateDisplay();
+        var az   = -103 * Math.PI / 180;
+        var dist = 680;
+        camera.position.set(
+            cameraControls.target.x + dist * Math.sin(az),
+            cameraControls.target.y,
+            cameraControls.target.z + dist * Math.cos(az)
+        );
         cameraControls.update();
     },
 
@@ -649,7 +665,31 @@ effectController = {
 
     var camF = gui.addFolder('Camera');
     camF.add(effectController, 'resetCamera').name('Painting POV');
-    camF.add(effectController, 'cameraLibre').name('Camera libre').onChange(function(val) {
+    camF.add(effectController, 'mirrorView').name('Mirror View');
+    camF.add(effectController, 'windowView').name('Window View');
+    ctrlCamAz = camF.add(effectController, 'camAzimuth', -180, 180).name('Azimuth').onChange(function(v) {
+        var az = v * Math.PI / 180;
+        var al = effectController.camAltitude * Math.PI / 180;
+        var dist = camera.position.distanceTo(cameraControls.target);
+        camera.position.set(
+            cameraControls.target.x + dist * Math.cos(al) * Math.sin(az),
+            cameraControls.target.y + dist * Math.sin(al),
+            cameraControls.target.z + dist * Math.cos(al) * Math.cos(az)
+        );
+        cameraControls.update();
+    });
+    ctrlCamAl = camF.add(effectController, 'camAltitude', -60, 80).name('Altitude').onChange(function(v) {
+        var az = effectController.camAzimuth * Math.PI / 180;
+        var al = v * Math.PI / 180;
+        var dist = camera.position.distanceTo(cameraControls.target);
+        camera.position.set(
+            cameraControls.target.x + dist * Math.cos(al) * Math.sin(az),
+            cameraControls.target.y + dist * Math.sin(al),
+            cameraControls.target.z + dist * Math.cos(al) * Math.cos(az)
+        );
+        cameraControls.update();
+    });
+    var ctrlCamLibre = camF.add(effectController, 'cameraLibre').name('Camera libre').onChange(function(val) {
         if (val) {
             cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
             cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
@@ -674,20 +714,31 @@ effectController = {
     ctrlAl = lumF.add(effectController, 'altitude', -90, 90).name('Altitude').onChange(v => {
         light.position.y = Math.sin(v*Math.PI/180)*1000;
     });
-    lumF.add(effectController, 'ombres').name('Ombres').onChange(v => { light.castShadow = v; });
+    lumF.add(effectController, 'ombres').name('Ombres portées').onChange(v => {
+        light.castShadow = v;
+        renderer.shadowMap.enabled = v;
+    });
     lumF.open();
 
-  var objF = gui.addFolder('Objets');
+    var effetsF = gui.addFolder('Effets');
+    effetsF.add(effectController, 'filtrePeinture').name('Filtre peinture').onChange(function(val) {
+        paintFilterActive = val;
+        if (val) {
+            paintCanvas.style.display = 'block';
+            applyPaintFilter();
+        } else {
+            disablePaintFilter();
+        }
+    });
+    effetsF.open();
 
-objF.add(effectController, 'vaseAndFruitsVisible')
-.name('Vase + Fruits')
-.onChange(v => {
-    if (window.vaseAndFruitsMeshes) {
-        window.vaseAndFruitsMeshes.forEach(m => {
-            m.visible = v;
-        });
-    }
-});
+    var objF = gui.addFolder('Objets');
+
+    objF.add(effectController, 'vaseAndFruitsVisible').name('Vase + Fruits').onChange(v => {
+        if (window.vaseAndFruitsMeshes) {
+            window.vaseAndFruitsMeshes.forEach(m => { m.visible = v; });
+        }
+    });
 
 objF.add(effectController, 'fruitsTableVisible')
 .name('Fruits (table)')
