@@ -68,7 +68,7 @@ function drawApple() {
 
 //construire une table pour la poser sur la pomme
 function drawTable() {
-  //base de la table
+  //base de la table (pivot de rotation centré ici)
   tablewidth = 13;
   tableheight = 1;
   tabledepht = 20;
@@ -79,7 +79,7 @@ function drawTable() {
   );
   const materialtablebase = new THREE.MeshPhongMaterial({ color: 0x784700 });
   const tablebase = new THREE.Mesh(geotablebase, materialtablebase);
-  scene.add(tablebase);
+  tablebase.position.set(0, 0, 0); // Positionner la planche au centre (pivot)
 
   //pied de la table
   footwidht = 1;
@@ -90,19 +90,15 @@ function drawTable() {
 
   const foot1 = new THREE.Mesh(geotablefoot, materialtablefoot);
   foot1.position.set(tablewidth / 2 - 1, -footheight / 2, tabledepht / 2 - 1);
-  scene.add(foot1);
 
   const foot2 = new THREE.Mesh(geotablefoot, materialtablefoot);
   foot2.position.set(tablewidth / 2 - 1, -footheight / 2, -tabledepht / 2 + 1);
-  scene.add(foot2);
 
   const foot3 = new THREE.Mesh(geotablefoot, materialtablefoot);
   foot3.position.set(-tablewidth / 2 + 1, -footheight / 2, -tabledepht / 2 + 1);
-  scene.add(foot3);
 
   const foot4 = new THREE.Mesh(geotablefoot, materialtablefoot);
   foot4.position.set(-tablewidth / 2 + 1, -footheight / 2, tabledepht / 2 - 1);
-  scene.add(foot4);
 
   const loader = new OBJLoader();
 
@@ -131,10 +127,20 @@ function drawTable() {
 
   scene.add(table);
 
-  
+  // MIRROR REFLECTOR
+  const mirrorGeometry = new THREE.PlaneGeometry(30, 30);
+  const mirror = new Reflector(mirrorGeometry, {
+    clipBias: 0.003,
+    textureWidth: window.innerWidth * window.devicePixelRatio,
+    textureHeight: window.innerHeight * window.devicePixelRatio,
+    color: 0x889999,
+  });
+  mirror.position.y = -15;
+  mirror.rotation.x = -Math.PI / 2.2;
+  window.scene.add(mirror);
 
   //position, scale et rotation
-  table.position.set(0, 25, 3);
+  table.position.set(0, 25, 5);
   table.rotation.y = (100 * Math.PI) / 180;
   table.rotation.z = (13 * Math.PI) / 180;
   table.traverse(function (child) {
@@ -201,8 +207,11 @@ function fillScene() {
   light.shadow.camera.far = 5000; // dimension far du Z-buffer
   light.shadow.camera.fov = 120; // augmenter le champ de vue du shadow camera
   //Create a helper for the shadow camera (optional)
-  var helper = new THREE.CameraHelper(light.shadow.camera);
-  scene.add(helper);
+  // var helper = new THREE.CameraHelper(light.shadow.camera);
+  // scene.add(helper);
+
+  // FOG
+  window.scene.fog = new THREE.Fog(0x1a1a1a, 2000, 4000);
 
   // Skybox dans assets/skybox/ avec les 6 faces du cube
   var cubeLoader = new THREE.CubeTextureLoader().setPath("assets/skybox/");
@@ -228,15 +237,15 @@ function fillScene() {
 
 function init() {
   var canvasWidth = 846;
-  var canvasHeight = 494;
+  var canvasHeight = 600;
   var canvasRatio = canvasWidth / canvasHeight;
 
   // RENDERER
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.gammaInput = true;
   renderer.gammaOutput = true;
   renderer.setSize(canvasWidth, canvasHeight);
-  renderer.setClearColor(0xffffff, 1);
+  renderer.setClearColor(0x1a1a1a, 1);
 
   // CAMERA
   camera = new THREE.PerspectiveCamera(45, canvasRatio, 1, 4000);
