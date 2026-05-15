@@ -1,8 +1,5 @@
 "use strict";
-////////////////////////////////////////////////////////////////////////////////
-/*global THREE, window, document, $*/
 import * as THREE from 'three';
-
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -40,7 +37,6 @@ var TABLE_TOP = 220;
 
 function fillScene() {
     window.scene.fog = new THREE.Fog(0xf0e8d8, 2000, 5000);
-
     window.scene.add( new THREE.AmbientLight( 0xfff5e0, 0.35 ) );
 
     light = new THREE.DirectionalLight( 0xfff8e8, 2.13 );
@@ -63,7 +59,6 @@ function fillScene() {
     fillLight.position.set( -800, 400, 500 );
     window.scene.add( fillLight );
 
-    // Reflet soleil sur mur du fond
     var sunReflect = new THREE.PointLight( 0xffcc66, 1.5, 1200 );
     sunReflect.position.set( 900, 450, 180 );
     window.scene.add( sunReflect );
@@ -88,7 +83,7 @@ function fillScene() {
     drawfloor();
     drawMirror();
     drawDustWindow();
-    drawCanvas(); 
+    drawCanvas();
     drawVase();
     drawKitzune();
     drawSprites();
@@ -143,7 +138,7 @@ function drawTable() {
     });
 }
 
-function drawWall(){
+function drawWall() {
     var Textureloader = new THREE.TextureLoader();
 
     var normCanvas = document.createElement('canvas');
@@ -165,7 +160,6 @@ function drawWall(){
     wallNormalTex.wrapT = THREE.RepeatWrapping;
     wallNormalTex.repeat.set(4, 4);
 
-    // Mur du fond : shininess élevé + specular chaud pour le reflet soleil
     var matWallBack = new THREE.MeshPhongMaterial({
         map: Textureloader.load('./assets/Wall.png'),
         normalMap: wallNormalTex,
@@ -182,49 +176,41 @@ function drawWall(){
     });
 
     var matWindow = new THREE.MeshPhongMaterial({ color: 0x88ccff, transparent: true, opacity: 0.25, shininess: 120, specular: 0xffffff, reflectivity: 0.8 });
-    var matFrame = new THREE.MeshPhongMaterial({ color: 0xffffff });
+    var matFrame  = new THREE.MeshPhongMaterial({ color: 0xffffff });
 
-    // Mur du fond — matériau brillant pour reflet soleil
     var wallBack = new THREE.Mesh(new THREE.BoxGeometry(1800, 1200, 50), matWallBack);
     wallBack.position.set(400, 450, 150);
-    wallBack.castShadow = true;
-    wallBack.receiveShadow = true;
+    wallBack.castShadow = true; wallBack.receiveShadow = true;
     window.scene.add(wallBack);
 
     var wallLeft = new THREE.Mesh(new THREE.BoxGeometry(50, 1200, 1500), matWall);
     wallLeft.position.set(-500, 450, 900);
-    wallLeft.castShadow = true;
-    wallLeft.receiveShadow = true;
+    wallLeft.castShadow = true; wallLeft.receiveShadow = true;
     window.scene.add(wallLeft);
 
     var wallRightBot = new THREE.Mesh(new THREE.BoxGeometry(50, 360, 1500), matWall);
     wallRightBot.position.set(1300, 22, 900);
-    wallRightBot.castShadow = true;
-    wallRightBot.receiveShadow = true;
+    wallRightBot.castShadow = true; wallRightBot.receiveShadow = true;
     window.scene.add(wallRightBot);
 
     var wallRightTop = new THREE.Mesh(new THREE.BoxGeometry(50, 250, 1500), matWall);
     wallRightTop.position.set(1300, 925, 900);
-    wallRightTop.castShadow = true;
-    wallRightTop.receiveShadow = true;
+    wallRightTop.castShadow = true; wallRightTop.receiveShadow = true;
     window.scene.add(wallRightTop);
 
     var wallRightL = new THREE.Mesh(new THREE.BoxGeometry(50, 600, 400), matWall);
     wallRightL.position.set(1300, 500, 350);
-    wallRightL.castShadow = true;
-    wallRightL.receiveShadow = true;
+    wallRightL.castShadow = true; wallRightL.receiveShadow = true;
     window.scene.add(wallRightL);
 
     var wallRightR = new THREE.Mesh(new THREE.BoxGeometry(50, 600, 300), matWall);
     wallRightR.position.set(1300, 500, 1500);
-    wallRightR.castShadow = true;
-    wallRightR.receiveShadow = true;
+    wallRightR.castShadow = true; wallRightR.receiveShadow = true;
     window.scene.add(wallRightR);
 
     var glass = new THREE.Mesh(new THREE.BoxGeometry(10, 600, 800), matWindow);
     glass.position.set(1295, 500, 950);
-    glass.castShadow = true;
-    glass.receiveShadow = true;
+    glass.castShadow = true; glass.receiveShadow = true;
     window.scene.add(glass);
 
     var frameTop = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 820), matFrame);
@@ -248,7 +234,7 @@ function drawWall(){
     window.scene.add(frameRight);
 }
 
-function drawfloor(){
+function drawfloor() {
     var canvas = document.createElement('canvas');
     canvas.width = 512; canvas.height = 512;
     var ctx = canvas.getContext('2d');
@@ -296,9 +282,7 @@ function drawfloor(){
     window.scene.add(floor);
 }
 
-
-
-function drawMirror(){
+function drawMirror() {
     const mirror = new Reflector(new THREE.PlaneGeometry(400, 500), {
         clipBias: 0.003,
         textureWidth:  window.innerWidth  * window.devicePixelRatio,
@@ -355,9 +339,7 @@ function drawVase() {
             window.scene.add(model);
             tazzaGroup = model;
         },
-        function(xhr) {
-            if (xhr.total) console.log('GLB : ' + Math.round(xhr.loaded/xhr.total*100) + '%');
-        },
+        function(xhr) { if (xhr.total) console.log('GLB : ' + Math.round(xhr.loaded/xhr.total*100) + '%'); },
         function(err) { console.error('Erreur GLB :', err); }
     );
 }
@@ -365,7 +347,6 @@ function drawVase() {
 function drawKitzune() {
     var dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
-
     var loader = new GLTFLoader();
     loader.setDRACOLoader(dracoLoader);
 
@@ -373,46 +354,116 @@ function drawKitzune() {
         './assets/kitzune_-_Copy.glb',
         function(gltf) {
             var model = gltf.scene;
-
-            // Mise à l'échelle : chat ~100 unités de hauteur
             var box3 = new THREE.Box3().setFromObject(model);
             var size = new THREE.Vector3();
             box3.getSize(size);
             var scale = 100 / size.y;
             model.scale.setScalar(scale);
-
-            // Repositionner après scale
             box3.setFromObject(model);
             var center = new THREE.Vector3();
             box3.getCenter(center);
-
-            // Positionné contre le mur du fond (z~175), au sol
-            model.position.x = -center.x + 50;   // centre de la scène en X
-            model.position.y = -130 - box3.min.y;  // posé sur le sol
-            model.position.z = -center.z + 220;    // contre le mur du fond
-
-            // Même rotation que le vase
+            model.position.x = -center.x + 50;
+            model.position.y = -130 - box3.min.y;
+            model.position.z = -center.z + 220;
             model.rotation.y = -Math.PI / 2;
-
             model.traverse(function(child) {
                 if (!child.isMesh) return;
                 child.castShadow    = true;
                 child.receiveShadow = true;
             });
-
             window.scene.add(model);
             window.kitzuneModel = model;
         },
-        function(xhr) {
-            if (xhr.total) console.log('Kitzune : ' + Math.round(xhr.loaded/xhr.total*100) + '%');
-        },
+        function(xhr) { if (xhr.total) console.log('Kitzune : ' + Math.round(xhr.loaded/xhr.total*100) + '%'); },
         function(err) { console.error('Erreur Kitzune GLB :', err); }
     );
 }
 
+function drawCanvas() {
+    var dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+    var loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+
+    loader.load(
+        './assets/canvas.glb',
+        function(gltf) {
+            var model = gltf.scene;
+            var box3 = new THREE.Box3().setFromObject(model);
+            var size = new THREE.Vector3();
+            box3.getSize(size);
+            var scale = 900 / size.y;
+            model.scale.setScalar(scale);
+            box3.setFromObject(model);
+            var center = new THREE.Vector3();
+            box3.getCenter(center);
+            model.position.x = -center.x + 775;
+            model.position.y = -130 - box3.min.y;
+            model.position.z = -center.z + 1550;
+            model.rotation.y = 0;
+            model.traverse(function(child) {
+                if (!child.isMesh) return;
+                child.castShadow    = true;
+                child.receiveShadow = true;
+            });
+            window.scene.add(model);
+            window.canvasModel = model;
+        },
+        function(xhr) { if (xhr.total) console.log('Canvas : ' + Math.round(xhr.loaded/xhr.total*100) + '%'); },
+        function(err) { console.error('Erreur Canvas GLB :', err); }
+    );
+}
+
+function drawDustWindow() {
+    var dustTex = new THREE.TextureLoader().load('./assets/dust.png');
+    var dustMat = new THREE.MeshPhongMaterial({
+        map: dustTex,
+        transparent: true,
+        opacity: 0.25,
+        depthWrite: false,
+        side: THREE.DoubleSide
+    });
+    var dust = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), dustMat);
+    dust.position.set(1288, 500, 950);
+    dust.rotation.y = -Math.PI / 2;
+    scene.add(dust);
+}
+
+function drawSprites() {
+    var spriteCanvas = document.createElement('canvas');
+    spriteCanvas.width = 32; spriteCanvas.height = 32;
+    var sCtx = spriteCanvas.getContext('2d');
+    var grad = sCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, 'rgba(255, 240, 200, 0.9)');
+    grad.addColorStop(0.4, 'rgba(255, 220, 150, 0.4)');
+    grad.addColorStop(1, 'rgba(255, 200, 100, 0)');
+    sCtx.fillStyle = grad;
+    sCtx.fillRect(0, 0, 32, 32);
+    var spriteTex = new THREE.CanvasTexture(spriteCanvas);
+    var spriteMat = new THREE.SpriteMaterial({
+        map: spriteTex, transparent: true, opacity: 0.6,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    window.dustSprites = [];
+    for (var i = 0; i < 25; i++) {
+        var sprite = new THREE.Sprite(spriteMat.clone());
+        var sx = -400 + Math.random() * 1600;
+        var sy = 100 + Math.random() * 600;
+        var sz = 200 + Math.random() * 1000;
+        sprite.position.set(sx, sy, sz);
+        var sc = 8 + Math.random() * 18;
+        sprite.scale.set(sc, sc, 1);
+        sprite.userData.speed = 0.2 + Math.random() * 0.5;
+        sprite.userData.amp   = 20 + Math.random() * 40;
+        sprite.userData.phase = Math.random() * Math.PI * 2;
+        sprite.userData.baseY = sy;
+        window.scene.add(sprite);
+        window.dustSprites.push(sprite);
+    }
+}
+
 function initPaintFilter() {
     const container = document.getElementById('webGL');
-
     paintCanvas = document.createElement('canvas');
     paintCanvas.style.position = 'absolute';
     paintCanvas.style.top = '0';
@@ -421,21 +472,17 @@ function initPaintFilter() {
     paintCanvas.style.height = '100%';
     paintCanvas.style.pointerEvents = 'none';
     paintCanvas.style.zIndex = '10';
-    paintCanvas.style.display = 'none'; // caché par défaut, activé par la checkbox GUI
-
+    paintCanvas.style.display = 'none';
     container.appendChild(paintCanvas);
     paintCtx = paintCanvas.getContext('2d');
 
     function resize() {
         const rect = container.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
-
         paintCanvas.width = rect.width * dpr;
         paintCanvas.height = rect.height * dpr;
-
         paintCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-
     resize();
     window.addEventListener('resize', resize);
 }
@@ -445,10 +492,8 @@ function applyPaintFilter() {
     var container = document.getElementById('webGL');
     var w = container.clientWidth;
     var h = container.clientHeight;
-
     paintCanvas.width  = w;
     paintCanvas.height = h;
-
     paintCtx.clearRect(0, 0, w, h);
 
     paintCtx.globalAlpha = 0.18;
@@ -510,8 +555,6 @@ function disablePaintFilter() {
     paintCanvas.style.display = 'none';
 }
 
-
-
 function init() {
     var canvasRatio = 846 / 494;
     renderer = new THREE.WebGLRenderer( { antialias: true } );
@@ -525,7 +568,6 @@ function init() {
     cameraControls = new OrbitControls(camera, renderer.domElement);
     cameraControls.target.set(250, 350, 500);
     camera.position.set(200, 390, 1150);
-    // Caméra lockée par défaut (mode tableau)
     cameraControls.enablePan = false;
     cameraControls.minAzimuthAngle = -0.2;
     cameraControls.maxAzimuthAngle =  0.2;
@@ -549,39 +591,6 @@ function addToDOM() {
 function animate() { window.requestAnimationFrame(animate); render(); }
 
 var animClock = 0;
-
-function drawSprites() {
-    var spriteCanvas = document.createElement('canvas');
-    spriteCanvas.width = 32; spriteCanvas.height = 32;
-    var sCtx = spriteCanvas.getContext('2d');
-    var grad = sCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
-    grad.addColorStop(0, 'rgba(255, 240, 200, 0.9)');
-    grad.addColorStop(0.4, 'rgba(255, 220, 150, 0.4)');
-    grad.addColorStop(1, 'rgba(255, 200, 100, 0)');
-    sCtx.fillStyle = grad;
-    sCtx.fillRect(0, 0, 32, 32);
-    var spriteTex = new THREE.CanvasTexture(spriteCanvas);
-    var spriteMat = new THREE.SpriteMaterial({
-        map: spriteTex, transparent: true, opacity: 0.6,
-        blending: THREE.AdditiveBlending, depthWrite: false,
-    });
-    window.dustSprites = [];
-    for (var i = 0; i < 25; i++) {
-        var sprite = new THREE.Sprite(spriteMat.clone());
-        var sx = -400 + Math.random() * 1600;
-        var sy = 100 + Math.random() * 600;
-        var sz = 200 + Math.random() * 1000;
-        sprite.position.set(sx, sy, sz);
-        var sc = 8 + Math.random() * 18;
-        sprite.scale.set(sc, sc, 1);
-        sprite.userData.speed = 0.2 + Math.random() * 0.5;
-        sprite.userData.amp   = 20 + Math.random() * 40;
-        sprite.userData.phase = Math.random() * Math.PI * 2;
-        sprite.userData.baseY = sy;
-        window.scene.add(sprite);
-        window.dustSprites.push(sprite);
-    }
-}
 
 function render() {
     var delta = clock.getDelta();
@@ -620,111 +629,96 @@ function setupGui() {
     var defCam   = { azimuth: 0, altitude: 20 };
     var gui, ctrlI, ctrlAz, ctrlAl, ctrlCamAz, ctrlCamAl;
 
-effectController = {
-    intensiteLumiere: defLight.intensiteLumiere,
-    azimuth:   defLight.azimuth,
-    altitude:  defLight.altitude,
+    effectController = {
+        intensiteLumiere: defLight.intensiteLumiere,
+        azimuth:   defLight.azimuth,
+        altitude:  defLight.altitude,
+        camAzimuth:  defCam.azimuth,
+        camAltitude: defCam.altitude,
+        ombres: true,
+        miroirVisible: true,
+        particulesVisibles: true,
+        vaseAndFruitsVisible: true,
+        fruitsTableVisible: true,
+        kitzuneVisible: true,
+        canvasVisible: true,
+        cameraLibre: false,
 
-    camAzimuth:  defCam.azimuth,
-    camAltitude: defCam.altitude,
+        resetCamera: function() {
+            cameraControls.target.set(250, 350, 500);
+            camera.position.set(200, 390, 1150);
+            effectController.camAzimuth  = defCam.azimuth;
+            effectController.camAltitude = defCam.altitude;
+            if (ctrlCamAz) ctrlCamAz.updateDisplay();
+            if (ctrlCamAl) ctrlCamAl.updateDisplay();
+            cameraControls.update();
+        },
 
-    ombres: true,
+        mirrorView: function() {
+            effectController.cameraLibre = true;
+            if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
+            cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
+            cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
+            cameraControls.enablePan = true;
+            effectController.camAzimuth  = 77;
+            effectController.camAltitude = 0;
+            if (ctrlCamAz) ctrlCamAz.updateDisplay();
+            if (ctrlCamAl) ctrlCamAl.updateDisplay();
+            var az   = 77 * Math.PI / 180;
+            var dist = 650;
+            camera.position.set(
+                cameraControls.target.x + dist * Math.sin(az),
+                cameraControls.target.y,
+                cameraControls.target.z + dist * Math.cos(az)
+            );
+            cameraControls.update();
+        },
 
-    miroirVisible: true,
-    particulesVisibles: true,
+        windowView: function() {
+            effectController.cameraLibre = true;
+            if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
+            cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
+            cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
+            cameraControls.enablePan = true;
+            effectController.camAzimuth  = -103;
+            effectController.camAltitude = 0;
+            if (ctrlCamAz) ctrlCamAz.updateDisplay();
+            if (ctrlCamAl) ctrlCamAl.updateDisplay();
+            var az   = -103 * Math.PI / 180;
+            var dist = 650;
+            camera.position.set(
+                cameraControls.target.x + dist * Math.sin(az),
+                cameraControls.target.y,
+                cameraControls.target.z + dist * Math.cos(az)
+            );
+            cameraControls.update();
+        },
 
-    vaseAndFruitsVisible: true,
-    fruitsTableVisible: true,
+        painterView: function() {
+            effectController.cameraLibre = true;
+            if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
+            cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
+            cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
+            cameraControls.enablePan = true;
+            cameraControls.target.set(375, 300, 500);
+            camera.position.set(775, 500, 2950);
+            cameraControls.update();
+        },
 
-    cameraLibre: false,
+        fogActif: true,
+        fogDensite: 0.00015,
+        filtrePeinture: false,
 
-    resetCamera: function() {
-        cameraControls.target.set(250, 350, 500);
-        camera.position.set(200, 390, 1150);
-        effectController.camAzimuth  = defCam.azimuth;
-        effectController.camAltitude = defCam.altitude;
-        if (ctrlCamAz) ctrlCamAz.updateDisplay();
-        if (ctrlCamAl) ctrlCamAl.updateDisplay();
-        cameraControls.update();
-    },
-
-    mirrorView: function() {
-        // 1. Activer caméra libre
-        effectController.cameraLibre = true;
-        if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
-        cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
-        cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
-        cameraControls.enablePan = true;
-
-        // 2. Placer la caméra azimuth 77°, altitude 0°, avec un peu plus de distance
-        effectController.camAzimuth  = 77;
-        effectController.camAltitude = 0;
-        if (ctrlCamAz) ctrlCamAz.updateDisplay();
-        if (ctrlCamAl) ctrlCamAl.updateDisplay();
-        var az   = 77 * Math.PI / 180;
-        var dist = 650; // dezoom par rapport à la distance de base (~950)
-        camera.position.set(
-            cameraControls.target.x + dist * Math.sin(az),
-            cameraControls.target.y,
-            cameraControls.target.z + dist * Math.cos(az)
-        );
-        cameraControls.update();
-    },
-
-    windowView: function() {
-        effectController.cameraLibre = true;
-        if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
-        cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
-        cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
-        cameraControls.enablePan = true;
-
-        effectController.camAzimuth  = -103;
-        effectController.camAltitude = 0;
-        if (ctrlCamAz) ctrlCamAz.updateDisplay();
-        if (ctrlCamAl) ctrlCamAl.updateDisplay();
-        var az   = -103 * Math.PI / 180;
-        var dist = 650;
-        camera.position.set(
-            cameraControls.target.x + dist * Math.sin(az),
-            cameraControls.target.y,
-            cameraControls.target.z + dist * Math.cos(az)
-        );
-        cameraControls.update();
-    },
-
-painterView: function() {
-    effectController.cameraLibre = true;
-    if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
-    cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
-    cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
-    cameraControls.enablePan = true;
-
-    cameraControls.target.set(375, 300, 500);
-
-    var dist = 700;
-    camera.position.set(775, 500, 2950);
-    cameraControls.update();
-},
-
-
-
-    fogActif: true,
-    fogDensite: 0.00015,
-
-    filtrePeinture: false,
-
-    resetLumiere: function() {
-        effectController.intensiteLumiere = defLight.intensiteLumiere;
-        effectController.azimuth          = defLight.azimuth;
-        effectController.altitude         = defLight.altitude;
-
-        ctrlI.updateDisplay();
-        ctrlAz.updateDisplay();
-        ctrlAl.updateDisplay();
-
-        updateLight();
-    }
-};
+        resetLumiere: function() {
+            effectController.intensiteLumiere = defLight.intensiteLumiere;
+            effectController.azimuth          = defLight.azimuth;
+            effectController.altitude         = defLight.altitude;
+            ctrlI.updateDisplay();
+            ctrlAz.updateDisplay();
+            ctrlAl.updateDisplay();
+            updateLight();
+        }
+    };
 
     var guiContainer = document.getElementById('guiPanel');
     gui = new dat.GUI({ autoPlace: false, width: 300 });
@@ -801,40 +795,25 @@ painterView: function() {
     effetsF.open();
 
     var objF = gui.addFolder('Objets');
-
     objF.add(effectController, 'vaseAndFruitsVisible').name('Vase + Fruits').onChange(v => {
-        if (window.vaseAndFruitsMeshes) {
-            window.vaseAndFruitsMeshes.forEach(m => { m.visible = v; });
-        }
+        if (window.vaseAndFruitsMeshes) window.vaseAndFruitsMeshes.forEach(m => { m.visible = v; });
     });
-
-objF.add(effectController, 'fruitsTableVisible')
-.name('Fruits (table)')
-.onChange(v => {
-    if (window.fruitsTableMeshes) {
-        window.fruitsTableMeshes.forEach(m => {
-            m.visible = v;
-        });
-    }
-});
-
-objF.add(effectController, 'miroirVisible')
-.name('Miroir')
-.onChange(v => {
-    mirrorGroup.visible = v;
-});
-
-objF.add(effectController, 'particulesVisibles')
-.name('Particules')
-.onChange(v => {
-    if (window.dustSprites) {
-        window.dustSprites.forEach(s => {
-            s.visible = v;
-        });
-    }
-});
-
-objF.open();
+    objF.add(effectController, 'fruitsTableVisible').name('Fruits (table)').onChange(v => {
+        if (window.fruitsTableMeshes) window.fruitsTableMeshes.forEach(m => { m.visible = v; });
+    });
+    objF.add(effectController, 'miroirVisible').name('Miroir').onChange(v => {
+        mirrorGroup.visible = v;
+    });
+    objF.add(effectController, 'particulesVisibles').name('Particules').onChange(v => {
+        if (window.dustSprites) window.dustSprites.forEach(s => { s.visible = v; });
+    });
+    objF.add(effectController, 'kitzuneVisible').name('Chat Kitzune').onChange(v => {
+        if (window.kitzuneModel) window.kitzuneModel.visible = v;
+    });
+    objF.add(effectController, 'canvasVisible').name('Canvas').onChange(v => {
+        if (window.canvasModel) window.canvasModel.visible = v;
+    });
+    objF.open();
 }
 
 function resizeRendererToDisplaySize() {
@@ -848,77 +827,6 @@ function resizeRendererToDisplaySize() {
     camera.updateProjectionMatrix();
 }
 
-function drawDustWindow() {
-
-    var dustTex = new THREE.TextureLoader().load('./assets/dust.png');
-
-    var dustMat = new THREE.MeshPhongMaterial({
-        map: dustTex,
-        transparent: true,
-        opacity: 0.25,
-        depthWrite: false,
-        side: THREE.DoubleSide
-    });
-
-    var dust = new THREE.Mesh(
-        new THREE.PlaneGeometry(700, 700),
-        dustMat
-    );
-
-    dust.position.set(1288, 500, 950);
-
-    dust.rotation.y = -Math.PI / 2;
-
-    scene.add(dust);
-}
-
-function drawCanvas() {
-    var dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
-
-    var loader = new GLTFLoader();
-    loader.setDRACOLoader(dracoLoader);
-
-    loader.load(
-        './assets/canvas.glb',
-        function(gltf) {
-            var model = gltf.scene;
-
-            // Bigger scale
-            var box3 = new THREE.Box3().setFromObject(model);
-            var size = new THREE.Vector3();
-            box3.getSize(size);
-            var scale = 900 / size.y;
-            model.scale.setScalar(scale);
-
-            // Recompute bounds after scale
-            box3.setFromObject(model);
-            var center = new THREE.Vector3();
-            box3.getCenter(center);
-
-            // On the floor, pushed further back toward the wall
-            model.position.x = -center.x + 775;    // centered in X with the table
-            model.position.y = -130 - box3.min.y;   // sitting on the floor
-            model.position.z = -center.z + 1550;     // further back, closer to table
-
-            // Flipped 180° from before (facing camera)
-            model.rotation.y = 0;
-
-            model.traverse(function(child) {
-                if (!child.isMesh) return;
-                child.castShadow    = true;
-                child.receiveShadow = true;
-            });
-
-            window.scene.add(model);
-            window.canvasModel = model;
-        },
-        function(xhr) {
-            if (xhr.total) console.log('Canvas : ' + Math.round(xhr.loaded / xhr.total * 100) + '%');
-        },
-        function(err) { console.error('Erreur Canvas GLB :', err); }
-    );
-}
 try {
     init();
     fillScene();
