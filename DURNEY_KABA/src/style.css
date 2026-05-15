@@ -1,6 +1,6 @@
 :root {
-  color: #eef4ff;
-  background: #050812;
+  color: #24324d;
+  background: #d9caa3;
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
@@ -13,24 +13,25 @@
 }
 
 html {
-  background: #050812;
+  background: #d9caa3;
 }
 
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  color: #eef4ff;
+  color: #24324d;
+  background: #d9caa3;
 }
 
 .page-header {
   display: grid;
-  gap: 6px;
+  gap: 5px;
   padding: 18px clamp(16px, 4vw, 42px) 14px;
-  border-bottom: 1px solid rgba(176, 203, 255, 0.14);
+  border-bottom: 1px solid rgba(65, 80, 127, 0.18);
   background:
-    linear-gradient(90deg, rgba(12, 18, 36, 0.96), rgba(18, 22, 29, 0.98)),
-    #0a0f1d;
+    linear-gradient(90deg, rgba(117, 150, 191, 0.98), rgba(229, 177, 80, 0.92)),
+    #8fa6c8;
 }
 
 .page-header h1,
@@ -41,25 +42,26 @@ body {
 }
 
 .page-header h1 {
-  font-size: clamp(1.35rem, 3vw, 2.1rem);
-  font-weight: 700;
+  color: #1b2e56;
+  font-size: clamp(1.42rem, 3vw, 2.12rem);
+  font-weight: 730;
   letter-spacing: 0;
 }
 
 .page-header p {
   max-width: 760px;
-  color: #bfcce2;
-  font-size: 0.95rem;
-  line-height: 1.45;
+  color: #31466e;
+  font-size: 0.96rem;
+  line-height: 1.42;
 }
 
 .viewer {
   position: relative;
   min-height: 620px;
-  height: min(76vh, 760px);
+  height: min(76vh, 780px);
   overflow: hidden;
-  border-bottom: 1px solid rgba(176, 203, 255, 0.14);
-  background: #050812;
+  border-bottom: 1px solid rgba(65, 80, 127, 0.16);
+  background: #9eb6d4;
 }
 
 #scene-container,
@@ -74,18 +76,18 @@ body {
 .control-panel {
   position: absolute;
   z-index: 3;
-  border: 1px solid rgba(184, 207, 255, 0.22);
-  background: rgba(8, 13, 25, 0.74);
-  color: #eef4ff;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
-  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 239, 190, 0.35);
+  background: rgba(52, 64, 91, 0.76);
+  color: #fff5df;
+  box-shadow: 0 18px 42px rgba(73, 45, 18, 0.24);
+  backdrop-filter: blur(13px);
 }
 
 .control-panel {
   top: 18px;
   right: 18px;
   display: grid;
-  width: min(286px, calc(100vw - 36px));
+  width: min(292px, calc(100vw - 36px));
   gap: 11px;
   padding: 14px;
   border-radius: 8px;
@@ -93,35 +95,35 @@ body {
 
 .control-panel h2 {
   margin: 0 0 2px;
-  color: #ffe4ad;
-  font-size: 0.95rem;
-  font-weight: 680;
+  color: #ffe39b;
+  font-size: 0.96rem;
+  font-weight: 700;
   letter-spacing: 0;
 }
 
 .control-panel label {
   display: grid;
-  grid-template-columns: 82px minmax(0, 1fr);
+  grid-template-columns: 86px minmax(0, 1fr);
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   min-height: 28px;
 }
 
 .control-panel span {
-  color: #cad7ef;
+  color: #f8edd4;
   font-size: 0.82rem;
 }
 
 .control-panel input[type="range"] {
   width: 100%;
-  accent-color: #f6b35e;
+  accent-color: #f0b447;
 }
 
 .toggle-row input {
   justify-self: start;
   width: 18px;
   height: 18px;
-  accent-color: #f6b35e;
+  accent-color: #f0b447;
 }
 
 .reset-button {
@@ -137,8 +139,8 @@ body {
 
 .reset-button:hover,
 .reset-button:focus-visible {
-  border-color: rgba(255, 202, 118, 0.62);
-  background: rgba(36, 26, 16, 0.84);
+  border-color: rgba(255, 227, 155, 0.82);
+  background: rgba(96, 76, 45, 0.86);
   outline: none;
 }
 
@@ -146,15 +148,15 @@ body {
   right: 18px;
   bottom: 18px;
   display: grid;
-  min-width: 244px;
-  max-width: min(360px, calc(100vw - 36px));
+  min-width: 254px;
+  max-width: min(370px, calc(100vw - 36px));
   gap: 5px;
   padding: 13px 14px;
   border-radius: 8px;
 }
 
 .selection-panel span {
-  color: #aebdd4;
+  color: #eadfca;
   font-size: 0.76rem;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -162,14 +164,14 @@ body {
 
 .selection-panel strong {
   min-height: 1.3rem;
-  color: #ffe0a3;
+  color: #ffe39b;
   font-size: 1rem;
-  font-weight: 680;
+  font-weight: 700;
 }
 
 .selection-panel p {
   margin: 0;
-  color: #d7dfec;
+  color: #fff5df;
   font-size: 0.9rem;
   line-height: 1.35;
 }
@@ -179,27 +181,27 @@ body {
   gap: 10px;
   padding: 22px clamp(16px, 4vw, 42px) 30px;
   background:
-    linear-gradient(180deg, #080d19, #0b0e12 78%),
-    #090c13;
+    linear-gradient(180deg, #dfc990, #c7a96b 82%),
+    #c7a96b;
 }
 
 .technical-notes h2 {
-  color: #ffe4ad;
+  color: #1b2e56;
   font-size: 1.12rem;
   letter-spacing: 0;
 }
 
 .technical-notes p {
   max-width: 960px;
-  color: #cbd5e4;
+  color: #2b3150;
   font-size: 0.95rem;
   line-height: 1.52;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .viewer {
-    min-height: 720px;
-    height: 82vh;
+    min-height: 740px;
+    height: 84vh;
   }
 
   .control-panel {
@@ -207,11 +209,11 @@ body {
     right: 12px;
     gap: 8px;
     padding: 12px;
-    width: min(246px, calc(100vw - 24px));
+    width: min(256px, calc(100vw - 24px));
   }
 
   .control-panel label {
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: 76px minmax(0, 1fr);
   }
 
   .reset-button {
@@ -223,7 +225,7 @@ body {
     right: auto;
     left: 12px;
     bottom: 64px;
-    min-width: 210px;
+    min-width: 222px;
     max-width: calc(100vw - 24px);
   }
 }

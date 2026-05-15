@@ -22,16 +22,16 @@
 - [x] Interaction par GUI
 - [x] Animation
 
-## Justification courte
+## Justification très courte
 
-- Brouillard : `scene.fog` avec densité réglable.
-- Effet miroir : bassin réfléchissant animé avec environment map.
-- Texture classique : texture procédurale de plateforme.
-- Texture avec transparence : halo lunaire, coupole, lampe et sprites.
-- Sprites : étoiles scintillantes.
-- Environment map : appliquée au métal, au verre et au bassin.
-- Skybox : grande sphère inversée nocturne.
-- Specular map : carte procédurale sur le bassin.
-- Normal map : relief procédural sur plateforme, rochers et eau.
-- GUI : panneau de contrôle HTML.
-- Animation : lune, étoiles, lampe, coupole et reflet.
+- Brouillard : `scene.fog`.
+- Effet miroir : miroir mural.
+- Texture classique : bois/mur/tissu procéduraux.
+- Texture avec transparence : halo/rideau/sprites.
+- Sprites : poussières lumineuses.
+- Environment map : miroir et carafe.
+- Skybox : ciel visible par la fenêtre.
+- Specular map : miroir/sol/carafe.
+- Normal map : sol/mur/couverture.
+- GUI : panneau de contrôle.
+- Animation : poussières, lampe, rideaux, halo.
