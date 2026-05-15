@@ -2,330 +2,268 @@
 <html lang="fr">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coupe de Fruit - Reproduction WebGL</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coupe de Fruit - Reproduction WebGL</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --fond: #12131a;
+            --surface: #1c1c24;
+            --surface-claire: #252530;
+            --texte: #f2eee6;
+            --texte-doux: #c9c1b3;
+            --accent: #e5b84d;
+            --accent-froid: #6f8dbb;
+        }
 
-  <style>
-    :root {
-      color-scheme: light;
-      --fond: #373636;
-      --surface: #626161;
-      --surface-claire: #000000;
-      --surface-sombre: #ffffff;
-      --texte: #1e1a14;
-      --texte-doux: #c0ad90;
-      --accent: #338dd1b3;
-      --accent-froid: #5c7cb2;
-      --trait: rgba(90, 70, 40, 0.18);
-      --ombre: rgba(60, 40, 10, 0.12);
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 10%, #2a2630 0, var(--fond) 42rem);
+            color: var(--texte);
+            font-family: Arial, Helvetica, sans-serif;
+        }
 
-    body {
-      min-height: 100vh;
-      background-color: var(--fond);
-      background-image:
-        radial-gradient(ellipse at 20% 10%, rgba(181, 131, 42, 0.07) 0%, transparent 60%),
-        radial-gradient(ellipse at 80% 90%, rgba(122, 92, 62, 0.06) 0%, transparent 55%);
-      color: var(--texte);
-      font-family: "DM Mono", monospace;
-    }
+        header {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 20px 16px;
+        }
 
-    header {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 52px 24px 28px;
-      text-align: center;
-      border-bottom: 1px solid var(--trait);
-      position: relative;
-    }
+        h1,
+        h2,
+        h3 {
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
 
-    header::after {
-      content: '';
-      display: block;
-      width: 60px;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-froid));
-      margin: 20px auto 0;
-      border-radius: 2px;
-    }
+        h1 {
+            font-size: clamp(2rem, 5vw, 4.4rem);
+            line-height: 0.98;
+        }
 
-    h1 {
-      font-family: "Cormorant Garamond", serif;
-      font-weight: 600;
-      font-size: clamp(3rem, 6vw, 5.2rem);
-      letter-spacing: 0.04em;
-      color: var(--texte);
-      line-height: 1;
-    }
+        h2 {
+            margin-top: 8px;
+            color: var(--accent);
+            font-size: 1.1rem;
+            font-style: italic;
+        }
 
-    h2 {
-      margin-top: 10px;
-      font-family: "Cormorant Garamond", serif;
-      font-size: 1.05rem;
-      font-style: italic;
-      font-weight: 300;
-      color: var(--texte-doux);
-      letter-spacing: 0.06em;
-    }
+        h3 {
+            margin-bottom: 12px;
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
 
-    h3 {
-      font-family: "DM Mono", monospace;
-      font-size: 0.68rem;
-      font-weight: 400;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--trait);
-    }
+        p,
+        li {
+            color: var(--texte-doux);
+            line-height: 1.58;
+            font-size: 0.98rem;
+        }
 
-    p, li {
-      color: var(--texte-doux);
-      line-height: 1.7;
-      font-size: 0.83rem;
-      font-family: "DM Mono", monospace;
-      font-weight: 300;
-    }
+        ul {
+            margin: 0;
+            padding-left: 18px;
+        }
 
-    ul {
-      padding-left: 16px;
-    }
+        .page {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 18px;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 20px 32px;
+            align-items: start;
+        }
 
-    li + li {
-      margin-top: 6px;
-    }
+        .scene-panel,
+        .info-panel,
+        .reference-panel {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(28, 28, 36, 0.92);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.32);
+        }
 
-    b {
-      color: var(--accent-froid);
-      font-weight: 400;
-    }
+        .scene-panel {
+            min-height: 620px;
+            overflow: hidden;
+        }
 
-    /* ── LAYOUT ── */
+        #webGL {
+            position: relative;
+            width: 100%;
+            height: 620px;
+            background: #050508;
+        }
 
-    .page {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 320px;
-      gap: 20px;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 28px 24px 40px;
-      align-items: start;
-    }
+        #webGL canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
 
-    /* Colonne gauche : WebGL + référence empilés */
-    .left-column {
-      display: grid;
-      gap: 20px;
-    }
+        .side {
+            display: grid;
+            gap: 18px;
+        }
 
-    /* Colonne droite : contrôles + cahier des charges */
-    .side {
-      display: grid;
-      gap: 20px;
-    }
+        .reference-panel,
+        .info-panel {
+            padding: 16px;
+        }
 
-    /* ── PANNEAUX ── */
+        #guiPanel {
+            overflow: hidden;
+        }
 
-    .scene-panel,
-    .info-panel,
-    .reference-panel {
-      border-radius: 10px;
-      border: 1px solid var(--trait);
-      background: var(--surface);
-      box-shadow: 0 4px 24px var(--ombre);
-    }
+        #guiPanel .dg {
+            float: none;
+            width: 100% !important;
+            text-shadow: none;
+        }
 
-    .scene-panel {
-      overflow: hidden;
-    }
+        #guiPanel .dg .close-button {
+            position: static;
+            width: 100% !important;
+        }
 
-    #webGL {
-      position: relative;
-      width: 100%;
-      height: 580px;
-      background: radial-gradient(circle at 50% 40%, #1a1610 0%, #0d0b08 100%);
-    }
+        #guiPanel .dg .property-name {
+            width: 46%;
+        }
 
-    #webGL canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+        #guiPanel .dg .c {
+            width: 54%;
+        }
 
-    .reference-panel,
-    .info-panel {
-      padding: 18px;
-    }
+        .reference-panel img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
 
-    #guiPanel {
-      overflow: hidden;
-    }
+        .reference-panel p {
+            margin: 10px 0 0;
+            font-size: 0.88rem;
+        }
 
-    #guiPanel .dg {
-      float: none;
-      width: 100% !important;
-      text-shadow: none;
-    }
+        .technical-text {
+            max-width: 1180px;
+            margin: 0 auto 36px;
+            padding: 0 20px;
+        }
 
-    #guiPanel .dg .close-button {
-      position: static;
-      width: 100% !important;
-    }
+        .technical-text .info-panel {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
 
-    #guiPanel .dg .property-name {
-      width: 46%;
-    }
+        .dg.ac {
+            z-index: 10 !important;
+        }
 
-    #guiPanel .dg .c {
-      width: 54%;
-    }
+        @media (max-width: 980px) {
+            .page,
+            .technical-text .info-panel {
+                grid-template-columns: 1fr;
+            }
 
-    .reference-panel img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 6px;
-      border: 1px solid var(--trait);
-    }
+            .scene-panel,
+            #webGL {
+                min-height: 68vh;
+            }
+        }
 
-    .reference-panel p {
-      margin: 10px 0 0;
-      font-size: 0.78rem;
-      font-style: italic;
-    }
+        @media (max-width: 620px) {
+            header,
+            .page,
+            .technical-text {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
 
-    /* ── SECTION TECHNIQUE ── */
-
-    .technical-text {
-      max-width: 1180px;
-      margin: 0 auto 48px;
-      padding: 0 24px;
-    }
-
-    .technical-text .info-panel {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0;
-      padding: 0;
-      overflow: hidden;
-    }
-
-    .technical-text .info-panel article {
-      padding: 20px;
-      border-right: 1px solid var(--trait);
-    }
-
-    .technical-text .info-panel article:last-child {
-      border-right: none;
-    }
-
-    /* ── RESPONSIVE ── */
-
-    @media (max-width: 980px) {
-      .page {
-        grid-template-columns: 1fr;
-      }
-
-      .technical-text .info-panel {
-        grid-template-columns: 1fr;
-      }
-
-      .technical-text .info-panel article {
-        border-right: none;
-        border-bottom: 1px solid var(--trait);
-      }
-
-      .technical-text .info-panel article:last-child {
-        border-bottom: none;
-      }
-    }
-
-    @media (max-width: 620px) {
-      header,
-      .page,
-      .technical-text {
-        padding-left: 14px;
-        padding-right: 14px;
-      }
-    }
-  </style>
+            .scene-panel,
+            #webGL {
+                min-height: 520px;
+            }
+        }
+    </style>
 </head>
 
 <body>
-  <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
-  <script type="importmap">
-  {
-      "imports": {
-          "three": "https://threejs.org/build/three.module.js",
-          "three/addons/": "https://threejs.org/examples/jsm/"
-      }
-  }
-  </script>
-  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <!-- API importee du site de Three.js -->
+    <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"
+        }
+    }
+    </script>
+    <!-- JQuery pour afficher les erreurs -->
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
 
-  <header>
-    <h1>Coupe-fruit</h1>
-    <h2>Reproduction WebGL d'après Cathy Cheneau</h2>
-  </header>
+    <header>
+        <h1>Coupe-fruit</h1>
+        <h2>Reproduction WebGL d'apres Cathy Cheneau</h2>
+    </header>
 
-  <main class="page">
+    <main class="page">
+        <section class="scene-panel" aria-label="Scene WebGL">
+            <div id="webGL"></div>
+        </section>
 
-    <!-- Colonne gauche : WebGL puis tableau de référence -->
-    <div class="left-column">
-      <section class="scene-panel" aria-label="Scene WebGL">
-        <div id="webGL"></div>
-      </section>
+        <aside class="side">
+            <section class="info-panel" id="guiPanel" aria-label="Controles interactifs">
+                <h3>Interaction</h3>
+            </section>
 
-      <section class="reference-panel">
-        <h3>Tableau de référence</h3>
-        <img src="coupe-fruit.jpg" alt="Coupe de fruit, Cathy Cheneau">
-        <p></p>
-      </section>
-    </div>
+            <section class="reference-panel">
+                <h3>Tableau de reference</h3>
+                <img src="coupe-fruit.jpg" alt="Coupe de fruit, Cathy Cheneau">
+                <p></p>
+            </section>
 
-    <!-- Colonne droite : contrôles + cahier des charges -->
-    <aside class="side">
-      <section class="info-panel" id="guiPanel" aria-label="Controles interactifs">
-        <h3>Interaction</h3>
-      </section>
+            <section class="info-panel">
+                <h3>Cahier des charges</h3>
+                <ul>
+                    <li><b>Esthétisme :</b> Reproduction de la géométrie, de la lumière et du style de l'œuvre.</li>
+                    <li><b>Mise en page de la page web :</b> Interface scindée avec des panneaux asymétriques.</li>
+                    <li><b>Légèreté du dossier (<3Mo) :</b> Procédures algorithmiques garantissant un poids total minimal.</li>
+                    <li><b>Interaction par GUI :</b> Contrôle dynamique depuis un panneau latéral (lumière, shaders, caméra).</li>
+                </ul>
+            </section>
+        </aside>
+    </main>
 
-      <section class="info-panel">
-        <h3>Cahier des charges</h3>
-        <ul>
-          <li><b>Esthétisme :</b> Reproduction de la géométrie, de la lumière et du style de l'œuvre.</li>
-          <li><b>Mise en page :</b> Interface moderne et équilibrée.</li>
-          <li><b>Légèreté (&lt;3Mo) :</b> Procédures algorithmiques garantissant un poids minimal.</li>
-          <li><b>Interaction :</b> Contrôle dynamique via GUI.</li>
-        </ul>
-      </section>
-    </aside>
+    <section class="technical-text">
+        <div class="info-panel">
+            <article>
+                <h3>Paragraphes d'explications techniques : Caméra & Espace</h3>
+                <!-- <p>La <b>géométrie</b> stricte de la pièce encadre la <b>position de la caméra</b> pour simuler la perpective exacte de Matisse. L'<b>éclairage</b> de la fenêtre baigne d'une <b>couleur</b> chaude l'ambiance bleutée. Il projette des <b>ombres portées</b> orthographiques dures encadrées sur la gauche, avec un <b>brouillard</b> présent. L'<b>animation</b> globale inclut des particules lévitantes.</p> -->
+            </article>
+            <article>
+                <h3>Transparences & Effets Environnementaux</h3>
+                <!-- <p>La vitrification et les feuilles s'appuient sur l'usage d'une <b>texture avec transparence</b> et de <b>sprites</b> allégés orientés face écran. Les decords de dehors provient d'une <b>skybox</b> générée qui est associée à une <b>environment map</b> pour l'éclairage ambiant global.</p> -->
+            </article>
+            <article>
+                <h3>Matières & Optimisation (< 3Mo)</h3>
+                <!-- <p>les textures sont simples pour assurer la <b>Légèreté du dossier (<3Mo)</b>. la génération des <b>normal maps</b> et <b>specular maps</b> procédurales assurant des textures plus réel. Le panneau latéral permet une <b>interaction par GUI</b> dynamique pour explorer le projet.</p> -->
+            </article>
+        </div>
+    </section>
 
-  </main>
-
-  <section class="technical-text">
-    <div class="info-panel">
-      <article>
-        <h3>Caméra & Espace</h3>
-      </article>
-      <article>
-        <h3>Transparences & Effets</h3>
-      </article>
-      <article>
-        <h3>Matières & Optimisation</h3>
-      </article>
-    </div>
-  </section>
-
-  <script type="module" src="coupe-fruit.js"></script>
+    <!-- Mon script avec un chemin relatif -->
+    <script type="module" src="coupe-fruit.js"></script>
 </body>
 
 </html>
