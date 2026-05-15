@@ -880,7 +880,7 @@ function drawCanvas() {
     loader.setDRACOLoader(dracoLoader);
 
     loader.load(
-        './assets/canvas_final.glb',
+        './assets/canvas.glb',
         function(gltf) {
             var model = gltf.scene;
 
