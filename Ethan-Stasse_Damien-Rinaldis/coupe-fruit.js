@@ -88,6 +88,7 @@ function fillScene() {
     drawfloor();
     drawMirror();
     drawDustWindow();
+    drawCanvas(); 
     drawVase();
     drawKitzune();
     drawSprites();
@@ -661,7 +662,7 @@ effectController = {
         if (ctrlCamAz) ctrlCamAz.updateDisplay();
         if (ctrlCamAl) ctrlCamAl.updateDisplay();
         var az   = 77 * Math.PI / 180;
-        var dist = 1600; // dezoom par rapport à la distance de base (~950)
+        var dist = 650; // dezoom par rapport à la distance de base (~950)
         camera.position.set(
             cameraControls.target.x + dist * Math.sin(az),
             cameraControls.target.y,
@@ -682,7 +683,7 @@ effectController = {
         if (ctrlCamAz) ctrlCamAz.updateDisplay();
         if (ctrlCamAl) ctrlCamAl.updateDisplay();
         var az   = -103 * Math.PI / 180;
-        var dist = 630;
+        var dist = 650;
         camera.position.set(
             cameraControls.target.x + dist * Math.sin(az),
             cameraControls.target.y,
@@ -690,6 +691,22 @@ effectController = {
         );
         cameraControls.update();
     },
+
+painterView: function() {
+    effectController.cameraLibre = true;
+    if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
+    cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
+    cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
+    cameraControls.enablePan = true;
+
+    cameraControls.target.set(375, 300, 500);
+
+    var dist = 700;
+    camera.position.set(775, 500, 2950);
+    cameraControls.update();
+},
+
+
 
     fogActif: true,
     fogDensite: 0.00015,
@@ -717,6 +734,7 @@ effectController = {
     camF.add(effectController, 'resetCamera').name('Painting POV');
     camF.add(effectController, 'mirrorView').name('Mirror View');
     camF.add(effectController, 'windowView').name('Window View');
+    camF.add(effectController, 'painterView').name('Painter POV');
     ctrlCamAz = camF.add(effectController, 'camAzimuth', -180, 180).name('Azimuth').onChange(function(v) {
         var az = v * Math.PI / 180;
         var al = effectController.camAltitude * Math.PI / 180;
@@ -854,6 +872,53 @@ function drawDustWindow() {
     scene.add(dust);
 }
 
+function drawCanvas() {
+    var dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+
+    var loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+
+    loader.load(
+        './assets/canvas_final.glb',
+        function(gltf) {
+            var model = gltf.scene;
+
+            // Bigger scale
+            var box3 = new THREE.Box3().setFromObject(model);
+            var size = new THREE.Vector3();
+            box3.getSize(size);
+            var scale = 900 / size.y;
+            model.scale.setScalar(scale);
+
+            // Recompute bounds after scale
+            box3.setFromObject(model);
+            var center = new THREE.Vector3();
+            box3.getCenter(center);
+
+            // On the floor, pushed further back toward the wall
+            model.position.x = -center.x + 775;    // centered in X with the table
+            model.position.y = -130 - box3.min.y;   // sitting on the floor
+            model.position.z = -center.z + 1550;     // further back, closer to table
+
+            // Flipped 180° from before (facing camera)
+            model.rotation.y = 0;
+
+            model.traverse(function(child) {
+                if (!child.isMesh) return;
+                child.castShadow    = true;
+                child.receiveShadow = true;
+            });
+
+            window.scene.add(model);
+            window.canvasModel = model;
+        },
+        function(xhr) {
+            if (xhr.total) console.log('Canvas : ' + Math.round(xhr.loaded / xhr.total * 100) + '%');
+        },
+        function(err) { console.error('Erreur Canvas GLB :', err); }
+    );
+}
 try {
     init();
     fillScene();
