@@ -1,42 +1,298 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-	<head>
-		<meta charset="UTF-8">
-		<title>Les belles réalités</title>
-		<style>
-			body { margin: 0; font-family: sans-serif; }
-			canvas { width: 100%; height: 100% }
-			.centre{text-align: center;}
-			#webGL { display: inline-block; vertical-align: top; }
-			#imageContainer { display: inline-block; vertical-align: top; margin-left: 20px; }
-			#imageContainer img { max-width: 400px; height: auto; }
-		</style>
-	</head>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Les belles réalités</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: sans-serif;
+        background-color: #e8f0ed;
+        color: #2c4a40;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+      }
+      .centre {
+        text-align: center;
+        margin-top: 20px;
+      }
+      h1.centre {
+        color: #2c4a40;
+        letter-spacing: 0.05em;
+      }
+      #webGL {
+        display: inline-block;
+        vertical-align: top;
+      }
+      #imageContainer {
+        display: inline-block;
+        vertical-align: top;
+        margin-left: 20px;
+      }
+      #imageContainer img {
+        max-width: 400px;
+        height: auto;
+        box-shadow: 0 4px 12px rgba(44, 74, 64, 0.15);
+        border-radius: 4px;
+      }
 
-	<body>
-		<!-- API importé du site de Three.js -->
-		<script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
-		<script type="importmap">
-			{
-				"imports": {
-					"three": "https://threejs.org/build/three.module.js",
-					"three/addons/": "https://threejs.org/examples/jsm/"
-				}
-			}
-		</script>
+      .info-container {
+        max-width: 850px;
+        margin: 50px auto;
+        padding: 30px;
+        background-color: #f5f0e8;
+        border-radius: 8px;
+        border: 1px solid #d4c9a8;
+        box-shadow: 0 2px 10px rgba(44, 74, 64, 0.08);
+        line-height: 1.6;
+      }
+      .info-container h3 {
+        color: #2c4a40;
+        border-bottom: 1px solid #a8d4c8;
+        padding-bottom: 8px;
+        margin-top: 30px;
+      }
+      .info-container h3:first-child {
+        margin-top: 0;
+      }
+      .info-container p {
+        margin-bottom: 15px;
+        text-align: justify;
+        color: #3a5a50;
+      }
+      code {
+        background-color: #dceee9;
+        color: #1a3530;
+        padding: 1px 5px;
+        border-radius: 3px;
+        font-size: 0.9em;
+        border: 1px solid #a8d4c8;
+      }
+      .source-info {
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #a8d4c8;
+      }
+      .source-info p {
+        margin: 8px 0;
+        color: #3a5a50;
+      }
+      .source-info a {
+        color: #2c4a40;
+        text-decoration: none;
+        font-weight: 600;
+        border-bottom: 2px solid #a8d4c8;
+        transition: all 0.3s ease;
+        padding: 2px 4px;
+      }
+      .source-info a:hover {
+        color: #184d42;
+        border-bottom-color: #184d42;
+        background-color: rgba(168, 212, 200, 0.2);
+      }
+    </style>
+  </head>
 
-		<!-- Un titre centré -->
-		<h1 class="centre"> Les belles réalités </h1>
+  <body>
+    <script
+      async
+      src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"
+    ></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://threejs.org/build/three.module.js",
+          "three/addons/": "https://threejs.org/examples/jsm/"
+        }
+      }
+    </script>
 
-		<!-- Conteneurs côte à côte pour WebGL et l'image -->
-		<div class="centre">
-			<div id="webGL"></div>
-			<div id="imageContainer">
-				<img src="img.jpg" alt="Mon image" />
-			</div>
-		</div>
+    <h1 class="centre">Les belles réalités</h1>
 
-		<!-- Mon script avec un chemin relatif -->
-		<script type='module' src="Magritte.js"></script>
-	</body>
+    <div class="centre">
+      <div id="webGL"></div>
+      <div id="imageContainer">
+        <img src="img.jpg" alt="Mon image" />
+      </div>
+    </div>
+
+    <div class="info-container">
+      <h3>Géométrie & couleur</h3>
+      <p>
+        La table est construite avec des primitives
+        <code>THREE.BoxGeometry</code> : une planche principale (tablewidth=13,
+        tableheight=1, tabledepht=20) et quatre pieds positionnés aux coins via
+        <code>position.set()</code>. Ces meshes sont regroupés dans un
+        <code>THREE.Group</code> pour être transformés ensemble. Les couleurs
+        sont définies par des <code>THREE.MeshPhongMaterial</code> avec la
+        propriété color en hexadécimal (ex. 0x784700 pour le brun du plateau).
+      </p>
+      <p>
+        La pomme est un modèle externe .obj trouvé sur internet et chargé via
+        <code>OBJLoader</code>. Ses sommets sont fusionnés avec
+        <code>mergeVertices()</code> pour supprimer les doublons, puis les
+        normales sont recalculées avec <code>computeVertexNormals()</code> pour
+        obtenir un lissage correct.
+      </p>
+      <p>
+        La nappe de table est également un modèle .obj, mais celui-ci a été
+        modélisé sur Blender pour représenter un tissu réaliste. Ce maillage est
+        chargé et matérialisé avec un <code>THREE.MeshLambertMaterial</code>
+        blanc en mode <code>DoubleSide</code> pour que les deux faces du tissu
+        fin soient visibles, simulant le comportement physique d'une nappe en
+        lin draprée.
+      </p>
+
+      <h3>Transparence & sprites</h3>
+      <p>
+        Les nuages sont des <code>THREE.Sprite</code> (plans qui font toujours
+        face à la caméra) utilisant <code>THREE.SpriteMaterial</code> avec des
+        textures PNG semi-transparentes (clouds1.png, clouds2.png). La
+        transparence du PNG est gérée automatiquement par Three.js. Leur couleur
+        est variée aléatoirement via
+        <code>material.color.setStyle()</code> parmi trois teintes (#a7bbc0,
+        #debf97, #e3ddc7). 2000 sprites sont placés dans un volume aléatoire de
+        2000 unités.
+      </p>
+      <p>
+        Le drap de table utilise <code>THREE.MeshLambertMaterial</code> avec
+        <code>side: THREE.DoubleSide</code> pour que les deux faces du mesh
+        soient visibles, ce qui est essentiel pour un objet fin comme un tissu.
+      </p>
+
+      <h3>Éclairage & ombres portées</h3>
+      <p>
+        La scène combine deux sources lumineuses : un
+        <code>THREE.AmbientLight</code> (0x666666) qui éclaire uniformément tous
+        les objets sans projeter d'ombres, et un
+        <code>THREE.SpotLight</code> blanc positionné en (-1300, 700, 1240)
+        pointant vers l'origine. Ce spot est la source des ombres portées.
+      </p>
+      <p>
+        Les ombres sont activées sur le renderer (<code
+          >renderer.shadowMap.enabled = true</code
+        >). La <code>shadow.mapSize</code> est définie à 1024×1024 pixels pour
+        la qualité. Le <code>shadow.camera.fov</code> est élargi à 120° pour
+        couvrir toute la scène. Chaque mesh reçoit
+        <code>castShadow = true</code> et <code>receiveShadow = true</code> via
+        un parcours <code>traverse()</code> du groupe table.
+      </p>
+
+      <h3>Position de la caméra & brouillard</h3>
+      <p>
+        La caméra est une <code>THREE.PerspectiveCamera</code> avec un angle de
+        vue de 45°, un ratio 846/600, et des plans de clipping near=1 /
+        far=4000. Elle est positionnée en (0, 15, 100) et pilotée par
+        <code>OrbitControls</code> qui permet de tourner, zoomer et déplacer la
+        vue à la souris. Le bouton "Reset Position" de la GUI réinitialise
+        <code>camera.position</code> à ces valeurs initiales.
+      </p>
+      <p>
+        Le brouillard est un <code>THREE.Fog</code> linéaire (couleur #1a1a1a)
+        qui commence à 2000 unités et est total à 4000 unités, dissolvant
+        progressivement les nuages lointains dans le fond sombre.
+      </p>
+
+      <h3>Skybox, environment map & effet miroir</h3>
+      <p>
+        La skybox est chargée avec <code>THREE.CubeTextureLoader</code> à partir
+        de 6 images (faces ft, bk, up, dn, rt, lf d'une texture interstellaire).
+        Elle est assignée à <code>scene.background</code>. La même cubemap est
+        réutilisée comme environment map sur le matériau de la pomme via la
+        propriété <code>envMap</code>, donnant l'illusion que la scène se
+        reflète sur sa surface brillante (reflectivity: 0.5, shininess: 100).
+      </p>
+      <p>
+        L'effet miroir est un <code>Reflector</code> (addon Three.js) : un plan
+        de 30×30 unités incliné sous la table (<code
+          >rotation.x = -Math.PI/2.2</code
+        >) qui rend la scène en temps réel dans une texture et l'affiche sur le
+        plan, simulant un sol réfléchissant.
+      </p>
+
+      <h3>Texture classique, specular & normal maps</h3>
+      <p>
+        La pomme utilise une texture de couleur (texture_0.png) chargée via
+        <code>THREE.TextureLoader</code> et assignée à la propriété map du
+        <code>MeshPhongMaterial</code>. C'est la texture diffuse classique qui
+        colore la surface.
+      </p>
+      <p>
+        La propriété <code>shininess</code> du
+        <code>MeshPhongMaterial</code> contrôle la taille du spot spéculaire
+        (specular highlight), simulant le comportement d'une specular map : une
+        valeur élevée (100) produit un reflet petit et concentré, typique d'une
+        surface brillante comme une pomme. La recalculation des normales avec
+        <code>computeVertexNormals()</code> joue le rôle d'une normal map
+        procédurale en lissant les transitions entre facettes du mesh .obj.
+      </p>
+
+      <h3>Interaction GUI & animation</h3>
+      <p>
+        L'interface de contrôle est construite avec dat.GUI. Elle expose deux
+        dossiers : "Camera" (bouton reset) et "Animation" avec le bouton "Twist"
+        et un slider "grow". Le slider modifie <code>table.position.y</code> en
+        temps réel via un callback <code>onChange</code>.
+      </p>
+      <p>
+        L'animation "Twist" utilise la bibliothèque TWEEN.js : deux Tween
+        tournent simultanément la pomme (axe z) et la table (axe y) d'un tour
+        complet en 2 secondes avec un easing Quadratic.InOut pour un démarrage
+        et un arrêt progressifs. La boucle d'animation appelle
+        <code>TWEEN.update()</code> à chaque frame dans la fonction
+        <code>render()</code>, et le temps est géré par
+        <code>THREE.Timer</code>.
+      </p>
+    </div>
+    <div class="info-container">
+      <h3>Que voit on ?</h3>
+      <p>
+        Une pomme qui flotte librement dans un ciel très nuageux et qui occupe
+        le centre de l'image. L'absence de tout soutien pour cette pomme
+        flottante, laisse penser qu'elle est en apesanteur, contredisant ainsi
+        de façon insolente et incongrue le célèbre principe Newtonien. Cette
+        impression est renforcée par le positionnement d'une table sur le sommet
+        de la pomme qui semble agir comme une force antagoniste qui pousserait
+        la pomme vers le bas. La bizarrerie de cette association entre la pomme
+        et la table est encore renforcée par les disparités d'échelles : le
+        gigantisme de la pomme et le nanisme la table recouverte d'une nappe en
+        lin, présentée dans une logique inversée par rapport à celle de la
+        réalité dans laquelle la table devrait être plus grosse que la pomme qui
+        devait a peine être visible ! L'incertitude règne et c'est précisément
+        ce que vise Magritte. Sa représentation extraordinaire des objets les
+        plus familiers pousse le spectateur vers une appréciation plus "
+        grandiose " du monde...et ceci tout en révolutionnant littéralement les
+        codes de la nature morte ! La forme sphérique présentée en apesanteur,
+        qu'elle soit celle de la pomme ou d'autre chose, se rencontre très
+        souvent dans l'oeuvre de Magritte pour qui elle suggère l'harmonie
+        cosmique. La sphère apparaît sous diverses formes tout au long de sa
+        carrière, que ce soit sous la forme d'un ballon d'un œuf, d'un chapeau,
+        d'un grelot... Cependant la pomme avec ses références à Newton et au
+        Siècle des Lumières, est peut-être l'itération la plus reconnaissable de
+        la forme en general dans l'art de Magritte. Parmi ses emplois les plus
+        célèbres on peut citer celui que Magritte en fait dans La chambre
+        d'écoute où la pomme atteint des proportions colossales pour être
+        finalement pris eau piège dans un intérieur domestique. Dans une lettre
+        à Harry Torczyner du 3 Octobre 1963, Magritte a donné une explication
+        assez le titre de tableau : " Belles réalités, écrit il, est basé sur le
+        principe que le « sens des réalités » pour être bien connu de tous ne
+        devrait pas à être analysé à l'aulne de ce préjugé tenace qui rend
+        toujours la «réalité» laide, insupportable etc. " (R. Magritte, Magritte
+        / Torczyner, Lettres Entre Amis, New York, 1994, p. 90). Ce tableau
+        serait donc une sorte de " manifeste du bonheur " ... celui de Magritte
+        peut-être même dont la prospérité était immense dans les années 1960,
+        mêlant reconnaissance internationale croissante et une influence
+        indéniable sur toute la jeune génération montante d'artistes.
+      </p>
+      <div class="source-info">
+        <p><strong>Auteur:</strong> Francis Rousseau</p>
+        <p><strong>Sources:</strong> <a href="https://astilllifecollection.blogspot.com/2015/12/rene-magritte-1898-1967.html" target="_blank">A Still Life Collection - René Magritte (1898-1967)</a></p>
+      </div>
+    </div>
+
+    <script type="module" src="Magritte.js"></script>
+  </body>
 </html>
