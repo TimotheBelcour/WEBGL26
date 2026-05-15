@@ -7,6 +7,7 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import {dat} from '../lib/dat.gui.min.js';
 
 var camera, renderer;
@@ -88,6 +89,7 @@ function fillScene() {
     drawMirror();
     drawDustWindow();
     drawVase();
+    drawKitzune();
     drawSprites();
 
     noixtableGroup.position.set(0, 0, 0);
@@ -359,6 +361,54 @@ function drawVase() {
     );
 }
 
+function drawKitzune() {
+    var dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+
+    var loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+
+    loader.load(
+        './assets/kitzune_-_Copy.glb',
+        function(gltf) {
+            var model = gltf.scene;
+
+            // Mise à l'échelle : chat ~100 unités de hauteur
+            var box3 = new THREE.Box3().setFromObject(model);
+            var size = new THREE.Vector3();
+            box3.getSize(size);
+            var scale = 100 / size.y;
+            model.scale.setScalar(scale);
+
+            // Repositionner après scale
+            box3.setFromObject(model);
+            var center = new THREE.Vector3();
+            box3.getCenter(center);
+
+            // Positionné contre le mur du fond (z~175), au sol
+            model.position.x = -center.x + 50;   // centre de la scène en X
+            model.position.y = -130 - box3.min.y;  // posé sur le sol
+            model.position.z = -center.z + 220;    // contre le mur du fond
+
+            // Même rotation que le vase
+            model.rotation.y = -Math.PI / 2;
+
+            model.traverse(function(child) {
+                if (!child.isMesh) return;
+                child.castShadow    = true;
+                child.receiveShadow = true;
+            });
+
+            window.scene.add(model);
+            window.kitzuneModel = model;
+        },
+        function(xhr) {
+            if (xhr.total) console.log('Kitzune : ' + Math.round(xhr.loaded/xhr.total*100) + '%');
+        },
+        function(err) { console.error('Erreur Kitzune GLB :', err); }
+    );
+}
+
 function initPaintFilter() {
     const container = document.getElementById('webGL');
 
@@ -611,7 +661,7 @@ effectController = {
         if (ctrlCamAz) ctrlCamAz.updateDisplay();
         if (ctrlCamAl) ctrlCamAl.updateDisplay();
         var az   = 77 * Math.PI / 180;
-        var dist = 900; // dezoom par rapport à la distance de base (~950)
+        var dist = 1600; // dezoom par rapport à la distance de base (~950)
         camera.position.set(
             cameraControls.target.x + dist * Math.sin(az),
             cameraControls.target.y,
@@ -632,7 +682,7 @@ effectController = {
         if (ctrlCamAz) ctrlCamAz.updateDisplay();
         if (ctrlCamAl) ctrlCamAl.updateDisplay();
         var az   = -103 * Math.PI / 180;
-        var dist = 680;
+        var dist = 1150;
         camera.position.set(
             cameraControls.target.x + dist * Math.sin(az),
             cameraControls.target.y,
