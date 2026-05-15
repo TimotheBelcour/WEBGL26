@@ -498,6 +498,28 @@ function buildModels() {
         scene.add(model);
         window._trucChelou=model;
     }, undefined, function(err){ console.error('models/truc_chelou.glb :', err); });
+
+    loader.load('models/baton.glb', function(gltf) {
+        var model = gltf.scene;
+        model.scale.set(.20, .20, .20);
+        model.position.set(1.3, 0.3, -3.5);
+        model.rotation.set(1.4, 0, -0.4);
+        model.traverse(function(child) {
+            if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; }
+        });
+        scene.add(model);
+    }, undefined, function(err){ console.error('models/baton.glb :', err); });
+
+    loader.load('models/baton.glb', function(gltf) {
+        var model = gltf.scene;
+        model.scale.set(.20, .20, .20);
+        model.position.set(1.3, 0.3, -3.5);
+        model.rotation.set(1.3, 0, -0.5);
+        model.traverse(function(child) {
+            if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; }
+        });
+        scene.add(model);
+    }, undefined, function(err){ console.error('models/baton.glb :', err); });
 }
 
 /* ═══════════════════════════════════════════════════
