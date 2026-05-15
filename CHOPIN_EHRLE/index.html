@@ -192,8 +192,9 @@
       </p>
       <p>
         Le brouillard est un <code>THREE.Fog</code> linéaire (couleur #1a1a1a)
-        qui commence à 2000 unités et est total à 4000 unités, dissolvant
-        progressivement les nuages lointains dans le fond sombre.
+        qui commence à 800 unités et est total à 2500 unités, dissolvant
+        progressivement les nuages lointains dans le fond sombre. Il peut être
+        activé ou désactivé via le contrôle "Brouillard" dans la GUI.
       </p>
 
       <h3>Skybox, environment map & effet miroir</h3>
@@ -232,10 +233,13 @@
 
       <h3>Interaction GUI & animation</h3>
       <p>
-        L'interface de contrôle est construite avec dat.GUI. Elle expose deux
-        dossiers : "Camera" (bouton reset) et "Animation" avec le bouton "Twist"
-        et un slider "grow". Le slider modifie <code>table.position.y</code> en
-        temps réel via un callback <code>onChange</code>.
+        L'interface de contrôle est construite avec dat.GUI. Elle expose trois
+        dossiers : "Camera" (bouton reset), "Animation" avec le bouton "Twist"
+        et un slider "grow" qui modifie <code>table.position.y</code> en temps
+        réel. Un troisième dossier "Effets" permet de contrôler les éléments
+        visuels : interrupteurs pour activer/désactiver le brouillard, le miroir
+        et les nuages, ainsi que des sliders pour régler l'intensité de la
+        lumière ambiante et du spotlight.
       </p>
       <p>
         L'animation "Twist" utilise la bibliothèque TWEEN.js : deux Tween
