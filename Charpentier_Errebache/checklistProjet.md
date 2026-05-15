@@ -13,9 +13,9 @@
 - [x] Texture classique
 - [x] Texture avec transparence
 - [x] Sprites
-- [x] Environment map
+- [~] Environment map
 - [x] Skybox
-- [x] specular maps
+- [~] specular maps
 - [x] normal maps
 - [x] Interaction par GUI
 - [x] Animation
