@@ -2,330 +2,563 @@
 <html lang="fr">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coupe de Fruit - Reproduction WebGL</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coupe de Fruit — Reproduction WebGL · Ethan Stasse & Damien Rinaldis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,400&family=Syne:wght@400;700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        /* ── VARIABLES ── */
+        :root {
+            color-scheme: dark;
+            --fond: #0f0e0c;
+            --surface: #17160f;
+            --surface-claire: #1e1d14;
+            --bordure: rgba(229, 184, 77, 0.18);
+            --texte: #f0e8d4;
+            --texte-doux: #a89c85;
+            --accent: #e5b84d;
+            --accent-froid: #7a9ec2;
+            --rouge: #b84d3a;
+        }
 
-  <style>
-    :root {
-      color-scheme: light;
-      --fond: #373636;
-      --surface: #626161;
-      --surface-claire: #000000;
-      --surface-sombre: #ffffff;
-      --texte: #1e1a14;
-      --texte-doux: #c0ad90;
-      --accent: #338dd1b3;
-      --accent-froid: #5c7cb2;
-      --trait: rgba(90, 70, 40, 0.18);
-      --ombre: rgba(60, 40, 10, 0.12);
-    }
+        /* ── RESET ── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+        /* ── BODY ── */
+        body {
+            min-height: 100vh;
+            background-color: var(--fond);
+            background-image:
+                radial-gradient(ellipse 80% 40% at 10% 0%, rgba(42, 35, 18, 0.9) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 90% 100%, rgba(18, 28, 42, 0.5) 0%, transparent 60%);
+            color: var(--texte);
+            font-family: 'DM Mono', monospace;
+        }
 
-    body {
-      min-height: 100vh;
-      background-color: var(--fond);
-      background-image:
-        radial-gradient(ellipse at 20% 10%, rgba(181, 131, 42, 0.07) 0%, transparent 60%),
-        radial-gradient(ellipse at 80% 90%, rgba(122, 92, 62, 0.06) 0%, transparent 55%);
-      color: var(--texte);
-      font-family: "DM Mono", monospace;
-    }
+        /* ── HEADER ── */
+        header {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 48px 24px 24px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: end;
+            border-bottom: 1px solid var(--bordure);
+            gap: 16px;
+        }
 
-    header {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 52px 24px 28px;
-      text-align: center;
-      border-bottom: 1px solid var(--trait);
-      position: relative;
-    }
+        .header-left { display: flex; flex-direction: column; gap: 6px; }
 
-    header::after {
-      content: '';
-      display: block;
-      width: 60px;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-froid));
-      margin: 20px auto 0;
-      border-radius: 2px;
-    }
+        .header-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 400;
+            letter-spacing: 0.22em;
+            color: var(--accent);
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
 
-    h1 {
-      font-family: "Cormorant Garamond", serif;
-      font-weight: 600;
-      font-size: clamp(3rem, 6vw, 5.2rem);
-      letter-spacing: 0.04em;
-      color: var(--texte);
-      line-height: 1;
-    }
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(2.8rem, 7vw, 6rem);
+            line-height: 0.92;
+            letter-spacing: -0.01em;
+            color: var(--texte);
+        }
 
-    h2 {
-      margin-top: 10px;
-      font-family: "Cormorant Garamond", serif;
-      font-size: 1.05rem;
-      font-style: italic;
-      font-weight: 300;
-      color: var(--texte-doux);
-      letter-spacing: 0.06em;
-    }
+        h1 em {
+            font-style: italic;
+            color: var(--accent);
+        }
 
-    h3 {
-      font-family: "DM Mono", monospace;
-      font-size: 0.68rem;
-      font-weight: 400;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--trait);
-    }
+        .header-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1rem;
+            color: var(--texte-doux);
+            letter-spacing: 0.03em;
+            margin-top: 4px;
+        }
 
-    p, li {
-      color: var(--texte-doux);
-      line-height: 1.7;
-      font-size: 0.83rem;
-      font-family: "DM Mono", monospace;
-      font-weight: 300;
-    }
+        .header-meta {
+            text-align: right;
+            font-size: 0.72rem;
+            color: var(--texte-doux);
+            line-height: 1.7;
+            letter-spacing: 0.05em;
+        }
 
-    ul {
-      padding-left: 16px;
-    }
+        .header-meta strong {
+            display: block;
+            color: var(--texte);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
 
-    li + li {
-      margin-top: 6px;
-    }
+        /* ── LAYOUT PRINCIPAL ── */
+        .page {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 16px;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 20px 24px 24px;
+            align-items: start;
+        }
 
-    b {
-      color: var(--accent-froid);
-      font-weight: 400;
-    }
+        /* ── PANNEAUX ── */
+        .scene-panel,
+        .info-panel,
+        .reference-panel {
+            border: 1px solid var(--bordure);
+            background: rgba(23, 22, 15, 0.95);
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+        }
 
-    /* ── LAYOUT ── */
+        .scene-panel {
+            overflow: hidden;
+            position: relative;
+        }
 
-    .page {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 320px;
-      gap: 20px;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 28px 24px 40px;
-      align-items: start;
-    }
+        /* Coin décoratif sur le panneau scène */
+        .scene-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 40px; height: 40px;
+            border-top: 2px solid var(--accent);
+            border-left: 2px solid var(--accent);
+            z-index: 1;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .scene-panel::after {
+            content: '';
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 40px; height: 40px;
+            border-bottom: 2px solid var(--accent);
+            border-right: 2px solid var(--accent);
+            z-index: 1;
+            opacity: 0.6;
+            pointer-events: none;
+        }
 
-    /* Colonne gauche : WebGL + référence empilés */
-    .left-column {
-      display: grid;
-      gap: 20px;
-    }
+        #webGL {
+            position: relative;
+            width: 100%;
+            height: 640px;
+            background: #050503;
+        }
 
-    /* Colonne droite : contrôles + cahier des charges */
-    .side {
-      display: grid;
-      gap: 20px;
-    }
+        #webGL canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
 
-    /* ── PANNEAUX ── */
+        .side {
+            display: grid;
+            gap: 16px;
+        }
 
-    .scene-panel,
-    .info-panel,
-    .reference-panel {
-      border-radius: 10px;
-      border: 1px solid var(--trait);
-      background: var(--surface);
-      box-shadow: 0 4px 24px var(--ombre);
-    }
+        /* En-têtes de section */
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--bordure);
+            background: rgba(229, 184, 77, 0.04);
+        }
 
-    .scene-panel {
-      overflow: hidden;
-    }
+        .panel-header-num {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--accent);
+            opacity: 0.7;
+            letter-spacing: 0.1em;
+            min-width: 24px;
+        }
 
-    #webGL {
-      position: relative;
-      width: 100%;
-      height: 580px;
-      background: radial-gradient(circle at 50% 40%, #1a1610 0%, #0d0b08 100%);
-    }
+        h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--texte);
+        }
 
-    #webGL canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+        p, li {
+            font-family: 'DM Mono', monospace;
+            color: var(--texte-doux);
+            line-height: 1.75;
+            font-size: 0.8rem;
+            font-weight: 300;
+        }
 
-    .reference-panel,
-    .info-panel {
-      padding: 18px;
-    }
+        li b, p b {
+            color: var(--texte);
+            font-weight: 400;
+        }
 
-    #guiPanel {
-      overflow: hidden;
-    }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
 
-    #guiPanel .dg {
-      float: none;
-      width: 100% !important;
-      text-shadow: none;
-    }
+        ul li {
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            padding-left: 12px;
+            position: relative;
+        }
 
-    #guiPanel .dg .close-button {
-      position: static;
-      width: 100% !important;
-    }
+        ul li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            opacity: 0.5;
+            font-size: 0.65rem;
+            top: 10px;
+        }
 
-    #guiPanel .dg .property-name {
-      width: 46%;
-    }
+        ul li:last-child { border-bottom: none; }
 
-    #guiPanel .dg .c {
-      width: 54%;
-    }
+        .reference-panel,
+        .info-panel {
+            padding: 0;
+        }
 
-    .reference-panel img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 6px;
-      border: 1px solid var(--trait);
-    }
+        .panel-body {
+            padding: 14px 16px;
+        }
 
-    .reference-panel p {
-      margin: 10px 0 0;
-      font-size: 0.78rem;
-      font-style: italic;
-    }
+        /* GUI dat.gui */
+        #guiPanel { overflow: hidden; }
 
-    /* ── SECTION TECHNIQUE ── */
+        #guiPanel .dg {
+            float: none;
+            width: 100% !important;
+            text-shadow: none;
+        }
 
-    .technical-text {
-      max-width: 1180px;
-      margin: 0 auto 48px;
-      padding: 0 24px;
-    }
+        #guiPanel .dg .close-button {
+            position: static;
+            width: 100% !important;
+        }
 
-    .technical-text .info-panel {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0;
-      padding: 0;
-      overflow: hidden;
-    }
+        #guiPanel .dg .property-name { width: 46%; }
+        #guiPanel .dg .c { width: 54%; }
 
-    .technical-text .info-panel article {
-      padding: 20px;
-      border-right: 1px solid var(--trait);
-    }
+        /* Image de référence */
+        .reference-panel img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: none;
+            border-top: 1px solid var(--bordure);
+        }
 
-    .technical-text .info-panel article:last-child {
-      border-right: none;
-    }
+        .reference-caption {
+            padding: 10px 16px;
+            font-size: 0.72rem;
+            color: var(--texte-doux);
+            font-style: italic;
+            font-family: 'Cormorant Garamond', serif;
+            border-top: 1px solid var(--bordure);
+        }
 
-    /* ── RESPONSIVE ── */
+        /* ── SECTION TECHNIQUE ── */
+        .technical-text {
+            max-width: 1220px;
+            margin: 0 auto 48px;
+            padding: 0 24px;
+        }
 
-    @media (max-width: 980px) {
-      .page {
-        grid-template-columns: 1fr;
-      }
+        .section-title-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
 
-      .technical-text .info-panel {
-        grid-template-columns: 1fr;
-      }
+        .section-title-bar h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--texte-doux);
+        }
 
-      .technical-text .info-panel article {
-        border-right: none;
-        border-bottom: 1px solid var(--trait);
-      }
+        .section-title-bar::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--bordure);
+        }
 
-      .technical-text .info-panel article:last-child {
-        border-bottom: none;
-      }
-    }
+        .technical-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
 
-    @media (max-width: 620px) {
-      header,
-      .page,
-      .technical-text {
-        padding-left: 14px;
-        padding-right: 14px;
-      }
-    }
-  </style>
+        .tech-card {
+            border: 1px solid var(--bordure);
+            background: rgba(23, 22, 15, 0.95);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-card:nth-child(1) { --card-color: var(--accent); }
+        .tech-card:nth-child(2) { --card-color: var(--accent-froid); }
+        .tech-card:nth-child(3) { --card-color: #8d7dbb; }
+
+        .tech-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--card-color);
+            opacity: 0.8;
+        }
+
+        .tech-card .panel-header {
+            border-color: rgba(255,255,255,0.06);
+        }
+
+        .tech-card h3 { color: var(--card-color, var(--texte)); }
+
+        .tech-card .panel-body p {
+            line-height: 1.85;
+        }
+
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .tag {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.08em;
+            padding: 3px 8px;
+            border: 1px solid var(--bordure);
+            color: var(--accent);
+            text-transform: uppercase;
+            background: rgba(229, 184, 77, 0.06);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            border-top: 1px solid var(--bordure);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.68rem;
+            color: var(--texte-doux);
+            letter-spacing: 0.08em;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .dg.ac { z-index: 10 !important; }
+
+        code {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75em;
+            background: rgba(229, 184, 77, 0.08);
+            border: 1px solid rgba(229, 184, 77, 0.2);
+            padding: 1px 5px;
+            color: var(--accent);
+            letter-spacing: 0;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 980px) {
+            .page, .technical-grid { grid-template-columns: 1fr; }
+            #webGL { height: 68vh; }
+            header { grid-template-columns: 1fr; }
+            .header-meta { text-align: left; }
+        }
+
+        @media (max-width: 620px) {
+            header, .page, .technical-text { padding-left: 14px; padding-right: 14px; }
+            #webGL { height: 520px; }
+            h1 { font-size: 2.6rem; }
+        }
+    </style>
 </head>
 
 <body>
-  <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
-  <script type="importmap">
-  {
-      "imports": {
-          "three": "https://threejs.org/build/three.module.js",
-          "three/addons/": "https://threejs.org/examples/jsm/"
-      }
-  }
-  </script>
-  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <!-- API importee du site de Three.js -->
+    <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"
+        }
+    }
+    </script>
+    <!-- JQuery pour afficher les erreurs -->
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
 
-  <header>
-    <h1>Coupe-fruit</h1>
-    <h2>Reproduction WebGL d'après Cathy Cheneau</h2>
-  </header>
+    <header>
+        <div class="header-left">
+            <span class="header-label">Projet WebGL — HEAJ 2025</span>
+            <h1>Coupe<em>-fruit</em></h1>
+            <p class="header-subtitle">Reproduction WebGL d'après l'œuvre de Cathy Cheneau</p>
+        </div>
+        <div class="header-meta">
+            <strong>Auteurs</strong>
+            Ethan Stasse<br>
+            Damien Rinaldis<br>
+            <br>
+            <strong>Technologie</strong>
+            Three.js r158<br>
+            WebGL 2.0
+        </div>
+    </header>
 
-  <main class="page">
+    <main class="page">
+        <section class="scene-panel" aria-label="Scène WebGL interactive">
+            <div id="webGL"></div>
+        </section>
 
-    <!-- Colonne gauche : WebGL puis tableau de référence -->
-    <div class="left-column">
-      <section class="scene-panel" aria-label="Scene WebGL">
-        <div id="webGL"></div>
-      </section>
+        <aside class="side">
+            <!-- Contrôles GUI -->
+            <section class="info-panel" id="guiPanel" aria-label="Contrôles interactifs">
+                <div class="panel-header">
+                    <span class="panel-header-num">01</span>
+                    <h3>Contrôles interactifs</h3>
+                </div>
+            </section>
 
-      <section class="reference-panel">
-        <h3>Tableau de référence</h3>
-        <img src="coupe-fruit.jpg" alt="Coupe de fruit, Cathy Cheneau">
-        <p></p>
-      </section>
-    </div>
+            <!-- Image de référence -->
+            <section class="reference-panel">
+                <div class="panel-header">
+                    <span class="panel-header-num">02</span>
+                    <h3>Tableau de référence</h3>
+                </div>
+                <img src="coupe-fruit.jpg" alt="Coupe de fruit — Cathy Cheneau, huile sur toile">
+                <p class="reference-caption">Cathy Cheneau — <em>Coupe de fruit</em>, huile sur toile. Œuvre originale servant de référence à la reproduction 3D.</p>
+            </section>
 
-    <!-- Colonne droite : contrôles + cahier des charges -->
-    <aside class="side">
-      <section class="info-panel" id="guiPanel" aria-label="Controles interactifs">
-        <h3>Interaction</h3>
-      </section>
+            <!-- Cahier des charges -->
+            <section class="info-panel">
+                <div class="panel-header">
+                    <span class="panel-header-num">03</span>
+                    <h3>Cahier des charges</h3>
+                </div>
+                <div class="panel-body">
+                    <ul>
+                        <li><b>Esthétisme :</b> Reproduction fidèle de la géométrie, de la lumière chaude et du style pictural de l'œuvre originale.</li>
+                        <li><b>Mise en page :</b> Interface scindée avec panneaux asymétriques — scène principale et colonne de contrôle.</li>
+                        <li><b>Légèreté &lt;3 Mo :</b> Le dossier complet pèse 2.42 MB (2 543 105 bytes), sous la limite imposée.</li>
+                        <li><b>Interaction GUI :</b> Contrôle dynamique en temps réel de la lumière, des shaders et de la caméra.</li>
+                    </ul>
+                </div>
+            </section>
+        </aside>
+    </main>
 
-      <section class="info-panel">
-        <h3>Cahier des charges</h3>
-        <ul>
-          <li><b>Esthétisme :</b> Reproduction de la géométrie, de la lumière et du style de l'œuvre.</li>
-          <li><b>Mise en page :</b> Interface moderne et équilibrée.</li>
-          <li><b>Légèreté (&lt;3Mo) :</b> Procédures algorithmiques garantissant un poids minimal.</li>
-          <li><b>Interaction :</b> Contrôle dynamique via GUI.</li>
-        </ul>
-      </section>
-    </aside>
+    <section class="technical-text">
+        <div class="section-title-bar">
+            <h2>Explications techniques</h2>
+        </div>
 
-  </main>
+        <div class="technical-grid">
 
-  <section class="technical-text">
-    <div class="info-panel">
-      <article>
-        <h3>Caméra & Espace</h3>
-      </article>
-      <article>
-        <h3>Transparences & Effets</h3>
-      </article>
-      <article>
-        <h3>Matières & Optimisation</h3>
-      </article>
-    </div>
-  </section>
+            <article class="tech-card">
+                <div class="panel-header">
+                    <span class="panel-header-num">A</span>
+                    <h3>Caméra, Espace &amp; Éclairage</h3>
+                </div>
+                <div class="panel-body">
+                    <p>La scène est construite avec <strong>Three.js</strong> et une <strong>PerspectiveCamera</strong> à champ de vue de 30°, positionnée à <code>x=200, y=390, z=1150</code> pour reproduire fidèlement le point de vue légèrement surélevé du tableau de Cathy Cheneau. Les <strong>OrbitControls</strong> permettent d'orbiter librement autour de la composition. Un bouton <em>Painting POV</em> dans le panneau GUI rappelle instantanément cette position de référence, et deux sliders d'azimuth et d'altitude permettent de tourner la caméra sphériquement autour de la scène comme on le ferait pour la lumière. Des boutons <em>Mirror View</em> et <em>Window View</em> positionnent la caméra en face du miroir ou de la fenêtre en un clic.</p>
+                    <p>L'<strong>éclairage</strong> combine quatre sources complémentaires. Une <strong>AmbientLight</strong> chaude (<code>0xfff5e0</code>, intensité 0.35) pose la teinte de base de la pièce. Une <strong>DirectionalLight</strong> principale (<code>0xfff8e8</code>, intensité 2.13) arrive depuis le haut-droite pour simuler la fenêtre — elle projette des <strong>ombres portées</strong> calculées sur une shadowMap de 4096×4096 pixels avec une caméra orthographique de ±1500 unités et un bias de −0.0005 pour éviter l'acné de surface. Une lumière de remplissage froide (<code>0xd0e8ff</code>, intensité 0.4) contre-éclaire depuis la gauche pour adoucir les zones d'ombre. Enfin un <strong>PointLight</strong> doré (<code>0xffcc66</code>) est placé sur le mur du fond pour simuler le reflet de soleil caractéristique visible dans le tableau original. Un <strong>brouillard linéaire</strong> (<code>THREE.Fog</code>, couleur crème <code>#f0e8d8</code>, entre 2000 et 5000 unités) estompe progressivement l'arrière-plan et renforce la profondeur atmosphérique de la composition.</p>
+                    <div class="tech-tags">
+                        <span class="tag">PerspectiveCamera</span>
+                        <span class="tag">OrbitControls</span>
+                        <span class="tag">DirectionalLight</span>
+                        <span class="tag">PointLight</span>
+                        <span class="tag">ShadowMap 4096px</span>
+                        <span class="tag">Fog</span>
+                    </div>
+                </div>
+            </article>
 
-  <script type="module" src="coupe-fruit.js"></script>
+            <article class="tech-card">
+                <div class="panel-header">
+                    <span class="panel-header-num">B</span>
+                    <h3>Géométrie, Matières &amp; Textures</h3>
+                </div>
+                <div class="panel-body">
+                    <p>Toute la géométrie de la scène est construite algorithmiquement avec des primitives Three.js : la table est un <strong>BoxGeometry</strong>(1050, 30, 600) avec quatre pieds carrés, le mur est découpé en plusieurs panneaux pour ménager l'ouverture de la fenêtre et son cadre blanc, et le sol carrelé est entièrement généré par <strong>CanvasTexture</strong> — chaque dalle est dessinée pixel par pixel avec une variation de valeur sinusoïdale par case, un motif de losange central et des joints bruns, le tout répété 6×5 fois sur le plan.</p>
+                    <p>Le vase à fruits est le seul élément importé : il a été <strong>modélisé dans Blender</strong> puis exporté au format <strong>GLB</strong> (GLTF binaire), chargé via <code>GLTFLoader</code> et mis à l'échelle automatiquement à 200 unités de hauteur par calcul de bounding box. Le modèle est parcouru via <code>model.traverse()</code> pour activer les ombres sur chaque mesh et séparer les groupes de fruits — ceux posés sur la table et ceux dans le vase — afin de pouvoir les masquer indépendamment depuis le GUI.</p>
+                    <p>Les matériaux utilisent <code>MeshPhongMaterial</code> avec des <strong>textures classiques</strong> photographiques (<code>wood.jpg</code>, <code>Wall.png</code>, <code>walnut.jpg</code>, <code>texture-vase.jpg</code>, <code>peau_fruit.jpg</code>). Pour rester sous la contrainte des 3 Mo — le dossier complet pèse 2.42 MB (2 543 105 bytes) — les maps de détail sont générées procéduralement : une <strong>specular map</strong> pour le bois de la table est dessinée sur canvas avec 40 courbes de Bézier simulant le fil du bois. Le mur reçoit une <strong>normal map</strong> procédurale composée de 200 gradients radiaux sur fond <code>#8080ff</code>, répétée 4×4 fois, simulant le micro-relief d'un enduit peint.</p>
+                    <div class="tech-tags">
+                        <span class="tag">BoxGeometry</span>
+                        <span class="tag">Blender → GLB</span>
+                        <span class="tag">GLTFLoader</span>
+                        <span class="tag">Texture classique</span>
+                        <span class="tag">SpecularMap procédurale</span>
+                        <span class="tag">NormalMap procédurale</span>
+                        <span class="tag">CanvasTexture</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="tech-card">
+                <div class="panel-header">
+                    <span class="panel-header-num">C</span>
+                    <h3>Transparences, Reflets, Sprites &amp; GUI</h3>
+                </div>
+                <div class="panel-body">
+                    <p>La <strong>skybox</strong> est composée de six images cubiques chargées via <code>CubeTextureLoader</code> et assignées à <code>scene.background</code>, simulant le paysage extérieur visible à travers la fenêtre. Cette même skybox alimente une <strong>environment map</strong> dynamique : une <code>CubeCamera</code> placée au centre de la scène se met à jour à chaque frame via <code>envCamera.update(renderer, scene)</code> — le vase est temporairement masqué pendant ce rendu pour éviter qu'il se reflète lui-même — ce qui produit des reflets de l'environnement en temps réel sur les surfaces brillantes.</p>
+                    <p>La <strong>vitre de la fenêtre</strong> est un <code>BoxGeometry</code> fin avec <code>transparent: true, opacity: 0.25</code> et une forte valeur de shininess pour simuler le verre. La <strong>poussière lumineuse</strong> filtrée par la fenêtre est rendue par un <code>PlaneGeometry</code> portant la texture <code>dust.png</code> en <code>depthWrite: false</code>. Les <strong>particules animées</strong> sont 25 <code>THREE.Sprite</code> à texture radiale dorée générée sur canvas, en <code>AdditiveBlending</code> : chacune lévite selon une sinusoïde de vitesse et de phase différentes, calculées à chaque frame dans la boucle <code>render()</code> via <code>clock.getDelta()</code>. L'<strong>effet miroir</strong> temps réel est produit par <code>Reflector</code> (addon Three.js), un plan qui se rend lui-même dans une texture et la projette en perspective, sans aucune image additionnelle.</p>
+                    <p>Le panneau <strong>dat.GUI</strong> expose en direct : l'intensité, l'azimuth et l'altitude de la lumière principale, l'activation des ombres portées, la visibilité individuelle de chaque groupe d'objets (vase, fruits sur table, miroir, particules), les points de vue caméra prédéfinis et un <strong>filtre peinture</strong> post-process : lorsqu'il est activé, un canvas superposé à la scène WebGL est recouvert d'un lavis ocre semi-transparent, de 25 000 pixels de grain coloré, de 3 000 coups de pinceau bézier aléatoires et d'un vignettage radial — transformant le rendu 3D en une simulation de tableau peint à l'huile.</p>
+                    <div class="tech-tags">
+                        <span class="tag">Skybox CubeTexture</span>
+                        <span class="tag">Environment Map</span>
+                        <span class="tag">Transparence alpha</span>
+                        <span class="tag">Sprites animés</span>
+                        <span class="tag">Reflector (miroir)</span>
+                        <span class="tag">dat.GUI</span>
+                        <span class="tag">Filtre peinture</span>
+                        <span class="tag">&lt; 3 Mo</span>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <footer>
+        <span>Ethan Stasse &amp; Damien Rinaldis — HEAJ 2025</span>
+        <span>Three.js r158 · WebGL 2.0</span>
+    </footer>
+
+    <!-- Mon script avec un chemin relatif -->
+    <script type="module" src="coupe-fruit.js"></script>
 </body>
 
 </html>

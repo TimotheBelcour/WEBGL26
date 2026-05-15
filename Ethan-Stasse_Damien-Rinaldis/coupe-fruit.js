@@ -1,12 +1,10 @@
 "use strict";
-////////////////////////////////////////////////////////////////////////////////
-/*global THREE, window, document, $*/
 import * as THREE from 'three';
-
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import {dat} from '../lib/dat.gui.min.js';
 
 var camera, renderer;
@@ -35,24 +33,35 @@ window.scene.add(mirrorGroup);
 var paintFilterActive = false;
 var paintCanvas, paintCtx;
 
-// Surface de la table : centre y=205, épaisseur=30, donc dessus = 205+15 = 220
 var TABLE_TOP = 220;
 
 function fillScene() {
-    window.scene.add( new THREE.AmbientLight( 0x999999 ) );
+    window.scene.fog = new THREE.Fog(0xf0e8d8, 2000, 5000);
+    window.scene.add( new THREE.AmbientLight( 0xfff5e0, 0.35 ) );
 
-    light = new THREE.DirectionalLight( 0xFFFFFF, 0.9 );
-    light.position.set( 1300, 700, -240 );
+    light = new THREE.DirectionalLight( 0xfff8e8, 2.13 );
+    light.position.set( 1300, 700, 600 );
+    light.target.position.set( 200, 200, 500 );
     light.castShadow = true;
-    light.shadow.mapSize.width  = 2048;
-    light.shadow.mapSize.height = 2048;
+    light.shadow.mapSize.width  = 4096;
+    light.shadow.mapSize.height = 4096;
     light.shadow.camera.near   = 100;
-    light.shadow.camera.far    = 4000;
-    light.shadow.camera.left   = -600;
-    light.shadow.camera.right  =  600;
-    light.shadow.camera.top    =  600;
-    light.shadow.camera.bottom = -600;
+    light.shadow.camera.far    = 6000;
+    light.shadow.camera.left   = -1500;
+    light.shadow.camera.right  =  1500;
+    light.shadow.camera.top    =  1500;
+    light.shadow.camera.bottom = -1500;
+    light.shadow.bias = -0.0005;
     window.scene.add( light );
+    window.scene.add( light.target );
+
+    var fillLight = new THREE.DirectionalLight( 0xd0e8ff, 0.4 );
+    fillLight.position.set( -800, 400, 500 );
+    window.scene.add( fillLight );
+
+    var sunReflect = new THREE.PointLight( 0xffcc66, 1.5, 1200 );
+    sunReflect.position.set( 900, 450, 180 );
+    window.scene.add( sunReflect );
 
     var cubeLoader = new THREE.CubeTextureLoader().setPath('assets/skybox/');
     cubeLoader.load(
@@ -60,11 +69,24 @@ function fillScene() {
         function(cubeTex){ window.scene.background = cubeTex; }
     );
 
+    try {
+        var cubeRenderTarget = new THREE.WebGLCubeRenderTarget(64);
+        window.envCamera = new THREE.CubeCamera(1, 5000, cubeRenderTarget);
+        window.envCamera.position.set(200, 300, 500);
+        window.scene.add(window.envCamera);
+    } catch(e) {
+        window.envCamera = null;
+    }
+
     drawTable();
     drawWall();
     drawfloor();
     drawMirror();
+    drawDustWindow();
+    drawCanvas();
     drawVase();
+    drawKitzune();
+    drawSprites();
 
     noixtableGroup.position.set(0, 0, 0);
     troisraisinGroup.position.set(0, 0, 0);
@@ -77,219 +99,406 @@ function drawTable() {
     var tableGroup = new THREE.Group();
     window.scene.add(tableGroup);
     var Textureloader = new THREE.TextureLoader();
-    var material = new THREE.MeshPhongMaterial({ map: Textureloader.load('./assets/wood.jpg') });
 
-    var table = new THREE.Mesh(new THREE.BoxGeometry(1200, 30, 600), material);
-    table.position.set(200, 205, 500);
+    var specCanvas = document.createElement('canvas');
+    specCanvas.width = 256; specCanvas.height = 256;
+    var specCtx = specCanvas.getContext('2d');
+    specCtx.fillStyle = '#222222';
+    specCtx.fillRect(0, 0, 256, 256);
+    for (var si = 0; si < 40; si++) {
+        specCtx.strokeStyle = 'rgba(180,160,120,' + (0.1 + Math.random()*0.15) + ')';
+        specCtx.lineWidth = 1 + Math.random() * 2;
+        var sy = Math.random() * 256;
+        specCtx.beginPath();
+        specCtx.moveTo(0, sy);
+        specCtx.bezierCurveTo(64, sy+(Math.random()-0.5)*20, 192, sy+(Math.random()-0.5)*20, 256, sy+(Math.random()-0.5)*15);
+        specCtx.stroke();
+    }
+    var specTex = new THREE.CanvasTexture(specCanvas);
+
+    var material = new THREE.MeshPhongMaterial({
+        map: Textureloader.load('./assets/wood.jpg'),
+        specularMap: specTex,
+        shininess: 45,
+        specular: 0x886644,
+    });
+
+    var table = new THREE.Mesh(new THREE.BoxGeometry(1050, 30, 600), material);
+    table.position.set(375, 205, 500);
     table.receiveShadow = true;
+    table.castShadow = true;
     tableGroup.add(table);
 
-    [[-280,40,220],[680,40,220],[-280,40,780],[680,40,780]].forEach(pos => {
-        var leg = new THREE.Mesh(new THREE.BoxGeometry(40, 300, 40), material);
+    [[-90, 17, 240],[860, 17, 240],[-90, 17, 760],[860, 17, 760]].forEach(pos => {
+        var leg = new THREE.Mesh(new THREE.BoxGeometry(40, 345, 40), material);
         leg.position.set(...pos);
+        leg.castShadow = true;
+        leg.receiveShadow = true;
         tableGroup.add(leg);
     });
 }
 
-function drawWall(){
+function drawWall() {
     var Textureloader = new THREE.TextureLoader();
-    var wall = new THREE.Mesh(
-        new THREE.BoxGeometry(2000, 1500, 50),
-        new THREE.MeshPhongMaterial({ map: Textureloader.load('./assets/Wall.png') })
-    );
-    wall.position.set(0, 640, 150);
-    window.scene.add(wall);
+
+    var normCanvas = document.createElement('canvas');
+    normCanvas.width = 256; normCanvas.height = 256;
+    var normCtx = normCanvas.getContext('2d');
+    normCtx.fillStyle = '#8080ff';
+    normCtx.fillRect(0, 0, 256, 256);
+    for (var ni = 0; ni < 200; ni++) {
+        var nx = Math.random()*256, ny = Math.random()*256;
+        var nr = 3 + Math.random()*8;
+        var ng = normCtx.createRadialGradient(nx, ny, 0, nx, ny, nr);
+        ng.addColorStop(0, 'rgba(160,160,255,0.4)');
+        ng.addColorStop(1, 'rgba(128,128,255,0)');
+        normCtx.fillStyle = ng;
+        normCtx.fillRect(nx-nr, ny-nr, nr*2, nr*2);
+    }
+    var wallNormalTex = new THREE.CanvasTexture(normCanvas);
+    wallNormalTex.wrapS = THREE.RepeatWrapping;
+    wallNormalTex.wrapT = THREE.RepeatWrapping;
+    wallNormalTex.repeat.set(4, 4);
+
+    var matWallBack = new THREE.MeshPhongMaterial({
+        map: Textureloader.load('./assets/Wall.png'),
+        normalMap: wallNormalTex,
+        normalScale: new THREE.Vector2(0.5, 0.5),
+        shininess: 45,
+        specular: 0xffddaa,
+    });
+
+    var matWall = new THREE.MeshPhongMaterial({
+        map: Textureloader.load('./assets/Wall.png'),
+        normalMap: wallNormalTex,
+        normalScale: new THREE.Vector2(0.5, 0.5),
+        shininess: 8,
+    });
+
+    var matWindow = new THREE.MeshPhongMaterial({ color: 0x88ccff, transparent: true, opacity: 0.25, shininess: 120, specular: 0xffffff, reflectivity: 0.8 });
+    var matFrame  = new THREE.MeshPhongMaterial({ color: 0xffffff });
+
+    var wallBack = new THREE.Mesh(new THREE.BoxGeometry(1800, 1200, 50), matWallBack);
+    wallBack.position.set(400, 450, 150);
+    wallBack.castShadow = true; wallBack.receiveShadow = true;
+    window.scene.add(wallBack);
+
+    var wallLeft = new THREE.Mesh(new THREE.BoxGeometry(50, 1200, 1500), matWall);
+    wallLeft.position.set(-500, 450, 900);
+    wallLeft.castShadow = true; wallLeft.receiveShadow = true;
+    window.scene.add(wallLeft);
+
+    var wallRightBot = new THREE.Mesh(new THREE.BoxGeometry(50, 360, 1500), matWall);
+    wallRightBot.position.set(1300, 22, 900);
+    wallRightBot.castShadow = true; wallRightBot.receiveShadow = true;
+    window.scene.add(wallRightBot);
+
+    var wallRightTop = new THREE.Mesh(new THREE.BoxGeometry(50, 250, 1500), matWall);
+    wallRightTop.position.set(1300, 925, 900);
+    wallRightTop.castShadow = true; wallRightTop.receiveShadow = true;
+    window.scene.add(wallRightTop);
+
+    var wallRightL = new THREE.Mesh(new THREE.BoxGeometry(50, 600, 400), matWall);
+    wallRightL.position.set(1300, 500, 350);
+    wallRightL.castShadow = true; wallRightL.receiveShadow = true;
+    window.scene.add(wallRightL);
+
+    var wallRightR = new THREE.Mesh(new THREE.BoxGeometry(50, 600, 300), matWall);
+    wallRightR.position.set(1300, 500, 1500);
+    wallRightR.castShadow = true; wallRightR.receiveShadow = true;
+    window.scene.add(wallRightR);
+
+    var glass = new THREE.Mesh(new THREE.BoxGeometry(10, 600, 800), matWindow);
+    glass.position.set(1295, 500, 950);
+    glass.castShadow = true; glass.receiveShadow = true;
+    window.scene.add(glass);
+
+    var frameTop = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 820), matFrame);
+    frameTop.position.set(1290, 800, 950);
+    frameTop.castShadow = true; frameTop.receiveShadow = true;
+    window.scene.add(frameTop);
+
+    var frameBot = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 820), matFrame);
+    frameBot.position.set(1290, 200, 950);
+    frameBot.castShadow = true; frameBot.receiveShadow = true;
+    window.scene.add(frameBot);
+
+    var frameLeft = new THREE.Mesh(new THREE.BoxGeometry(20, 620, 20), matFrame);
+    frameLeft.position.set(1290, 500, 550);
+    frameLeft.castShadow = true; frameLeft.receiveShadow = true;
+    window.scene.add(frameLeft);
+
+    var frameRight = new THREE.Mesh(new THREE.BoxGeometry(20, 620, 20), matFrame);
+    frameRight.position.set(1290, 500, 1350);
+    frameRight.castShadow = true; frameRight.receiveShadow = true;
+    window.scene.add(frameRight);
 }
 
-function drawfloor(){
-    var Textureloader = new THREE.TextureLoader();
-    var floor = new THREE.Mesh(
-        new THREE.BoxGeometry(2000, 50, 2000),
-        new THREE.MeshPhongMaterial({ map: Textureloader.load('./assets/Wall.png') })
-    );
-    floor.position.set(0, -135, 1125);
+function drawfloor() {
+    var canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 512;
+    var ctx = canvas.getContext('2d');
+    var tileSize = 64;
+    var cols = canvas.width / tileSize;
+    var rows = canvas.height / tileSize;
+
+    for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+            var x = c * tileSize;
+            var y = r * tileSize;
+            var v = 200 + Math.floor(Math.sin(c * 3.7 + r * 2.1) * 15);
+            ctx.fillStyle = 'rgb(' + v + ',' + (v-18) + ',' + (v-35) + ')';
+            ctx.fillRect(x, y, tileSize, tileSize);
+            ctx.fillStyle = 'rgba(' + (v-20) + ',' + (v-38) + ',' + (v-52) + ',0.5)';
+            var m = 10;
+            ctx.fillRect(x + m, y + m, tileSize - m*2, tileSize - m*2);
+            ctx.strokeStyle = 'rgba(110, 88, 65, 0.9)';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(x + 1, y + 1, tileSize - 2, tileSize - 2);
+            ctx.fillStyle = 'rgba(' + (v-35) + ',' + (v-50) + ',' + (v-65) + ',0.7)';
+            var cx2 = x + tileSize/2;
+            var cy2 = y + tileSize/2;
+            var s = 7;
+            ctx.beginPath();
+            ctx.moveTo(cx2, cy2 - s);
+            ctx.lineTo(cx2 + s, cy2);
+            ctx.lineTo(cx2, cy2 + s);
+            ctx.lineTo(cx2 - s, cy2);
+            ctx.closePath();
+            ctx.fill();
+        }
+    }
+
+    var floorTex = new THREE.CanvasTexture(canvas);
+    floorTex.wrapS = THREE.RepeatWrapping;
+    floorTex.wrapT = THREE.RepeatWrapping;
+    floorTex.repeat.set(6, 5);
+
+    var matFloor = new THREE.MeshPhongMaterial({ map: floorTex, shininess: 60, specular: 0x998877 });
+    var floor = new THREE.Mesh(new THREE.BoxGeometry(1800, 50, 1500), matFloor);
+    floor.position.set(400, -155, 900);
+    floor.receiveShadow = true;
+    floor.castShadow = true;
     window.scene.add(floor);
 }
 
-function drawNoix(){
-    // Noix sur la table : 4 noix groupées à droite selon la peinture
-    // TABLE_TOP = 220, noix radius~13 -> centre y = 220+13 = 233
-    var Textureloader = new THREE.TextureLoader();
-    var NoixMaterial = new THREE.MeshPhongMaterial({
-        normalMap: Textureloader.load('./assets/normal_walnut.png'),
-        map: Textureloader.load('./assets/walnut.jpg'),
-        flatShading: false
-    });
-    var NoixGeom = new THREE.SphereGeometry( 5, 32, 32 );
-    NoixGeom.computeVertexNormals();
-
-    [
-        { pos: [ 95, 233, 620], rot: [0.0,  0.3, -0.5] },
-        { pos: [115, 233, 605], rot: [0.2,  0.9, -0.3] },
-        { pos: [ 80, 233, 605], rot: [0.0, -0.4, -0.6] },
-        { pos: [100, 233, 588], rot: [0.1,  1.2,  0.2] },
-    ].forEach(({ pos, rot }) => {
-        var noix = new THREE.Mesh(NoixGeom, NoixMaterial);
-        noix.scale.set(2.6, 2.3, 2.1);
-        noix.position.set(...pos);
-        noix.rotation.set(...rot);
-        noix.castShadow = true;
-        noix.receiveShadow = true;
-        noixtableGroup.add(noix);
-    });
-}
-
-function drawRaisin(){
-    var Textureloader = new THREE.TextureLoader();
-    var RaisinMaterial = new THREE.MeshPhongMaterial({
-        map: Textureloader.load('./assets/peau_fruit.jpg'),
-        flatShading: false, color: 0xb87868, shininess: 40, specular: 0xffddcc
-    });
-    var RaisinGeom = new THREE.SphereGeometry( 4, 24, 24 );
-    RaisinGeom.computeVertexNormals();
-
-    // Grappe table droite : posés sur la table y=220, raisin r~8 -> centre y=228
-    [
-        [158, 228, 555], [172, 228, 563], [165, 228, 575],
-        [157, 228, 583], [172, 228, 581], [163, 228, 593],
-    ].forEach(pos => {
-        var r = new THREE.Mesh(RaisinGeom, RaisinMaterial);
-        r.scale.set(2.0, 1.8, 1.8);
-        r.position.set(...pos);
-        r.castShadow = true; r.receiveShadow = true;
-        troisraisinGroup.add(r);
-    });
-
-    // Raisin seul gauche
-    var rs = new THREE.Mesh(RaisinGeom, RaisinMaterial);
-    rs.scale.set(2.0, 1.8, 1.8);
-    rs.position.set(-35, 228, 605);
-    rs.castShadow = true; rs.receiveShadow = true;
-    raisinGroup.add(rs);
-}
-
-function drawTige() {
-    var material = new THREE.MeshPhongMaterial({
-        color: 0x4a3010, shininess: 8, side: THREE.DoubleSide,
-    });
-
-    [
-        // tige grappe table
-        { group: troisraisinGroup, pts: [
-            [163,228,593],[162,232,580],[160,238,568],[158,244,555]
-        ], r: 1.0 },
-        // tige raisin seul
-        { group: raisinGroup, pts: [[-35,228,605],[-42,235,600],[-50,242,596]], r: 0.9 },
-    ].forEach(({ group, pts, r }) => {
-        var curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-        var tige = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, r, 8, false), material);
-        tige.frustumCulled = false;
-        tige.castShadow = true;
-        group.add(tige);
-    });
-}
-
-function drawPomme() {
-    // Pomme verte sur la table : TABLE_TOP=220, pomme r~22 -> centre y=220+22=242
-    var Textureloader = new THREE.TextureLoader();
-    var PommeMat = new THREE.MeshPhongMaterial({
-        map: Textureloader.load('./assets/peau_fruit.jpg'),
-        color: 0x6aaa30, shininess: 25, emissive: 0x0a1a05, specular: 0x88bb55
-    });
-    var PommeGeom = new THREE.SphereGeometry( 5, 32, 32 );
-    PommeGeom.computeVertexNormals();
-
-    var pomme = new THREE.Mesh(PommeGeom, PommeMat);
-    pomme.scale.set(4.4, 4.2, 4.3);
-    pomme.position.set(100, 242, 560); // derrière les noix (z=588-620)
-    pomme.castShadow = true;
-    pomme.receiveShadow = true;
-    pommetableGroup.add(pomme);
-}
-
-function drawMirror(){
-    const mirror = new Reflector(new THREE.PlaneGeometry(400, 100), {
+function drawMirror() {
+    const mirror = new Reflector(new THREE.PlaneGeometry(400, 500), {
         clipBias: 0.003,
         textureWidth:  window.innerWidth  * window.devicePixelRatio,
         textureHeight: window.innerHeight * window.devicePixelRatio,
     });
-    mirror.position.set(0, 350, 300);
+    mirror.position.set(-474, 350, 600);
+    mirror.rotation.y = Math.PI / 2;
     mirrorGroup.add(mirror);
     window.scene.add(mirrorGroup);
-
-    var Textureloader = new THREE.TextureLoader();
-    var material = new THREE.MeshPhongMaterial({ map: Textureloader.load('./assets/wood.jpg') });
-
-    [[-195,319,284],[195,319,284]].forEach(pos => {
-        var leg = new THREE.Mesh(new THREE.BoxGeometry(20, 200, 20), material);
-        leg.position.set(...pos); leg.castShadow = true; leg.receiveShadow = true;
-        mirrorGroup.add(leg);
-    });
-    var dossier = new THREE.Mesh(new THREE.BoxGeometry(400, 140, 30), material);
-    dossier.position.set(0, 350, 284);
-    dossier.castShadow = true; dossier.receiveShadow = true;
-    mirrorGroup.add(dossier);
 }
 
 function drawVase() {
-
     var loader = new GLTFLoader();
-
     loader.load(
         './assets/vase_fruit.glb',
         function(gltf) {
             var model = gltf.scene;
-
-            // Auto-scale : hauteur cible ~200 unites scene
             var box3 = new THREE.Box3().setFromObject(model);
             var size = new THREE.Vector3();
             box3.getSize(size);
-            var targetHeight = 200;
-            var scale = targetHeight / size.y;
+            var scale = 200 / size.y;
             model.scale.setScalar(scale);
-
-            // Recentrer et poser sur la table
             box3.setFromObject(model);
             var center = new THREE.Vector3();
             box3.getCenter(center);
-            model.position.x = -center.x;
+            model.position.x = -center.x + 200;
+            model.position.y = 220 - box3.min.y;
             model.position.z = 500 - center.z;
-            model.position.y = 220 - box3.min.y * scale;
+            model.rotation.y = -Math.PI / 2;
 
-            // Orientation correcte
-            model.rotation.y = Math.PI + Math.PI / 2;
+            var FRUITS_TABLE_PARTS = ['tripo_part_6','tripo_part_16','tripo_part_19','tripo_part_20'];
+            window.vaseAndFruitsMeshes = [];
+            window.fruitsTableMeshes   = [];
 
-            // Ombres + materiau
             model.traverse(function(child) {
-                if (child.isMesh) {
-                    child.castShadow    = true;
-                    child.receiveShadow = true;
-                    if (child.material) child.material.needsUpdate = true;
+                if (!child.isMesh) return;
+                child.castShadow    = true;
+                child.receiveShadow = true;
+                var partName = '';
+                var node = child;
+                while (node) {
+                    if (node.name && node.name.indexOf('tripo_part') !== -1) {
+                        partName = node.name; break;
+                    }
+                    node = node.parent;
+                }
+                if (FRUITS_TABLE_PARTS.indexOf(partName) !== -1) {
+                    window.fruitsTableMeshes.push(child);
+                } else {
+                    window.vaseAndFruitsMeshes.push(child);
                 }
             });
 
-            // Ref globale pour GUI
-            tazzaGroup = model;
             window.scene.add(model);
-            console.log('GLB charge, scale=' + scale.toFixed(2));
+            tazzaGroup = model;
         },
-        function(xhr) {
-            if (xhr.total) console.log('GLB : ' + Math.round(xhr.loaded/xhr.total*100) + '%');
-        },
-        function(err) {
-            console.error('Erreur GLB :', err);
-        }
+        function(xhr) { if (xhr.total) console.log('GLB : ' + Math.round(xhr.loaded/xhr.total*100) + '%'); },
+        function(err) { console.error('Erreur GLB :', err); }
     );
 }
 
+function drawKitzune() {
+    var dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+    var loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
 
-// ── FILTRE PEINTURE ──────────────────────────────────────────────────────────
+    loader.load(
+        './assets/kitzune_-_Copy.glb',
+        function(gltf) {
+            var model = gltf.scene;
+            var box3 = new THREE.Box3().setFromObject(model);
+            var size = new THREE.Vector3();
+            box3.getSize(size);
+            var scale = 100 / size.y;
+            model.scale.setScalar(scale);
+            box3.setFromObject(model);
+            var center = new THREE.Vector3();
+            box3.getCenter(center);
+            model.position.x = -center.x + 50;
+            model.position.y = -130 - box3.min.y;
+            model.position.z = -center.z + 220;
+            model.rotation.y = -Math.PI / 2;
+            model.traverse(function(child) {
+                if (!child.isMesh) return;
+                child.castShadow    = true;
+                child.receiveShadow = true;
+            });
+            window.scene.add(model);
+            window.kitzuneModel = model;
+        },
+        function(xhr) { if (xhr.total) console.log('Kitzune : ' + Math.round(xhr.loaded/xhr.total*100) + '%'); },
+        function(err) { console.error('Erreur Kitzune GLB :', err); }
+    );
+}
+
+function drawCanvas() {
+    var dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+    var loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+
+    loader.load(
+        './assets/canvas.glb',
+        function(gltf) {
+            var model = gltf.scene;
+            var box3 = new THREE.Box3().setFromObject(model);
+            var size = new THREE.Vector3();
+            box3.getSize(size);
+            var scale = 900 / size.y;
+            model.scale.setScalar(scale);
+            box3.setFromObject(model);
+            var center = new THREE.Vector3();
+            box3.getCenter(center);
+            model.position.x = -center.x + 775;
+            model.position.y = -130 - box3.min.y;
+            model.position.z = -center.z + 1550;
+            model.rotation.y = 0;
+            model.traverse(function(child) {
+                if (!child.isMesh) return;
+                child.castShadow    = true;
+                child.receiveShadow = true;
+            });
+            window.scene.add(model);
+            window.canvasModel = model;
+
+
+            var tableauTex = new THREE.TextureLoader().load('./coupe-fruit.jpg');
+            var tableauMat = new THREE.MeshPhongMaterial({ map: tableauTex, shininess: 5, specular: 0x555555 });    
+            var tableau = new THREE.Mesh(new THREE.PlaneGeometry(300, 224), tableauMat);
+            tableau.position.set(-center.x + 790, 60 - box3.min.y, -center.z + 1490);
+            tableau.rotation.x = -Math.PI / 12;
+            tableau.rotation.y = Math.PI / 7
+            tableau.rotation.z = Math.PI / 24;
+            window.scene.add(tableau);
+            window.canvasModel = tableau;
+        },
+        function(xhr) { if (xhr.total) console.log('Canvas : ' + Math.round(xhr.loaded/xhr.total*100) + '%'); },
+        function(err) { console.error('Erreur Canvas GLB :', err); }
+    );
+
+
+
+}
+
+function drawDustWindow() {
+    var dustTex = new THREE.TextureLoader().load('./assets/dust.png');
+    var dustMat = new THREE.MeshPhongMaterial({
+        map: dustTex,
+        transparent: true,
+        opacity: 0.25,
+        depthWrite: false,
+        side: THREE.DoubleSide
+    });
+    var dust = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), dustMat);
+    dust.position.set(1288, 500, 950);
+    dust.rotation.y = -Math.PI / 2;
+    scene.add(dust);
+}
+
+function drawSprites() {
+    var spriteCanvas = document.createElement('canvas');
+    spriteCanvas.width = 32; spriteCanvas.height = 32;
+    var sCtx = spriteCanvas.getContext('2d');
+    var grad = sCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, 'rgba(255, 240, 200, 0.9)');
+    grad.addColorStop(0.4, 'rgba(255, 220, 150, 0.4)');
+    grad.addColorStop(1, 'rgba(255, 200, 100, 0)');
+    sCtx.fillStyle = grad;
+    sCtx.fillRect(0, 0, 32, 32);
+    var spriteTex = new THREE.CanvasTexture(spriteCanvas);
+    var spriteMat = new THREE.SpriteMaterial({
+        map: spriteTex, transparent: true, opacity: 0.6,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    window.dustSprites = [];
+    for (var i = 0; i < 25; i++) {
+        var sprite = new THREE.Sprite(spriteMat.clone());
+        var sx = -400 + Math.random() * 1600;
+        var sy = 100 + Math.random() * 600;
+        var sz = 200 + Math.random() * 1000;
+        sprite.position.set(sx, sy, sz);
+        var sc = 8 + Math.random() * 18;
+        sprite.scale.set(sc, sc, 1);
+        sprite.userData.speed = 0.2 + Math.random() * 0.5;
+        sprite.userData.amp   = 20 + Math.random() * 40;
+        sprite.userData.phase = Math.random() * Math.PI * 2;
+        sprite.userData.baseY = sy;
+        window.scene.add(sprite);
+        window.dustSprites.push(sprite);
+    }
+}
+
 function initPaintFilter() {
+    const container = document.getElementById('webGL');
     paintCanvas = document.createElement('canvas');
-    // overlay direct sans blend mode pour que l'effet soit visible et fort
-    paintCanvas.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;display:none;';
-    document.getElementById('webGL').appendChild(paintCanvas);
+    paintCanvas.style.position = 'absolute';
+    paintCanvas.style.top = '0';
+    paintCanvas.style.left = '0';
+    paintCanvas.style.width = '100%';
+    paintCanvas.style.height = '100%';
+    paintCanvas.style.pointerEvents = 'none';
+    paintCanvas.style.zIndex = '10';
+    paintCanvas.style.display = 'none';
+    container.appendChild(paintCanvas);
     paintCtx = paintCanvas.getContext('2d');
+
+    function resize() {
+        const rect = container.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        paintCanvas.width = rect.width * dpr;
+        paintCanvas.height = rect.height * dpr;
+        paintCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
 }
 
 function applyPaintFilter() {
@@ -301,64 +510,54 @@ function applyPaintFilter() {
     paintCanvas.height = h;
     paintCtx.clearRect(0, 0, w, h);
 
-    // ── 1. Couche de base : patine chaude semi-transparente ───────────────────
     paintCtx.globalAlpha = 0.18;
     paintCtx.fillStyle = '#c8a870';
     paintCtx.fillRect(0, 0, w, h);
 
-    // ── 2. Grain de toile dense ───────────────────────────────────────────────
     paintCtx.globalAlpha = 0.12;
     var grainColors = ['#c8b48a','#b09068','#d4c090','#a08858','#e0cc96','#887050'];
     for (var i = 0; i < 25000; i++) {
         paintCtx.fillStyle = grainColors[i % grainColors.length];
-        paintCtx.fillRect(
-            Math.random() * w,
-            Math.random() * h,
-            Math.random() * 2.2,
-            Math.random() * 2.2
-        );
+        paintCtx.fillRect(Math.random()*w, Math.random()*h, Math.random()*2.2, Math.random()*2.2);
     }
 
-    // ── 3. Coups de pinceau orientés (direction principale ~30°) ─────────────
     var brushColors = ['#9a7a50','#b09060','#7a5830','#c0a070','#605028','#a08858'];
     paintCtx.globalAlpha = 0.09;
     for (var i = 0; i < 3000; i++) {
-        var x = Math.random() * w;
-        var y = Math.random() * h;
-        var ang = 0.5 + (Math.random() - 0.5) * 1.2;
-        var len = 10 + Math.random() * 35;
-        paintCtx.strokeStyle = brushColors[Math.floor(Math.random() * brushColors.length)];
-        paintCtx.lineWidth = 0.8 + Math.random() * 3.0;
+        var x = Math.random()*w, y = Math.random()*h;
+        var ang = 0.5 + (Math.random()-0.5)*1.2;
+        var len = 10 + Math.random()*35;
+        paintCtx.strokeStyle = brushColors[Math.floor(Math.random()*brushColors.length)];
+        paintCtx.lineWidth = 0.8 + Math.random()*3.0;
         paintCtx.lineCap = 'round';
         paintCtx.beginPath();
         paintCtx.moveTo(x, y);
-        paintCtx.lineTo(x + Math.cos(ang)*len, y + Math.sin(ang)*len);
+        paintCtx.lineTo(x+Math.cos(ang)*len, y+Math.sin(ang)*len);
         paintCtx.stroke();
     }
 
-    // ── 4. Craquelures (réseau de fines lignes sombres) ───────────────────────
     paintCtx.globalAlpha = 0.06;
     paintCtx.strokeStyle = '#3a2810';
     for (var k = 0; k < 80; k++) {
-        var x = Math.random() * w;
-        var y = Math.random() * h;
-        var len2 = 20 + Math.random() * 60;
-        var ang2 = Math.random() * Math.PI * 2;
-        paintCtx.lineWidth = 0.4 + Math.random() * 0.6;
+        var x = Math.random()*w, y = Math.random()*h;
+        var len2 = 20+Math.random()*60;
+        var ang2 = Math.random()*Math.PI*2;
+        paintCtx.lineWidth = 0.4+Math.random()*0.6;
         paintCtx.beginPath();
         paintCtx.moveTo(x, y);
         paintCtx.quadraticCurveTo(
-            x + Math.cos(ang2+0.5)*len2*0.5, y + Math.sin(ang2+0.5)*len2*0.5,
-            x + Math.cos(ang2)*len2, y + Math.sin(ang2)*len2
+            x+Math.cos(ang2+0.5)*len2*0.5,
+            y+Math.sin(ang2+0.5)*len2*0.5,
+            x+Math.cos(ang2)*len2,
+            y+Math.sin(ang2)*len2
         );
         paintCtx.stroke();
     }
 
-    // ── 5. Vignette forte sur les bords (comme un tableau encadré) ────────────
     var vig = paintCtx.createRadialGradient(w*0.5, h*0.48, h*0.18, w*0.5, h*0.5, h*0.85);
-    vig.addColorStop(0,   'rgba(0,0,0,0)');
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
     vig.addColorStop(0.55,'rgba(15,8,2,0.10)');
-    vig.addColorStop(1,   'rgba(20,10,2,0.72)');
+    vig.addColorStop(1, 'rgba(20,10,2,0.72)');
     paintCtx.globalAlpha = 1.0;
     paintCtx.fillStyle = vig;
     paintCtx.fillRect(0, 0, w, h);
@@ -374,16 +573,20 @@ function init() {
     var canvasRatio = 846 / 494;
     renderer = new THREE.WebGLRenderer( { antialias: true } );
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.gammaInput = true;
     renderer.gammaOutput = true;
     renderer.setClearColor( 0x999999, 1.0 );
 
     camera = new THREE.PerspectiveCamera( 30, canvasRatio, 1, 10000 );
     cameraControls = new OrbitControls(camera, renderer.domElement);
-    camera.position.set(0, 500, 1500);
-    cameraControls.target.set(0, 300, 500);
-    cameraControls.enablePan = true;
+    cameraControls.target.set(250, 350, 500);
+    camera.position.set(200, 390, 1150);
+    cameraControls.enablePan = false;
+    cameraControls.minAzimuthAngle = -0.2;
+    cameraControls.maxAzimuthAngle =  0.2;
+    cameraControls.minPolarAngle   = Math.PI / 4;
+    cameraControls.maxPolarAngle   = Math.PI / 2.3;
     cameraControls.minDistance = 200;
     cameraControls.maxDistance = 4000;
     cameraControls.update();
@@ -401,10 +604,26 @@ function addToDOM() {
 
 function animate() { window.requestAnimationFrame(animate); render(); }
 
+var animClock = 0;
+
 function render() {
     var delta = clock.getDelta();
+    animClock += delta;
     cameraControls.update(delta);
     updateLight();
+    if (window.dustSprites) {
+        window.dustSprites.forEach(function(s) {
+            s.position.y = s.userData.baseY + Math.sin(animClock * s.userData.speed + s.userData.phase) * s.userData.amp * 0.1;
+            s.position.x += Math.sin(animClock * 0.3 + s.userData.phase) * 0.05;
+        });
+    }
+    if (window.envCamera && tazzaGroup && tazzaGroup.visible !== false) {
+        try {
+            tazzaGroup.visible = false;
+            window.envCamera.update(renderer, window.scene);
+            tazzaGroup.visible = true;
+        } catch(e) { window.envCamera = null; }
+    }
     renderer.render(window.scene, camera);
 }
 
@@ -420,33 +639,97 @@ function updateLight() {
 }
 
 function setupGui() {
-    var defLight = { intensiteLumiere: 0.9, azimuth: 90, altitude: 45 };
-    var gui, ctrlI, ctrlAz, ctrlAl;
+    var defLight = { intensiteLumiere: 1.84, azimuth: 32, altitude: 20 };
+    var defCam   = { azimuth: 0, altitude: 20 };
+    var gui, ctrlI, ctrlAz, ctrlAl, ctrlCamAz, ctrlCamAl;
 
     effectController = {
         intensiteLumiere: defLight.intensiteLumiere,
         azimuth:   defLight.azimuth,
         altitude:  defLight.altitude,
-        ombres:    true,
-        pommeVisible:      true,
-        raisinsVisible:    true,
-        noixVisible:       true,
-        miroirVisible:     true,
-        fruitsVaseVisible: true,
-        cameraLibre: true,
+        camAzimuth:  defCam.azimuth,
+        camAltitude: defCam.altitude,
+        ombres: true,
+        miroirVisible: true,
+        particulesVisibles: true,
+        vaseAndFruitsVisible: true,
+        fruitsTableVisible: true,
+        kitzuneVisible: true,
+        canvasVisible: true,
+        cameraLibre: false,
+
         resetCamera: function() {
-            cameraControls.target.set(0, 300, 500);
-            camera.position.set(0, 500, 1500);
+            cameraControls.target.set(250, 350, 500);
+            camera.position.set(200, 390, 1150);
+            effectController.camAzimuth  = defCam.azimuth;
+            effectController.camAltitude = defCam.altitude;
+            if (ctrlCamAz) ctrlCamAz.updateDisplay();
+            if (ctrlCamAl) ctrlCamAl.updateDisplay();
             cameraControls.update();
         },
-        fogActif:   false,
-        fogDensite: 0.0005,
+
+        mirrorView: function() {
+            effectController.cameraLibre = true;
+            if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
+            cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
+            cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
+            cameraControls.enablePan = true;
+            effectController.camAzimuth  = 77;
+            effectController.camAltitude = 0;
+            if (ctrlCamAz) ctrlCamAz.updateDisplay();
+            if (ctrlCamAl) ctrlCamAl.updateDisplay();
+            var az   = 77 * Math.PI / 180;
+            var dist = 650;
+            camera.position.set(
+                cameraControls.target.x + dist * Math.sin(az),
+                cameraControls.target.y,
+                cameraControls.target.z + dist * Math.cos(az)
+            );
+            cameraControls.update();
+        },
+
+        windowView: function() {
+            effectController.cameraLibre = true;
+            if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
+            cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
+            cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
+            cameraControls.enablePan = true;
+            effectController.camAzimuth  = -103;
+            effectController.camAltitude = 0;
+            if (ctrlCamAz) ctrlCamAz.updateDisplay();
+            if (ctrlCamAl) ctrlCamAl.updateDisplay();
+            var az   = -103 * Math.PI / 180;
+            var dist = 650;
+            camera.position.set(
+                cameraControls.target.x + dist * Math.sin(az),
+                cameraControls.target.y,
+                cameraControls.target.z + dist * Math.cos(az)
+            );
+            cameraControls.update();
+        },
+
+        painterView: function() {
+            effectController.cameraLibre = true;
+            if (ctrlCamLibre) ctrlCamLibre.updateDisplay();
+            cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
+            cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
+            cameraControls.enablePan = true;
+            cameraControls.target.set(375, 300, 500);
+            camera.position.set(775, 500, 2950);
+            cameraControls.update();
+        },
+
+        fogActif: true,
+        fogDensite: 0.00015,
         filtrePeinture: false,
+
         resetLumiere: function() {
             effectController.intensiteLumiere = defLight.intensiteLumiere;
             effectController.azimuth          = defLight.azimuth;
             effectController.altitude         = defLight.altitude;
-            ctrlI.updateDisplay(); ctrlAz.updateDisplay(); ctrlAl.updateDisplay();
+            ctrlI.updateDisplay();
+            ctrlAz.updateDisplay();
+            ctrlAl.updateDisplay();
             updateLight();
         }
     };
@@ -455,10 +738,34 @@ function setupGui() {
     gui = new dat.GUI({ autoPlace: false, width: 300 });
     if (guiContainer) guiContainer.appendChild(gui.domElement);
 
-    // CAMERA
     var camF = gui.addFolder('Camera');
-    camF.add(effectController, 'resetCamera').name('Reset camera');
-    camF.add(effectController, 'cameraLibre').name('Camera libre').onChange(function(val) {
+    camF.add(effectController, 'resetCamera').name('Painting POV');
+    camF.add(effectController, 'mirrorView').name('Mirror View');
+    camF.add(effectController, 'windowView').name('Window View');
+    camF.add(effectController, 'painterView').name('Painter POV');
+    ctrlCamAz = camF.add(effectController, 'camAzimuth', -180, 180).name('Azimuth').onChange(function(v) {
+        var az = v * Math.PI / 180;
+        var al = effectController.camAltitude * Math.PI / 180;
+        var dist = camera.position.distanceTo(cameraControls.target);
+        camera.position.set(
+            cameraControls.target.x + dist * Math.cos(al) * Math.sin(az),
+            cameraControls.target.y + dist * Math.sin(al),
+            cameraControls.target.z + dist * Math.cos(al) * Math.cos(az)
+        );
+        cameraControls.update();
+    });
+    ctrlCamAl = camF.add(effectController, 'camAltitude', -60, 80).name('Altitude').onChange(function(v) {
+        var az = effectController.camAzimuth * Math.PI / 180;
+        var al = v * Math.PI / 180;
+        var dist = camera.position.distanceTo(cameraControls.target);
+        camera.position.set(
+            cameraControls.target.x + dist * Math.cos(al) * Math.sin(az),
+            cameraControls.target.y + dist * Math.sin(al),
+            cameraControls.target.z + dist * Math.cos(al) * Math.cos(az)
+        );
+        cameraControls.update();
+    });
+    var ctrlCamLibre = camF.add(effectController, 'cameraLibre').name('Camera libre').onChange(function(val) {
         if (val) {
             cameraControls.minAzimuthAngle = -Infinity; cameraControls.maxAzimuthAngle = Infinity;
             cameraControls.minPolarAngle = 0; cameraControls.maxPolarAngle = Math.PI;
@@ -471,7 +778,6 @@ function setupGui() {
     });
     camF.open();
 
-    // LUMIERE
     var lumF = gui.addFolder('Lumiere');
     lumF.add(effectController, 'resetLumiere').name('Reset lumiere');
     ctrlI  = lumF.add(effectController, 'intensiteLumiere', 0, 10).name('Intensite').onChange(v => {
@@ -484,36 +790,44 @@ function setupGui() {
     ctrlAl = lumF.add(effectController, 'altitude', -90, 90).name('Altitude').onChange(v => {
         light.position.y = Math.sin(v*Math.PI/180)*1000;
     });
-    lumF.add(effectController, 'ombres').name('Ombres').onChange(v => { light.castShadow = v; });
+    lumF.add(effectController, 'ombres').name('Ombres portées').onChange(v => {
+        light.castShadow = v;
+        renderer.shadowMap.enabled = v;
+    });
     lumF.open();
 
-    // OBJETS
-    var objF = gui.addFolder('Objets');
-    objF.add(effectController, 'pommeVisible').name('Pomme (table)').onChange(v => { pommetableGroup.visible = v; });
-    objF.add(effectController, 'raisinsVisible').name('Raisins (table)').onChange(v => {
-        troisraisinGroup.visible = v; raisinGroup.visible = v;
+    var effetsF = gui.addFolder('Effets');
+    effetsF.add(effectController, 'filtrePeinture').name('Filtre peinture').onChange(function(val) {
+        paintFilterActive = val;
+        if (val) {
+            paintCanvas.style.display = 'block';
+            applyPaintFilter();
+        } else {
+            disablePaintFilter();
+        }
     });
-    objF.add(effectController, 'noixVisible').name('Noix (table)').onChange(v => { noixtableGroup.visible = v; });
-    objF.add(effectController, 'fruitsVaseVisible').name('Fruits (vase)').onChange(v => {
-        tazzaGroup.children.forEach((c, i) => { if (i >= 6) c.visible = v; });
-    });
-    objF.add(effectController, 'miroirVisible').name('Miroir').onChange(v => { mirrorGroup.visible = v; });
-    objF.open();
+    effetsF.open();
 
-    // EFFETS
-    var effF = gui.addFolder('Effets');
-    effF.add(effectController, 'fogActif').name('Brouillard').onChange(v => {
-        window.scene.fog = v ? new THREE.FogExp2(0x888880, effectController.fogDensite) : null;
+    var objF = gui.addFolder('Objets');
+    objF.add(effectController, 'vaseAndFruitsVisible').name('Vase + Fruits').onChange(v => {
+        if (window.vaseAndFruitsMeshes) window.vaseAndFruitsMeshes.forEach(m => { m.visible = v; });
     });
-    effF.add(effectController, 'fogDensite', 0.0001, 0.005).name('Densite fog').onChange(v => {
-        if (effectController.fogActif && window.scene.fog) window.scene.fog.density = v;
+    objF.add(effectController, 'fruitsTableVisible').name('Fruits (table)').onChange(v => {
+        if (window.fruitsTableMeshes) window.fruitsTableMeshes.forEach(m => { m.visible = v; });
     });
-    effF.add(effectController, 'filtrePeinture').name('Filtre peinture').onChange(v => {
-        paintFilterActive = v;
-        if (v) { paintCanvas.style.display = 'block'; applyPaintFilter(); }
-        else    { disablePaintFilter(); }
+    objF.add(effectController, 'miroirVisible').name('Miroir').onChange(v => {
+        mirrorGroup.visible = v;
     });
-    effF.open();
+    objF.add(effectController, 'particulesVisibles').name('Particules').onChange(v => {
+        if (window.dustSprites) window.dustSprites.forEach(s => { s.visible = v; });
+    });
+    objF.add(effectController, 'kitzuneVisible').name('Chat Kitzune').onChange(v => {
+        if (window.kitzuneModel) window.kitzuneModel.visible = v;
+    });
+    objF.add(effectController, 'canvasVisible').name('Canvas').onChange(v => {
+        if (window.canvasModel) window.canvasModel.visible = v;
+    });
+    objF.open();
 }
 
 function resizeRendererToDisplaySize() {
