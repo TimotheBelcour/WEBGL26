@@ -408,10 +408,24 @@ function drawCanvas() {
             });
             window.scene.add(model);
             window.canvasModel = model;
+
+
+            var tableauTex = new THREE.TextureLoader().load('./coupe-fruit.jpg');
+            var tableauMat = new THREE.MeshPhongMaterial({ map: tableauTex, shininess: 5, specular: 0x555555 });    
+            var tableau = new THREE.Mesh(new THREE.PlaneGeometry(300, 224), tableauMat);
+            tableau.position.set(-center.x + 790, 60 - box3.min.y, -center.z + 1490);
+            tableau.rotation.x = -Math.PI / 12;
+            tableau.rotation.y = Math.PI / 7
+            tableau.rotation.z = Math.PI / 24;
+            window.scene.add(tableau);
+            window.canvasModel = tableau;
         },
         function(xhr) { if (xhr.total) console.log('Canvas : ' + Math.round(xhr.loaded/xhr.total*100) + '%'); },
         function(err) { console.error('Erreur Canvas GLB :', err); }
     );
+
+
+
 }
 
 function drawDustWindow() {
