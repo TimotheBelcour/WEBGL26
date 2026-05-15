@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chambre de Van Gogh en WebGL</title>
+    <title>Observatoire lunaire interactif</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/style.css" />
     <script type="importmap">
@@ -17,38 +17,38 @@
   </head>
   <body>
     <header class="page-header">
-      <h1>Chambre de Van Gogh en WebGL</h1>
-      <p>Interprétation 3D stylisée de la chambre d’Arles</p>
+      <h1>Observatoire lunaire interactif</h1>
+      <p>Scène WebGL / Three.js légère avec textures procédurales, interactions et animations sobres.</p>
     </header>
 
-    <main class="viewer" aria-label="Scène WebGL : Chambre de Van Gogh">
+    <main class="viewer" aria-label="Scène WebGL : observatoire lunaire interactif">
       <div id="scene-container"></div>
 
       <aside class="control-panel" aria-label="Contrôles de la scène">
         <h2>Contrôles</h2>
         <label>
-          <span>Fenêtre</span>
-          <input id="window-intensity" type="range" min="0.25" max="2.4" step="0.05" value="1.15" />
+          <span>Lune</span>
+          <input id="moon-intensity" type="range" min="0.4" max="3" step="0.05" value="1.65" />
         </label>
         <label>
           <span>Lampe</span>
-          <input id="lamp-intensity" type="range" min="0" max="2.6" step="0.05" value="1.25" />
+          <input id="lamp-intensity" type="range" min="0.2" max="3" step="0.05" value="1.85" />
         </label>
         <label>
           <span>Brouillard</span>
-          <input id="fog-density" type="range" min="0" max="0.04" step="0.001" value="0.007" />
+          <input id="fog-density" type="range" min="0" max="0.06" step="0.001" value="0.018" />
         </label>
         <label>
           <span>Miroir</span>
-          <input id="mirror-opacity" type="range" min="0.18" max="0.82" step="0.02" value="0.52" />
+          <input id="mirror-intensity" type="range" min="0" max="1" step="0.02" value="0.72" />
         </label>
         <label>
           <span>Animation</span>
           <input id="animation-speed" type="range" min="0" max="2" step="0.05" value="1" />
         </label>
         <label class="toggle-row">
-          <span>Sprites</span>
-          <input id="sprites-toggle" type="checkbox" checked />
+          <span>Étoiles</span>
+          <input id="stars-toggle" type="checkbox" checked />
         </label>
       </aside>
 
@@ -57,20 +57,24 @@
       <aside class="selection-panel" aria-live="polite">
         <span>Objet sélectionné</span>
         <strong id="selected-object">Aucun</strong>
-        <p id="selected-description">Cliquez sur un meuble ou une surface de la chambre.</p>
+        <p id="selected-description">Cliquez sur un élément de l'observatoire.</p>
       </aside>
     </main>
 
     <section class="technical-notes" aria-labelledby="technical-title">
       <h2 id="technical-title">Explications techniques</h2>
       <p>
-        La chambre est construite en primitives Three.js simples : murs, sol, lit, chaises,
-        table, fenêtre, tableaux et miroir. Les formes sont volontairement stylisées et
-        légèrement exagérées pour rappeler la perspective du tableau.
+        La scène utilise des primitives Three.js groupées : cylindres et supports pour le télescope,
+        sphères pour la lune et la coupole, plans et cylindres pour la plateforme, le bassin et les rochers.
       </p>
       <p>
-        Les textures, normal maps, specular maps, sprites transparents, skybox et environment map
-        sont générés par canvas afin de garder un projet léger et autonome.
+        L'éclairage combine une ambiance faible, une lumière froide lunaire et une lampe chaude avec ombres
+        portées. Les textures, normal map et specular map sont générées par canvas pour garder le projet léger.
+      </p>
+      <p>
+        Le ciel nocturne est une skybox sphérique, l'environment map procédurale est appliquée au métal, au verre
+        et au bassin. Les sprites d'étoiles scintillent, le brouillard est contrôlable, le miroir ondule, et le
+        picking affiche une description des objets.
       </p>
     </section>
 
