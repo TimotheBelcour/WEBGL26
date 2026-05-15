@@ -682,7 +682,7 @@ effectController = {
         if (ctrlCamAz) ctrlCamAz.updateDisplay();
         if (ctrlCamAl) ctrlCamAl.updateDisplay();
         var az   = -103 * Math.PI / 180;
-        var dist = 1150;
+        var dist = 630;
         camera.position.set(
             cameraControls.target.x + dist * Math.sin(az),
             cameraControls.target.y,
