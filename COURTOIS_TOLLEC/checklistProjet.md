@@ -9,13 +9,13 @@
 - [X] Ombres portées *
 - [X] Position de la caméra *
 - [X] Brouillard
-- [ ] Effet miroir *
+- [x] Effet miroir *
 - [X] Texture classique *
 - [X] Texture avec transparence *
 - [x] Sprites 
 - [X] Environment map *
 - [X] Skybox *
-- [ ] specular maps *
-- [ ] normal maps *
+- [x] specular maps *
+- [x] normal maps *
 - [X] Interaction par GUI oui/à voir
 - [x] Animation 
