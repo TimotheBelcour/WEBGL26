@@ -3,6 +3,11 @@ import * as THREE from 'three';
 import { OrbitControls }  from 'three/addons/controls/OrbitControls.js';
 import { GUI }            from 'three/addons/libs/lil-gui.module.min.js';
 import { GLTFLoader }     from 'three/addons/loaders/GLTFLoader.js';
+import { Reflector }      from 'three/addons/objects/Reflector.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { KuwaharaShader } from './shaders/KuwaharaShader.js';
 
 /* ═══════════════════════════════════════════════════
    VANITAS — scène unifiée
@@ -27,10 +32,12 @@ function matWood() { return new THREE.MeshPhongMaterial({ map: texWood }); }
 
 /* ── Paramètres GUI ── */
 var guiParams = {
-    /* Flamme & bulle */
+    /* Flamme */
     flameSpeed:    1.0,
     flameVisible:  true,
+    /* Bulle */
     bubbleVisible: true,
+    bubbleSize: 1.0,
     /* Lumières */
     ambientLight:  0.6,
     sunIntensity:  1.2,
@@ -39,10 +46,16 @@ var guiParams = {
     sunShadows:    true,
     /* Brouillard */
     fogEnabled:    true,
-    fogNear:       40,
-    fogFar:        120,
+    fogNear:       1,
+    fogFar:        75,
     /* Caméra */
     freeCamera:    false,
+    /* Mirroir */
+    mirrorVisible:    false,
+    /* Post Processing */
+    kuwahara: false,
+    kuwaharaRadius: 4,
+
 };
 
 /* ═══════════════════════════════════════════════════
@@ -129,6 +142,18 @@ function init() {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
     });
+}
+
+let composer;
+let kuwaharaPass;
+
+function buildPostProcessing() {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+
+    kuwaharaPass = new ShaderPass(KuwaharaShader);
+    kuwaharaPass.enabled = false;
+    composer.addPass(kuwaharaPass);
 }
 
 /* ═══════════════════════════════════════════════════
@@ -235,6 +260,24 @@ function buildFloor() {
     shelf.receiveShadow = true;
     shelf.castShadow = true;
     scene.add(shelf);
+}
+
+function buildMirror() {
+    var MW = 4.0, MH = 5;
+ 
+    var mirror = new Reflector(new THREE.PlaneGeometry(MW, MH), {
+        clipBias:      0.003,
+        textureWidth:  1024,
+        textureHeight: 1024,
+        color:         new THREE.Color(0x8899aa),
+    });
+    /* Positionné à z=16.5, rotation Y=PI → fait face vers -Z (vers la scène) */
+    mirror.position.set(0, 6.5, 0);
+    mirror.rotation.set(45, 0, 0);
+    mirror.visible = guiParams.mirrorVisible;
+    scene.add(mirror);
+    window._mirror = mirror;
+
 }
 
 /* ═══════════════════════════════════════════════════
@@ -346,7 +389,9 @@ function buildBubble() {
 
     var bubbleMesh=new THREE.Mesh(new THREE.SphereGeometry(BR,48,48), bubbleMat);
     bubbleMesh.position.set(BX,BY,BZ);
+    bubbleMesh.scale.set(guiParams.bubbleSize, guiParams.bubbleSize, guiParams.bubbleSize);
     scene.add(bubbleMesh);
+
 
     function makeSpot(ox,oy,oz,scale) {
         var sc=document.createElement('canvas'); sc.width=sc.height=64;
@@ -417,15 +462,23 @@ function buildModels() {
     loader.load('models/pipe.glb', function(gltf) {
         var model = gltf.scene;
         model.scale.set(0.3, 0.3, 0.3);
-        model.position.set(2.9, 0.45, 2.1);
-        model.rotation.set(1.6, 0.04, -0.45);
+        model.position.set(2.9, 0.8, 2.1);
+        model.rotation.set(1, -0.2  , 0.45);
         model.traverse(function(child) {
             if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; }
         });
         scene.add(model);
     }, undefined, function(err){ console.error('models/pipe.glb :', err); });
 
-    
+    loader.load('models/papier.glb', function(gltf) {
+        var model = gltf.scene;
+        model.position.set(1, 0.74, 2);
+        model.rotation.set(0, 0.25, 0);
+        model.traverse(function(child) {
+            if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; }
+        });
+        scene.add(model);
+    }, undefined, function(err){ console.error('models/papier.glb :', err); });
 
     loader.load('models/truc_chelou.glb', function(gltf) {
         var model=gltf.scene;
@@ -470,59 +523,70 @@ function updateSunPosition() {
 function buildGUI() {
     var gui = new GUI({ title: 'Vanitas — contrôles' });
 
-    /* ── Flamme & bulle ── */
-    var fFlame = gui.addFolder('Flamme & bulle');
-    fFlame.add(guiParams, 'flameSpeed', 0.1, 3.0, 0.1).name('Vitesse flamme');
-    fFlame.add(guiParams, 'flameVisible').name('Flamme visible').onChange(function(v) {
+    /* ── Flamme ── */
+    var folder = gui.addFolder('Flamme');
+    folder.add(guiParams, 'flameSpeed', 0.1, 3.0, 0.1).name('Vitesse flamme');
+    folder.add(guiParams, 'flameVisible').name('Flamme visible').onChange(function(v) {
         if (window._flame) {
             window._flame.particles.visible = v;
             window._flame.glow.visible      = v;
             window._pointFire.visible       = v;
         }
     });
-    fFlame.add(guiParams, 'bubbleVisible').name('Bulle visible').onChange(function(v) {
+
+    /* ── Bulle ── */
+    var folder = gui.addFolder('Bulle');
+
+    folder.add(guiParams, 'bubbleVisible').name('Bulle visible').onChange(function(v) {
         if (window._bubble) {
             window._bubble.mesh.visible  = v;
             window._bubble.spot1.visible = v;
             window._bubble.spot2.visible = v;
         }
     });
+    folder.add(guiParams, 'bubbleSize', 0.1, 3.0, 0.1)
+    .name('Taille bulle')
+    .onChange(v => {
+        if (window._bubble) {
+            window._bubble.mesh.scale.set(v, v, v);
+        }
+    });
 
     /* ── Éclairage ── */
-    var fLight = gui.addFolder('Éclairage');
-    fLight.add(guiParams, 'ambientLight', 0.0, 1.0, 0.05)
+    var folder = gui.addFolder('Éclairage');
+    folder.add(guiParams, 'ambientLight', 0.0, 1.0, 0.05)
         .name('Lumière ambiante')
         .onChange(function(v) { if (window._ambient) window._ambient.intensity = v; });
-    fLight.add(guiParams, 'sunIntensity', 0.0, 4.0, 0.05)
+    folder.add(guiParams, 'sunIntensity', 0.0, 4.0, 0.05)
         .name('Intensité soleil')
         .onChange(function(v) { if (window._sun) window._sun.intensity = v; });
-    fLight.add(guiParams, 'sunAzimuth', 0, 360, 1)
+    folder.add(guiParams, 'sunAzimuth', 0, 360, 1)
         .name('Azimut (°)')
         .onChange(updateSunPosition);
-    fLight.add(guiParams, 'sunAltitude', 0, 90, 1)
+    folder.add(guiParams, 'sunAltitude', 0, 90, 1)
         .name('Altitude (°)')
         .onChange(updateSunPosition);
-    fLight.add(guiParams, 'sunShadows')
+    folder.add(guiParams, 'sunShadows')
         .name('Ombres')
         .onChange(function(v) { if (window._sun) window._sun.castShadow = v; });
 
     /* ── Brouillard ── */
-    var fFog = gui.addFolder('Brouillard');
-    fFog.add(guiParams, 'fogEnabled')
+    var folder = gui.addFolder('Brouillard');
+    folder.add(guiParams, 'fogEnabled')
         .name('Activer')
         .onChange(function(v) {
             scene.fog = v ? new THREE.Fog(0x1a1a2e, guiParams.fogNear, guiParams.fogFar) : null;
         });
-    fFog.add(guiParams, 'fogNear', 1, 150, 1)
+    folder.add(guiParams, 'fogNear', 1, 150, 1)
         .name('Début')
         .onChange(function(v) { if (scene.fog) scene.fog.near = v; });
-    fFog.add(guiParams, 'fogFar', 10, 400, 1)
+    folder.add(guiParams, 'fogFar', 10, 400, 1)
         .name('Fin')
         .onChange(function(v) { if (scene.fog) scene.fog.far = v; });
 
     /* ── Caméra ── */
-    var fCam = gui.addFolder('Caméra');
-    fCam.add(guiParams, 'freeCamera')
+    var folder = gui.addFolder('Caméra');
+    folder.add(guiParams, 'freeCamera')
         .name('Caméra libre')
         .onChange(function(v) {
             cameraControls.enabled = v;
@@ -533,6 +597,23 @@ function buildGUI() {
                 cameraControls.update();
             }
         });
+
+    /* ── Mirroir ── */
+    var folder = gui.addFolder('Mirroir');
+    folder.add(guiParams, 'mirrorVisible')
+        .name('Afficher miroir')
+        .onChange(v => {
+            if (window._mirror) window._mirror.visible = v;
+        });
+
+    /* ── Post processing ── */
+    var folder = gui.addFolder('Post processing');
+    folder.add(guiParams, 'kuwahara')
+    .name('Effet peinture')
+    .onChange(v => {
+        if (kuwaharaPass) kuwaharaPass.enabled = v;
+    });
+
 }
 
 /* ═══════════════════════════════════════════════════
@@ -542,6 +623,7 @@ function fillScene() {
     buildLights();
     buildSkybox();
     buildFloor();
+    buildMirror();
     buildFlame();
     buildFlowers();
     buildBubble();
@@ -624,10 +706,11 @@ function render() {
         }
     }
 
-    renderer.render(scene, camera);
+    composer.render(scene, camera);
 }
 
 init();
 fillScene();
 buildGUI();
+buildPostProcessing();
 animate();
