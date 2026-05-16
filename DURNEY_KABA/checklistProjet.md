@@ -22,16 +22,26 @@
 - [x] Interaction par GUI
 - [x] Animation
 
-## Justification courte
+## Justification très courte
 
-- Brouillard : `scene.fog` avec densité réglable.
-- Effet miroir : bassin réfléchissant animé avec environment map.
-- Texture classique : texture procédurale de plateforme.
-- Texture avec transparence : halo lunaire, coupole, lampe et sprites.
-- Sprites : étoiles scintillantes.
-- Environment map : appliquée au métal, au verre et au bassin.
-- Skybox : grande sphère inversée nocturne.
-- Specular map : carte procédurale sur le bassin.
-- Normal map : relief procédural sur plateforme, rochers et eau.
-- GUI : panneau de contrôle HTML.
-- Animation : lune, étoiles, lampe, coupole et reflet.
+- Esthetisme : composition géométrique colorée inspirée de Paul Klee.
+- Mise en page : titre, canvas, contrôles, zone de sélection.
+- Explications : section technique courte dans la page.
+- Légèreté : textures procédurales et dossier <3 Mo.
+- Géométrie : blocs, toits, soleil, formes personnalisées.
+- Couleur : palette chaude et contrastée.
+- Transparence : halos, sprites, zones de sélection.
+- Eclairage : lumière ambiante, directionnelle et soleil.
+- Ombres : blocs en relief avec ombres portées.
+- Caméra : vue perspective face au tableau.
+- Brouillard : `scene.fog`.
+- Effet miroir : reflet stylisé du soleil.
+- Texture classique : texture toile/papier procédurale.
+- Texture avec transparence : halos et sprites.
+- Sprites : poussières lumineuses.
+- Environment map : appliquée aux éléments brillants.
+- Skybox : environnement sobre autour de la composition.
+- Specular maps : brillance procédurale.
+- Normal maps : relief de toile.
+- GUI : panneau de réglages.
+- Animation : soleil, particules, lumière, miroir.
