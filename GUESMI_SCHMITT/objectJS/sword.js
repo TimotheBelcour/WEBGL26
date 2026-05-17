@@ -94,12 +94,6 @@ function makeBronzeSet(size = 128) {
     return { colorTex, normalTex, roughTex };
 }
 
-// Construction d'un manche cylindrique en bois avec un embout métallique
-//
-// Convention de construction
-//   - Manche cylindrique en bois
-//   - Embout métallique visible à l'extrémité
-
 export function addSword(scene, envMap) {
     const group = new THREE.Group();
 
@@ -117,9 +111,6 @@ export function addSword(scene, envMap) {
     });
 
     // ===== MANCHE BOIS =====
-    // Le bois s'épaissit progressivement vers l'extrémité métallique.
-    // On découpe donc la forme en tronçons dont le rayon croît de façon
-    // exponentielle, pour obtenir une masse plus lisible.
     const woodSet = makeWoodSet(512);
     [woodSet.colorTex, woodSet.normalTex, woodSet.roughTex].forEach(t => t.repeat.set(1, 2));
     const woodMaterial = new THREE.MeshStandardMaterial({
@@ -133,6 +124,7 @@ export function addSword(scene, envMap) {
         roughness: 0.95,
         metalness: 0.05
     });
+    
     const woodLength = 1.08;
     const woodSegments = 7;
     const woodStartX = -0.72;
@@ -143,8 +135,10 @@ export function addSword(scene, envMap) {
     for (let i = 0; i < woodSegments; i++) {
         const t0 = i / woodSegments;
         const t1 = (i + 1) / woodSegments;
+        
+        // CORRECTION ICI : Inversion des rayons pour correspondre à l'orientation post-rotation Z
         const segment = new THREE.Mesh(
-            new THREE.CylinderGeometry(radiusAt(t0), radiusAt(t1), segmentLength + 0.01, 22),
+            new THREE.CylinderGeometry(radiusAt(t1), radiusAt(t0), segmentLength + 0.005, 22),
             woodMaterial
         );
         segment.rotation.z = Math.PI / 2;
@@ -179,7 +173,6 @@ export function addSword(scene, envMap) {
     }
 
     // ===== EMBOUT MÉTALLIQUE =====
-    // Capuchon métallique à l'extrémité droite du manche
     const cap = new THREE.Mesh(
         new THREE.CylinderGeometry(0.20, 0.28, 0.38, 20),
         bronzeMat()
@@ -189,7 +182,6 @@ export function addSword(scene, envMap) {
     cap.castShadow = true;
     group.add(cap);
 
-    // Bague qui fait le tour de la partie métallique.
     const metalRing = new THREE.Mesh(
         new THREE.TorusGeometry(0.250, 0.018, 10, 28),
         bronzeMat()
@@ -199,7 +191,6 @@ export function addSword(scene, envMap) {
     metalRing.castShadow = true;
     group.add(metalRing);
 
-    // Petit bout rond au tout bout de l'embout.
     const capTip = new THREE.Mesh(
         new THREE.SphereGeometry(0.20, 16, 12),
         bronzeMat()
@@ -208,7 +199,6 @@ export function addSword(scene, envMap) {
     capTip.castShadow = true;
     group.add(capTip);
 
-    // Collerette sombre à l'interface bois/métal.
     const ferrule = new THREE.Mesh(
         new THREE.CylinderGeometry(0.09, 0.09, 0.07, 18),
         new THREE.MeshStandardMaterial({
@@ -224,10 +214,9 @@ export function addSword(scene, envMap) {
     ferrule.castShadow = true;
     group.add(ferrule);
 
-    // Cylindre posé à plat, visible à droite du casque
     group.rotation.set(-Math.PI / 2, Math.PI + 0.138, 0.8);
     group.scale.set(1.8, 1.5, 1.5);
-    group.position.set(3.5, 5.3, -0.5);
+    group.position.set(2.9, 5.3, -1.5);
 
     scene.add(group);
     return group;

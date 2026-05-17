@@ -19,7 +19,7 @@ export function addCandleLight(scene) {
     dripNormal.wrapS = dripNormal.wrapT = THREE.RepeatWrapping;
     dripNormal.repeat.set(1, 1);
 
-    // Cire — légère sub-surface scattering simulée via emissive faible.
+    // Cire — emissive faible pour simuler le SSS
     const waxMat = new THREE.MeshPhysicalMaterial({
         color: 0xe5d4b0,
         roughness: 0.55,
@@ -40,12 +40,8 @@ export function addCandleLight(scene) {
     body.castShadow = true;
     body.receiveShadow = true;
 
-    // Coulures de cire géométriques au sommet (4 gouttes irrégulières
-    // qui débordent par-dessus le bord supérieur).
-    // castShadow désactivé : projetées par la PointLight de la flamme
-    // toute proche, les gouttes produisaient des ombres dures
-    // disgracieuses sur le corps de la bougie. Le relief de la
-    // normalMap suffit à les faire ressortir.
+    // Coulures de cire au sommet — castShadow off (la PointLight proche
+    // produisait des ombres dures sur le corps de la bougie)
     const dripCount = 5;
     const drips = [];
     for (let i = 0; i < dripCount; i++) {
@@ -112,8 +108,7 @@ export function addCandleLight(scene) {
     const targetHeight = 3.0;
     candleGroup.scale.y = targetHeight / currentHeight;
 
-    // Position de la bougie : à gauche, en arrière-plan (contre le mur)
-    // pour matcher la composition du tableau de référence.
+    // Position calée sur le tableau de référence
     const candleX = -3.3;
     const candleZ = -2.6;
     placeObjectOnSurface(candleGroup, candleX, candleZ, 5.03);
@@ -121,8 +116,7 @@ export function addCandleLight(scene) {
     const candleBounds = new THREE.Box3().setFromObject(candleGroup);
     const flameY = candleBounds.max.y + 0.12;
 
-    // Coeur lumineux de la flamme : sphère blanche-jaune émissive forte
-    // (passe à travers le tone mapping pour rester saturée/visible).
+    // Cœur lumineux — toneMapped:false pour rester saturée
     const flame = new THREE.Mesh(
         new THREE.SphereGeometry(0.09, 16, 16),
         new THREE.MeshBasicMaterial({
@@ -163,18 +157,18 @@ export function addCandleLight(scene) {
     const pointLight = new THREE.PointLight(0xffa040, 18, 18, 1.5);
     pointLight.position.copy(flame.position);
     pointLight.castShadow = true;
-    // Ombre de la flamme adoucie : map plus haute résolution + radius
-    // important pour PCFSoftShadowMap. La bougie éclaire de très près,
-    // donc les ombres sont normalement très nettes ; le radius les
-    // adoucit pour évoquer la diffusion d'une vraie flamme.
+    // PointLight = 6 shadow maps → 1024 pour ne pas tuer le fps
     pointLight.shadow.mapSize.set(1024, 1024);
-    pointLight.shadow.bias = -0.0008;
-    pointLight.shadow.radius = 6;
-    pointLight.shadow.blurSamples = 16;
+    pointLight.shadow.bias = -0.0005;
+    pointLight.shadow.normalBias = 0.03;
+    pointLight.shadow.camera.near = 0.1;
+    pointLight.shadow.camera.far = 18;
+    pointLight.shadow.radius = 8;
+    pointLight.shadow.blurSamples = 24;
 
     scene.add(candleGroup, flame, glowSprite, flameSprite, pointLight);
 
-    // Vacillement procédural (somme de sinusoïdes désynchronisées)
+    // Vacillement : somme de 3 sinusoïdes désynchronisées
     let baseIntensity = pointLight.intensity;
     const baseScale = flameSprite.scale.clone();
     const baseGlowScale = glowSprite.scale.clone();

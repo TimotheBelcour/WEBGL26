@@ -2,11 +2,9 @@
 
 import * as THREE from "three";
 
-// Générateur de textures procédurales (CanvasTexture).
-// Pour chaque matériau (pierre, bois) on génère ses TROIS cartes (couleur,
-// normale, rugosité) en UNE SEULE PASSE, à partir de la même grille interne.
-// Comme ça les joints du relief tombent exactement aux mêmes pixels que les
-// joints de la couleur — pas d'offset visuel.
+// Textures procédurales (CanvasTexture). Pour chaque matériau, color +
+// normal + roughness sont calculés depuis le même heightfield → le relief
+// tombe pile sur les motifs de couleur.
 
 function createCanvas(size) {
     const canvas = document.createElement("canvas");
@@ -25,12 +23,8 @@ function mulberry32(seed) {
     };
 }
 
-// =====================================================================
-// PIERRE — palette tan/ocre chaude. La couleur, le heightfield, la
-// rugosité et l'AO sont calculés ensemble par bloc, puis la normal map
-// est dérivée par gradient Sobel sur le heightfield pour obtenir un
-// relief micro-bombé réaliste (et pas un simple biseau plat).
-// =====================================================================
+// PIERRE — palette tan/ocre, blocs maçonnés, normal dérivée par Sobel
+// sur le heightfield (relief bombé, pas de biseau plat).
 export function makeStoneSet(size = 512) {
     const colorC = createCanvas(size);
     const heightC = createCanvas(size);
@@ -213,11 +207,7 @@ export function makeStoneSet(size = 512) {
     return { colorTex, normalTex, roughTex, aoTex };
 }
 
-// =====================================================================
-// BOIS — heightfield 2D avec variation X (veines) + Y (déformation par
-// fibre) ; normales dérivées par gradient Sobel comme la pierre. Couleur,
-// rugosité et relief restent parfaitement alignés (même grille).
-// =====================================================================
+// BOIS — veines verticales, modulation horizontale, nœuds. Normales par Sobel.
 export function makeWoodSet(size = 512) {
     const colorC = createCanvas(size);
     const heightC = createCanvas(size);
@@ -599,205 +589,161 @@ export function makeFlameSpriteTexture(size = 256) {
     return tex;
 }
 
-// =====================================================================
-// CASQUE — jeu complet de maps PBR (normal + roughness + metalness +
-// displacement + specular) avec ornements structurés (rivets en grille,
-// bandes de renfort horizontales/verticales, croix décoratives gravées,
-// martelage de fond et griffures). Toutes les cartes dérivent du même
-// heightfield → reliefs alignés au pixel près.
-// =====================================================================
+// CASQUE — 10 maps PBR. Fente de visière + rebord saillant + rivets +
+// rainure axiale + arc décoratif sur le dôme. Tout dérivé du heightfield.
 export function makeHelmetMaps(size = 512) {
     const heightC = createCanvas(size);
     const roughC  = createCanvas(size);
     const metalC  = createCanvas(size);
     const specC   = createCanvas(size);
+    const aoC     = createCanvas(size);
+    const emisC   = createCanvas(size);
+    const clearC  = createCanvas(size);
     const hCtx = heightC.getContext("2d");
     const rCtx = roughC.getContext("2d");
     const mCtx = metalC.getContext("2d");
     const sCtx = specC.getContext("2d");
+    const aoCtx = aoC.getContext("2d");
+    const emCtx = emisC.getContext("2d");
+    const clCtx = clearC.getContext("2d");
     const rand = mulberry32(123);
 
-    // Bases : acier moyennement poli, entièrement métallique, spéculaire forte.
+    // Bases acier : poli moyen, full métal, spéculaire forte
     hCtx.fillStyle = "#7a7a7a"; hCtx.fillRect(0, 0, size, size);
     rCtx.fillStyle = "#666666"; rCtx.fillRect(0, 0, size, size);
     mCtx.fillStyle = "#f0f0f0"; mCtx.fillRect(0, 0, size, size);
     sCtx.fillStyle = "#cfcfcf"; sCtx.fillRect(0, 0, size, size);
+    aoCtx.fillStyle = "#e0e0e0"; aoCtx.fillRect(0, 0, size, size);
+    emCtx.fillStyle = "#000000"; emCtx.fillRect(0, 0, size, size);
+    clCtx.fillStyle = "#404040"; clCtx.fillRect(0, 0, size, size);
 
-    // ============ FOND : MARTELAGE FORGÉ ============
-    // Petites bosses convexes irrégulières — les reliefs majeurs (bandes,
-    // rivets, gravures) viendront par-dessus.
-    const cell = 22;
+    // Martelage forgé : grosses bosses espacées, gradient doux
+    const cell = 64;
     for (let y = 0; y < size; y += cell) {
         for (let x = 0; x < size; x += cell) {
-            const cx = x + cell / 2 + (rand() - 0.5) * 5;
-            const cy = y + cell / 2 + (rand() - 0.5) * 5;
-            const r = cell * 0.42 + rand() * 3;
+            const cx = x + cell / 2 + (rand() - 0.5) * 12;
+            const cy = y + cell / 2 + (rand() - 0.5) * 12;
+            const r = cell * 0.42 + rand() * 6;
             const grad = hCtx.createRadialGradient(cx, cy, 0, cx, cy, r);
-            grad.addColorStop(0, "#a8a8a8");
-            grad.addColorStop(0.7, "#7e7e7e");
-            grad.addColorStop(1, "#5a5a5a");
+            grad.addColorStop(0, "#8e8e8e");
+            grad.addColorStop(0.7, "#7a7a7a");
+            grad.addColorStop(1, "#6e6e6e");
             hCtx.fillStyle = grad;
             hCtx.beginPath(); hCtx.arc(cx, cy, r, 0, Math.PI * 2); hCtx.fill();
         }
     }
 
-    // ============ BANDES DE RENFORT HORIZONTALES ============
-    // Trois bandes saillantes (forge soudée) à 25%, 55% et 80% de la hauteur :
-    // évoquent les ceintures d'acier qui structurent un grand heaume.
-    const bandHeight = 16;
-    [0.25, 0.55, 0.80].forEach((yFrac) => {
-        const y = yFrac * size;
-        // Bande saillante : claire au centre, plus foncée en bordure
-        const grad = hCtx.createLinearGradient(0, y - bandHeight / 2, 0, y + bandHeight / 2);
-        grad.addColorStop(0, "#7a7a7a");
-        grad.addColorStop(0.15, "#c8c8c8");
-        grad.addColorStop(0.5, "#e8e8e8");
-        grad.addColorStop(0.85, "#c8c8c8");
-        grad.addColorStop(1, "#7a7a7a");
-        hCtx.fillStyle = grad;
-        hCtx.fillRect(0, y - bandHeight / 2, size, bandHeight);
+    // Fente des yeux — creux sombre fin (V≈0.57)
+    const slitY = size * 0.43;
+    const slitH = 8;
+    hCtx.fillStyle = "#101010";
+    hCtx.fillRect(0, slitY - slitH / 2, size, slitH);
+    rCtx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    rCtx.fillRect(0, slitY - slitH / 2, size, slitH);
+    sCtx.fillStyle = "rgba(60, 60, 60, 0.8)";
+    sCtx.fillRect(0, slitY - slitH / 2, size, slitH);
 
-        // Sur la bande : moins rugueux (acier poli par la forge)
-        rCtx.fillStyle = "#3a3a3a";
-        rCtx.fillRect(0, y - bandHeight / 2 + 2, size, bandHeight - 4);
+    // Rebord saillant juste au-dessus — la lèvre du masque
+    const ridgeY = slitY - 7;
+    const ridgeH = 5;
+    const ridgeGrad = hCtx.createLinearGradient(0, ridgeY - ridgeH / 2, 0, ridgeY + ridgeH / 2);
+    ridgeGrad.addColorStop(0, "#8a8a8a");
+    ridgeGrad.addColorStop(0.5, "#d8d8d8");
+    ridgeGrad.addColorStop(1, "#8a8a8a");
+    hCtx.fillStyle = ridgeGrad;
+    hCtx.fillRect(0, ridgeY - ridgeH / 2, size, ridgeH);
+    rCtx.fillStyle = "#4a4a4a"; // arête polie, plus lisse
+    rCtx.fillRect(0, ridgeY - ridgeH / 2, size, ridgeH);
+    sCtx.fillStyle = "#ffffff";
+    sCtx.fillRect(0, ridgeY - ridgeH / 2, size, ridgeH);
+    clCtx.fillStyle = "#f0f0f0";
+    clCtx.fillRect(0, ridgeY - ridgeH / 2 + 1, size, ridgeH - 2);
+    // Lèvre chaude — reflet de bougie qui accroche l'arête
+    const ridgeEm = emCtx.createLinearGradient(0, ridgeY - ridgeH / 2, 0, ridgeY + ridgeH / 2);
+    ridgeEm.addColorStop(0, "rgba(0, 0, 0, 0)");
+    ridgeEm.addColorStop(0.5, "rgba(120, 55, 20, 0.7)");
+    ridgeEm.addColorStop(1, "rgba(0, 0, 0, 0)");
+    emCtx.fillStyle = ridgeEm;
+    emCtx.fillRect(0, ridgeY - ridgeH / 2, size, ridgeH);
 
-        // Spéculaire renforcée
-        sCtx.fillStyle = "#ffffff";
-        sCtx.fillRect(0, y - bandHeight / 2 + 2, size, bandHeight - 4);
-
-        // Métal pur
-        mCtx.fillStyle = "#ffffff";
-        mCtx.fillRect(0, y - bandHeight / 2 + 1, size, bandHeight - 2);
-    });
-
-    // ============ BANDES DE RENFORT VERTICALES ============
-    // Deux bandes verticales pour évoquer les "côtes" de renfort axial.
-    [0.33, 0.67].forEach((xFrac) => {
-        const x = xFrac * size;
-        const grad = hCtx.createLinearGradient(x - bandHeight / 2, 0, x + bandHeight / 2, 0);
-        grad.addColorStop(0, "#7a7a7a");
-        grad.addColorStop(0.15, "#c8c8c8");
-        grad.addColorStop(0.5, "#e8e8e8");
-        grad.addColorStop(0.85, "#c8c8c8");
-        grad.addColorStop(1, "#7a7a7a");
-        hCtx.fillStyle = grad;
-        hCtx.fillRect(x - bandHeight / 2, 0, bandHeight, size);
-
-        rCtx.fillStyle = "#3a3a3a";
-        rCtx.fillRect(x - bandHeight / 2 + 2, 0, bandHeight - 4, size);
-        sCtx.fillStyle = "#ffffff";
-        sCtx.fillRect(x - bandHeight / 2 + 2, 0, bandHeight - 4, size);
-        mCtx.fillStyle = "#ffffff";
-        mCtx.fillRect(x - bandHeight / 2 + 1, 0, bandHeight - 2, size);
-    });
-
-    // ============ RIVETS EN GRILLE RÉGULIÈRE ============
-    // Pose des rivets aux INTERSECTIONS des bandes (points de jonction
-    // structurels), comme sur un vrai heaume forgé.
-    const rivetXs = [0.33, 0.67].map(f => f * size);
-    const rivetYs = [0.25, 0.55, 0.80].map(f => f * size);
-    // + rivets supplémentaires sur les bords et au centre des panneaux
-    const extraXs = [0.10, 0.50, 0.90].map(f => f * size);
-    const extraYs = [0.40, 0.68].map(f => f * size);
-
+    // Rivets de fixation de la visière (sous la fente)
     function placeRivet(x, y, r) {
-        // Bosse forte
         const hg = hCtx.createRadialGradient(x - r * 0.35, y - r * 0.35, 0, x, y, r);
         hg.addColorStop(0, "#ffffff");
         hg.addColorStop(0.55, "#c8c8c8");
         hg.addColorStop(1, "#404040");
         hCtx.fillStyle = hg;
         hCtx.beginPath(); hCtx.arc(x, y, r, 0, Math.PI * 2); hCtx.fill();
-
-        // Cerne sombre autour (creux où le rivet rentre dans la plaque)
         hCtx.strokeStyle = "rgba(20, 20, 20, 0.55)";
         hCtx.lineWidth = 1.2;
         hCtx.beginPath(); hCtx.arc(x, y, r + 0.8, 0, Math.PI * 2); hCtx.stroke();
-
-        // Très lisse (rivet poli)
         rCtx.fillStyle = "#1a1a1a";
         rCtx.beginPath(); rCtx.arc(x, y, r, 0, Math.PI * 2); rCtx.fill();
-
-        // Métal pur
         mCtx.fillStyle = "#ffffff";
         mCtx.beginPath(); mCtx.arc(x, y, r, 0, Math.PI * 2); mCtx.fill();
-
-        // Spéculaire max
         sCtx.fillStyle = "#ffffff";
         sCtx.beginPath(); sCtx.arc(x, y, r, 0, Math.PI * 2); sCtx.fill();
     }
-
-    // Rivets aux intersections (gros)
-    for (const rx of rivetXs) {
-        for (const ry of rivetYs) {
-            placeRivet(rx, ry, 6);
-        }
-    }
-    // Rivets le long des bandes verticales (entre les intersections)
-    for (const rx of rivetXs) {
-        placeRivet(rx, size * 0.10, 4.5);
-        placeRivet(rx, size * 0.40, 4.5);
-        placeRivet(rx, size * 0.68, 4.5);
-        placeRivet(rx, size * 0.92, 4.5);
-    }
-    // Rivets supplémentaires sur les panneaux (pour densifier)
-    for (const ex of extraXs) {
-        for (const ey of extraYs) {
-            if (rand() > 0.4) placeRivet(ex, ey, 3.5);
-        }
+    // 6 rivets espacés sur le tour, juste sous la fente
+    const rivetRowY = slitY + slitH / 2 + 8;
+    for (let i = 0; i < 6; i++) {
+        const rx = (i + 0.5) * (size / 6);
+        placeRivet(rx, rivetRowY, 4);
     }
 
-    // ============ CROIX DÉCORATIVES GRAVÉES ============
-    // Une croix par "panneau" (entre deux bandes verticales et deux
-    // bandes horizontales) → motif chrétien typique du heaume.
-    function engraveCross(cx, cy, scale) {
-        const armLen = 14 * scale;
-        const armW = 2.2 * scale;
-        // Creux dans le heightfield
-        hCtx.fillStyle = "#2a2a2a";
-        hCtx.fillRect(cx - armW / 2, cy - armLen, armW, armLen * 2);     // vertical
-        hCtx.fillRect(cx - armLen * 0.7, cy - armW / 2, armLen * 1.4, armW); // horizontal
-        // Plus rugueux dans le creux
-        rCtx.fillStyle = "rgba(255,255,255,0.5)";
-        rCtx.fillRect(cx - armW / 2, cy - armLen, armW, armLen * 2);
-        rCtx.fillRect(cx - armLen * 0.7, cy - armW / 2, armLen * 1.4, armW);
-        // Spéculaire diminuée dans le creux
-        sCtx.fillStyle = "rgba(80, 80, 80, 0.7)";
-        sCtx.fillRect(cx - armW / 2, cy - armLen, armW, armLen * 2);
-        sCtx.fillRect(cx - armLen * 0.7, cy - armW / 2, armLen * 1.4, armW);
-    }
-    // Une croix dans chaque panneau central
-    engraveCross(size * 0.50, size * 0.40, 1.0); // panneau frontal
-    engraveCross(size * 0.16, size * 0.40, 0.7); // panneau gauche
-    engraveCross(size * 0.84, size * 0.40, 0.7); // panneau droit
-    engraveCross(size * 0.50, size * 0.68, 0.8); // panneau bas central
+    // Rainure axiale du protège-menton — centrée sur le FRONT visible du
+    // heaume (U≈0.71 après la rotation Y=-0.40). Pleine hauteur du heaume,
+    // bien marquée avec lèvres claires sur les bords.
+    const frontX = size * 0.71;
+    const grooveW2 = 10;
+    const grooveTop = size * 0.02;  // tout en haut du heaume
+    const grooveBot = size * 0.98;  // tout en bas
+    hCtx.fillStyle = "#000000";
+    hCtx.fillRect(frontX - grooveW2 / 2, grooveTop, grooveW2, grooveBot - grooveTop);
+    hCtx.fillStyle = "#e0e0e0";
+    hCtx.fillRect(frontX - grooveW2 / 2 - 2, grooveTop, 2, grooveBot - grooveTop);
+    hCtx.fillRect(frontX + grooveW2 / 2,     grooveTop, 2, grooveBot - grooveTop);
+    rCtx.fillStyle = "rgba(255, 255, 255, 0.6)";
+    rCtx.fillRect(frontX - grooveW2 / 2, grooveTop, grooveW2, grooveBot - grooveTop);
+    sCtx.fillStyle = "rgba(40, 40, 40, 0.8)";
+    sCtx.fillRect(frontX - grooveW2 / 2, grooveTop, grooveW2, grooveBot - grooveTop);
 
-    // ============ GRAVURES DÉCORATIVES LINÉAIRES ============
-    // Lignes fines parallèles dans les panneaux (ornement floral
-    // stylisé, juste assez pour casser l'uniformité).
-    for (const xCenter of [0.16, 0.50, 0.84]) {
-        for (const yCenter of [0.40, 0.68]) {
-            const cx = xCenter * size;
-            const cy = yCenter * size;
-            for (let i = 0; i < 4; i++) {
-                const angle = (i / 4) * Math.PI;
-                const r = 22;
-                const x1 = cx + Math.cos(angle) * r * 0.7;
-                const y1 = cy + Math.sin(angle) * r * 0.7;
-                const x2 = cx + Math.cos(angle + Math.PI) * r * 0.7;
-                const y2 = cy + Math.sin(angle + Math.PI) * r * 0.7;
-                hCtx.strokeStyle = "rgba(50, 50, 50, 0.5)";
-                hCtx.lineWidth = 1.2;
-                hCtx.beginPath();
-                hCtx.moveTo(x1, y1); hCtx.lineTo(x2, y2);
-                hCtx.stroke();
-            }
-        }
+    // Deux arcs en parenthèses )( — TRÈS étroits en U (canvas X) et étendus
+    // en V (canvas Y) pour qu'ils se lisent comme verticaux sur le heaume.
+    // Centrés autour du front (U=0.71).
+    function drawHelmetArc(ctx, x0, y0, cx, cy, x1, y1, style, width) {
+        ctx.strokeStyle = style;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(cx, cy, x1, y1);
+        ctx.stroke();
     }
+    const archW2 = 5;
+    const archGap = size * 0.06;
+    const archTopY = size * 0.06;
+    const archMidY = size * 0.20;
+    const archEndY = ridgeY - 8;
+    const archCenterX = frontX;
+    // Arc gauche : start (front - 0.10, top) → ctrl (front - 0.13, mid)
+    //              → end (front - gap, near visor)
+    [["#000000", hCtx],
+     ["rgba(255, 255, 255, 0.55)", rCtx],
+     ["rgba(50, 50, 50, 0.75)", sCtx]].forEach(([style, ctx]) => {
+        drawHelmetArc(ctx,
+            archCenterX - size * 0.10, archTopY,
+            archCenterX - size * 0.13, archMidY,
+            archCenterX - archGap, archEndY,
+            style, archW2);
+        // Arc droit miroir
+        drawHelmetArc(ctx,
+            archCenterX + size * 0.10, archTopY,
+            archCenterX + size * 0.13, archMidY,
+            archCenterX + archGap, archEndY,
+            style, archW2);
+    });
 
-    // ============ GRIFFURES D'USAGE ============
-    // Quelques rayures aléatoires (combat) qui passent par-dessus
-    // l'ornementation et lui donnent du caractère.
+    // Griffures de combat
     for (let i = 0; i < 18; i++) {
         const x = rand() * size, y = rand() * size;
         const len = 30 + rand() * 70;
@@ -816,12 +762,12 @@ export function makeHelmetMaps(size = 512) {
         sCtx.beginPath(); sCtx.moveTo(x, y); sCtx.lineTo(x2, y2); sCtx.stroke();
     }
 
-    // ============ NORMAL MAP DÉRIVÉE PAR SOBEL ============
+    // Normal map dérivée par Sobel
     const normalC = createCanvas(size);
     const nCtx = normalC.getContext("2d");
     const hImg = hCtx.getImageData(0, 0, size, size).data;
     const nImg = nCtx.createImageData(size, size);
-    const strength = 5.0; // un peu plus fort qu'avant pour bien voir le relief
+    const strength = 5.0;
     for (let y = 0; y < size; y++) {
         for (let x = 0; x < size; x++) {
             const xL = (x - 1 + size) % size, xR = (x + 1) % size;
@@ -844,30 +790,60 @@ export function makeHelmetMaps(size = 512) {
     }
     nCtx.putImageData(nImg, 0, 0);
 
+    // AO dérivée : les creux assombrissent. Compression vers [120..255]
+    // pour ne pas noircir complètement.
+    const aoImg = aoCtx.createImageData(size, size);
+    for (let i = 0; i < hImg.length; i += 4) {
+        const h = hImg[i];
+        const ao = Math.floor(120 + (h / 255) * 135);
+        aoImg.data[i]     = ao;
+        aoImg.data[i + 1] = ao;
+        aoImg.data[i + 2] = ao;
+        aoImg.data[i + 3] = 255;
+    }
+    aoCtx.putImageData(aoImg, 0, 0);
+
+    // Bump = grain de surface qui accroche la lumière rasante
+    const bumpC = createCanvas(size);
+    const bumpCtx = bumpC.getContext("2d");
+    const bumpImg = bumpCtx.createImageData(size, size);
+    for (let i = 0; i < bumpImg.data.length; i += 4) {
+        const g = Math.floor(hImg[i] * 0.5 + rand() * 128);
+        bumpImg.data[i]     = g;
+        bumpImg.data[i + 1] = g;
+        bumpImg.data[i + 2] = g;
+        bumpImg.data[i + 3] = 255;
+    }
+    bumpCtx.putImageData(bumpImg, 0, 0);
+
     const normalMap       = new THREE.CanvasTexture(normalC);
     const roughnessMap    = new THREE.CanvasTexture(roughC);
     const metalnessMap    = new THREE.CanvasTexture(metalC);
     const displacementMap = new THREE.CanvasTexture(heightC);
     const specularMap     = new THREE.CanvasTexture(specC);
+    const aoMap           = new THREE.CanvasTexture(aoC);
+    const emissiveMap     = new THREE.CanvasTexture(emisC);
+    const clearcoatMap    = new THREE.CanvasTexture(clearC);
+    const bumpMap         = new THREE.CanvasTexture(bumpC);
 
-    [normalMap, roughnessMap, metalnessMap, displacementMap, specularMap].forEach(t => {
+    emissiveMap.colorSpace = THREE.SRGBColorSpace;
+
+    [normalMap, roughnessMap, metalnessMap, displacementMap, specularMap,
+     aoMap, emissiveMap, clearcoatMap, bumpMap].forEach(t => {
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
     });
 
-    return { normalMap, roughnessMap, metalnessMap, displacementMap, specularMap };
+    return { normalMap, roughnessMap, metalnessMap, displacementMap, specularMap,
+             aoMap, emissiveMap, clearcoatMap, bumpMap };
 }
 
-// =====================================================================
-// CASQUE — color map procédurale ALIGNÉE sur les ornements de
-// makeHelmetMaps : bandes claires (acier poli), panneaux sombres,
-// croix sombres dans les creux, rivets clairs, patine de rouille.
-// =====================================================================
+// CASQUE — color map alignée sur les ornements de makeHelmetMaps
 export function makeHelmetColorMap(size = 512) {
     const canvas = createCanvas(size);
     const ctx = canvas.getContext("2d");
     const rand = mulberry32(89);
 
-    // Acier sombre de base (panneaux)
+    // Acier sombre de base
     const baseGrad = ctx.createLinearGradient(0, 0, 0, size);
     baseGrad.addColorStop(0, "#5a5560");
     baseGrad.addColorStop(0.5, "#4a4650");
@@ -875,33 +851,23 @@ export function makeHelmetColorMap(size = 512) {
     ctx.fillStyle = baseGrad;
     ctx.fillRect(0, 0, size, size);
 
-    // ============ BANDES DE RENFORT — métal plus clair ============
-    // Mêmes positions que dans makeHelmetMaps
-    const bandHeight = 16;
-    [0.25, 0.55, 0.80].forEach((yFrac) => {
-        const y = yFrac * size;
-        const grad = ctx.createLinearGradient(0, y - bandHeight / 2, 0, y + bandHeight / 2);
-        grad.addColorStop(0, "rgba(80, 78, 88, 0)");
-        grad.addColorStop(0.3, "rgba(150, 145, 158, 0.8)");
-        grad.addColorStop(0.5, "rgba(180, 175, 188, 0.95)");
-        grad.addColorStop(0.7, "rgba(150, 145, 158, 0.8)");
-        grad.addColorStop(1, "rgba(80, 78, 88, 0)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, y - bandHeight / 2, size, bandHeight);
-    });
-    [0.33, 0.67].forEach((xFrac) => {
-        const x = xFrac * size;
-        const grad = ctx.createLinearGradient(x - bandHeight / 2, 0, x + bandHeight / 2, 0);
-        grad.addColorStop(0, "rgba(80, 78, 88, 0)");
-        grad.addColorStop(0.3, "rgba(150, 145, 158, 0.8)");
-        grad.addColorStop(0.5, "rgba(180, 175, 188, 0.95)");
-        grad.addColorStop(0.7, "rgba(150, 145, 158, 0.8)");
-        grad.addColorStop(1, "rgba(80, 78, 88, 0)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(x - bandHeight / 2, 0, bandHeight, size);
-    });
+    // Fente d'observation (creux sombre)
+    const slitY = size * 0.43;
+    const slitH = 8;
+    ctx.fillStyle = "rgba(10, 6, 4, 0.95)";
+    ctx.fillRect(0, slitY - slitH / 2, size, slitH);
 
-    // ============ RIVETS CLAIRS aux intersections ============
+    // Rebord saillant — métal clair au-dessus de la fente
+    const ridgeY = slitY - 7;
+    const ridgeH = 5;
+    const ridgeGrad = ctx.createLinearGradient(0, ridgeY - ridgeH / 2, 0, ridgeY + ridgeH / 2);
+    ridgeGrad.addColorStop(0, "rgba(80, 78, 88, 0)");
+    ridgeGrad.addColorStop(0.5, "rgba(180, 175, 188, 0.9)");
+    ridgeGrad.addColorStop(1, "rgba(80, 78, 88, 0)");
+    ctx.fillStyle = ridgeGrad;
+    ctx.fillRect(0, ridgeY - ridgeH / 2, size, ridgeH);
+
+    // Rivets clairs sous la fente
     function lightRivet(x, y, r) {
         const grd = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, 0, x, y, r);
         grd.addColorStop(0, "rgba(220, 215, 225, 0.95)");
@@ -910,32 +876,41 @@ export function makeHelmetColorMap(size = 512) {
         ctx.fillStyle = grd;
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     }
-    const rivetXs = [0.33, 0.67].map(f => f * size);
-    const rivetYs = [0.25, 0.55, 0.80].map(f => f * size);
-    for (const rx of rivetXs) {
-        for (const ry of rivetYs) lightRivet(rx, ry, 6);
-    }
-    for (const rx of rivetXs) {
-        lightRivet(rx, size * 0.10, 4.5);
-        lightRivet(rx, size * 0.40, 4.5);
-        lightRivet(rx, size * 0.68, 4.5);
-        lightRivet(rx, size * 0.92, 4.5);
+    const rivetRowY = slitY + slitH / 2 + 8;
+    for (let i = 0; i < 6; i++) {
+        const rx = (i + 0.5) * (size / 6);
+        lightRivet(rx, rivetRowY, 4);
     }
 
-    // ============ CROIX SOMBRES (creux) ============
-    function darkCross(cx, cy, scale) {
-        const armLen = 14 * scale;
-        const armW = 2.2 * scale;
-        ctx.fillStyle = "rgba(15, 10, 8, 0.85)";
-        ctx.fillRect(cx - armW / 2, cy - armLen, armW, armLen * 2);
-        ctx.fillRect(cx - armLen * 0.7, cy - armW / 2, armLen * 1.4, armW);
-    }
-    darkCross(size * 0.50, size * 0.40, 1.0);
-    darkCross(size * 0.16, size * 0.40, 0.7);
-    darkCross(size * 0.84, size * 0.40, 0.7);
-    darkCross(size * 0.50, size * 0.68, 0.8);
+    // Rainure verticale sombre, sur le front du heaume (U≈0.71)
+    const frontX = size * 0.71;
+    const grooveW2 = 10;
+    const grooveTop = size * 0.02;
+    const grooveBot = size * 0.98;
+    ctx.fillStyle = "rgba(10, 5, 4, 0.92)";
+    ctx.fillRect(frontX - grooveW2 / 2, grooveTop, grooveW2, grooveBot - grooveTop);
 
-    // ============ PATINE DE ROUILLE (taches d'oxydation) ============
+    // Deux arcs sombres autour du front, étroits et hauts
+    function drawHelmetArc(x0, y0, cx, cy, x1, y1) {
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(cx, cy, x1, y1);
+        ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(10, 5, 4, 0.92)";
+    ctx.lineWidth = 5;
+    const archGap = size * 0.06;
+    const archTopY = size * 0.06;
+    const archMidY = size * 0.20;
+    const archEndY = ridgeY - 8;
+    drawHelmetArc(frontX - size * 0.10, archTopY,
+                  frontX - size * 0.13, archMidY,
+                  frontX - archGap, archEndY);
+    drawHelmetArc(frontX + size * 0.10, archTopY,
+                  frontX + size * 0.13, archMidY,
+                  frontX + archGap, archEndY);
+
+    // Patine de rouille
     for (let i = 0; i < 22; i++) {
         const x = rand() * size, y = rand() * size;
         const r = 18 + rand() * 40;
@@ -947,7 +922,7 @@ export function makeHelmetColorMap(size = 512) {
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Salissures sombres (suie, poussière)
+    // Suie et poussière
     for (let i = 0; i < 30; i++) {
         const x = rand() * size, y = rand() * size;
         const r = 8 + rand() * 22;
@@ -958,7 +933,7 @@ export function makeHelmetColorMap(size = 512) {
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Mouchetures de granulation
+    // Granulation
     for (let i = 0; i < 1500; i++) {
         const a = rand() * 0.25;
         const dark = rand() > 0.5;
@@ -972,9 +947,7 @@ export function makeHelmetColorMap(size = 512) {
     return tex;
 }
 
-// =====================================================================
-// SOL — dalles de pierre sombres usées (color + normal + roughness)
-// =====================================================================
+// SOL — dalles sombres en quinconce
 export function makeFloorSet(size = 512) {
     const cC = createCanvas(size);
     const hC = createCanvas(size);
@@ -1075,9 +1048,7 @@ export function makeFloorSet(size = 512) {
     return { colorTex, normalTex, roughTex };
 }
 
-// =====================================================================
-// BOUGIE — normal map de coulures de cire très marquées
-// =====================================================================
+// BOUGIE — normal map de coulures de cire
 export function makeCandleNormalMap(size = 512) {
     const canvas = createCanvas(size);
     const ctx = canvas.getContext("2d");
@@ -1133,9 +1104,7 @@ export function makeCandleNormalMap(size = 512) {
     return tex;
 }
 
-// Skybox cubeTexture — six faces avec gradient crépusculaire chaud
-// (ciel un peu plus clair, sol noir profond) + petites étoiles parsemées
-// sur les faces hautes pour casser l'uniformité.
+// Skybox — 6 faces gradient crépusculaire + étoiles sur le haut
 export function makeSkyboxCubeTexture(size = 256) {
     const rand = mulberry32(311);
 
@@ -1157,10 +1126,6 @@ export function makeSkyboxCubeTexture(size = 256) {
         return c;
     }
 
-    // px / nx : côtés — transition crépuscule
-    // py : haut — sombre étoilé
-    // ny : bas — quasi noir
-    // pz / nz : avant/arrière — transition douce
     const sideWarm = face("#2a1f17", "#0d0a07", false);
     const sideCold = face("#1a1722", "#0a0a0d", false);
     const top = face("#0e0b18", "#1a1410", true);

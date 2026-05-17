@@ -9,7 +9,7 @@ import { addWall } from "./wall.js";
 import { addTable } from "./table.js";
 import { addTableProps } from "./props.js";
 import { addCandleLight } from "./candle.js";
-import { loadHelmet } from "./greathelm.js";
+import { loadHelmet, updateHelmetReflection } from "./greathelm.js";
 import { loadWineGlass } from "./wine_glass.js";
 import { addSword } from "./sword.js";
 import { makeSkyboxCubeTexture, makeWoodSet, makeFloorSet } from "./proceduralTextures.js";
@@ -28,17 +28,17 @@ let oilToggleController;
 
 const params = {
     candleIntensity: 46,
-    fogDensity: 0.030,
+    fogDensity: 0.024,
     fogColor: "#1a1008",
-    ambient: 0.20,
+    ambient: 0.32,
     spotIntensity: 3.2,
     rimIntensity: 0.85,
-    skyIntensity: 0.0,
-    skyColor: "#7a4c20",
+    skyIntensity: 4.5,
+    skyColor: "#3a78ff",
     exposure: 1.35,
     vignetteStrength: 0.60,
     vignetteSoftness: 0.85,
-    rotateScene: false,
+    rotateScene: true,
     showMirror: true,
     showDust: true,
     dustIntensity: 1.0,
@@ -49,12 +49,7 @@ const params = {
 };
 
 function fillScene() {
-    // Skybox procédurale chaude-sombre : sert d'environnement pour les
-    // reflets métalliques du casque (tonalités cuivre/brun en lieu et
-    // place d'un ciel bleu qui casserait le clair-obscur). Pas de
-    // background visible — le fond est la couleur sombre qui se confond
-    // avec le brouillard (la peinture de référence noie tout sauf la
-    // zone éclairée par la bougie).
+    // Skybox sombre/chaude → envMap pour les reflets du casque
     const procSky = makeSkyboxCubeTexture(256);
     scene.environment = procSky;
     scene.environmentIntensity = 0.55;
@@ -63,75 +58,65 @@ function fillScene() {
     fog = new THREE.FogExp2(new THREE.Color(params.fogColor).getHex(), params.fogDensity);
     scene.fog = fog;
 
-    // Ambiante teintée chaud (cuivre/ambré) pour que les zones d'ombre
-    // restent dans la palette du tableau (jamais bleues/grises).
     ambientLight = new THREE.AmbientLight(0xffb060, params.ambient);
     scene.add(ambientLight);
 
-    // Directionnelle très très faible, juste pour que les normales du
-    // mur ne tombent pas à plat ; couleur chaude (pas de bleu).
-    directionalLight = new THREE.DirectionalLight(0xffb070, 0.06);
-    directionalLight.position.set(-6, 14, 8);
+    // Frustum resserré sur la nature morte → shadowmap plus précise
+    directionalLight = new THREE.DirectionalLight(0xffb070, 0.18);
+    directionalLight.position.set(-5, 13, 7);
     directionalLight.castShadow = true;
     directionalLight.shadow.mapSize.set(2048, 2048);
-    directionalLight.shadow.camera.left = -15;
-    directionalLight.shadow.camera.right = 15;
-    directionalLight.shadow.camera.top = 15;
-    directionalLight.shadow.camera.bottom = -5;
+    directionalLight.shadow.camera.left = -8;
+    directionalLight.shadow.camera.right = 8;
+    directionalLight.shadow.camera.top = 10;
+    directionalLight.shadow.camera.bottom = -2;
     directionalLight.shadow.camera.near = 0.5;
-    directionalLight.shadow.camera.far = 40;
-    directionalLight.shadow.bias = -0.0006;
-    directionalLight.shadow.normalBias = 0.02;
-    // Ombre principale : nette (radius bas) → ombres portées intenses
-    // sur le mur et la table comme dans le tableau de référence.
-    directionalLight.shadow.radius = 1.5;
+    directionalLight.shadow.camera.far = 28;
+    directionalLight.shadow.bias = -0.0004;
+    directionalLight.shadow.normalBias = 0.035;
+    directionalLight.shadow.radius = 6;
+    directionalLight.shadow.blurSamples = 24;
     scene.add(directionalLight);
 
-    // Spot principal qui éclaire la nature morte du dessus, façon
-    // clair-obscur — chaud et serré, exactement comme la projection
-    // de la flamme sur le casque dans le tableau. Position décalée à
-    // gauche (côté de la bougie) avec angle plus serré : seul le casque
-    // et le parchemin sont franchement éclairés, le reste tombe en
-    // pénombre.
+    // Spot principal du clair-obscur, chaud et serré sur le casque
     stillLifeSpot = new THREE.SpotLight(0xff9540, params.spotIntensity, 24, Math.PI / 11, 0.50, 1.9);
     stillLifeSpot.position.set(-2.2, 11.0, 3.5);
     stillLifeSpot.target.position.set(0.6, 5.5, -1.6);
     stillLifeSpot.castShadow = true;
     stillLifeSpot.shadow.mapSize.set(2048, 2048);
-    stillLifeSpot.shadow.bias = -0.0006;
-    // Spot principal : ombre légèrement adoucie en bordure pour que la
-    // transition pénombre/ombre du clair-obscur soit naturelle.
-    stillLifeSpot.shadow.radius = 4;
-    stillLifeSpot.shadow.blurSamples = 16;
+    stillLifeSpot.shadow.bias = -0.0004;
+    stillLifeSpot.shadow.normalBias = 0.025;
+    stillLifeSpot.shadow.camera.near = 0.5;
+    stillLifeSpot.shadow.camera.far = 22;
+    stillLifeSpot.shadow.radius = 8;
+    stillLifeSpot.shadow.blurSamples = 32;
     scene.add(stillLifeSpot, stillLifeSpot.target);
 
-    // Rim light orange faible, derrière le casque, pour faire ressortir
-    // la silhouette du heaume sur le fond sombre — c'est le "halo"
-    // dorsal qui détache l'objet dans une peinture en clair-obscur.
+    // Rim arrière — détache la silhouette du casque sur le fond sombre
     rimLight = new THREE.SpotLight(0xff5418, params.rimIntensity, 14, Math.PI / 7, 0.7, 1.3);
     rimLight.position.set(2.5, 8.5, -5.0);
     rimLight.target.position.set(0.5, 5.6, -1.6);
     scene.add(rimLight, rimLight.target);
 
-    // Lumière secondaire (anciennement "ciel" bleu) — par défaut
-    // éteinte pour rester dans la palette chaude du tableau. Conservée
-    // pour permettre à l'utilisateur de la rallumer via le GUI s'il
-    // veut casser le mur droit avec une lumière froide façon vitrail.
+    // Spot bleu froid à droite — effet vitrail, éclaire la moitié droite
     skyLight = new THREE.SpotLight(
         new THREE.Color(params.skyColor),
         params.skyIntensity,
-        28,
-        Math.PI / 5,
+        32,
+        Math.PI / 4.2,
         0.55,
-        1.3
+        1.2
     );
-    skyLight.position.set(13, 10, 3);
-    skyLight.target.position.set(2, 5.8, -3);
+    skyLight.position.set(13, 11, 2.5);
+    skyLight.target.position.set(0.5, 5.5, -2);
     skyLight.castShadow = true;
-    skyLight.shadow.mapSize.set(1024, 1024);
-    skyLight.shadow.bias = -0.0006;
-    skyLight.shadow.radius = 6;
-    skyLight.shadow.blurSamples = 16;
+    skyLight.shadow.mapSize.set(2048, 2048);
+    skyLight.shadow.bias = -0.0005;
+    skyLight.shadow.normalBias = 0.025;
+    skyLight.shadow.camera.near = 0.5;
+    skyLight.shadow.camera.far = 30;
+    skyLight.shadow.radius = 10;
+    skyLight.shadow.blurSamples = 32;
     scene.add(skyLight, skyLight.target);
 
     addWall(scene);
@@ -163,9 +148,6 @@ function addFloor(scene) {
             roughnessMap: floorSet.roughTex,
             roughness: 1.0,
             metalness: 0.0,
-            // Sol presque noir : il est sous la table, plongé en pénombre,
-            // et ne doit jamais voler la vedette à la nature morte. Le
-            // brouillard l'efface complètement passé 6-7 unités.
             color: 0x2a2018,
             envMapIntensity: 0.10
         })
@@ -176,9 +158,7 @@ function addFloor(scene) {
     scene.add(floor);
 }
 
-// Sprite circulaire doux pour les particules (gradient radial).
-// On le passe en map → chaque point devient un disque flou plutôt
-// qu'un carré pixelisé, et l'alpha s'éteint en bordure.
+// Sprite circulaire flou pour les particules (gradient radial)
 function makeDustSpriteTexture(size = 64) {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = size;
@@ -192,16 +172,11 @@ function makeDustSpriteTexture(size = 64) {
     return new THREE.CanvasTexture(canvas);
 }
 
-// Deux populations de poussière :
-//   - ambiente : flotte dans toute la pièce, dérive Brownienne
-//   - thermique : confinée dans un cône au-dessus de la flamme, monte
-//                 plus vite (courant chaud), tourne en spirale
-//
-// Tailles et opacités variées par particule via attributs custom →
-// ShaderMaterial minimal (PointsMaterial ne supporte pas size/opacity
-// par vertex).
-// Toggle partagé : maintient en sync le bouton HUD overlay, le checkbox
-// du GUI et l'état des params.
+// Deux populations : ambiante (dérive aléatoire) + thermique (spirale
+// au-dessus de la flamme). ShaderMaterial pour varier taille/opacité par
+// particule (PointsMaterial ne le permet pas).
+
+// Sync bouton HUD ↔ checkbox GUI ↔ params
 function setDustVisible(visible) {
     params.showDust = visible;
     if (dustPoints) dustPoints.visible = visible;
@@ -262,7 +237,8 @@ function addDustParticles(scene) {
     const dustMat = new THREE.ShaderMaterial({
         uniforms: {
             uMap:   { value: spriteTex },
-            uColor: { value: new THREE.Color(0xffd6a0) },
+            // Gris légèrement chaud — la poussière diffuse, elle ne brille pas
+            uColor: { value: new THREE.Color(0xb5ada0) },
             uPixelRatio: { value: window.devicePixelRatio || 1 },
             uIntensity: { value: 1.0 }
         },
@@ -285,12 +261,13 @@ function addDustParticles(scene) {
             varying float vOpacity;
             void main() {
                 vec4 t = texture2D(uMap, gl_PointCoord);
-                gl_FragColor = vec4(uColor, t.a * vOpacity * uIntensity);
+                gl_FragColor = vec4(uColor, t.a * vOpacity * uIntensity * 0.55);
             }
         `,
+        // Blending normal : les particules occultent, n'éclairent pas
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending
+        blending: THREE.NormalBlending
     });
 
     dustPoints = new THREE.Points(dustGeom, dustMat);
@@ -305,19 +282,16 @@ function addDustParticles(scene) {
             const s = seeds[i];
             const ix = i * 3, iy = i * 3 + 1, iz = i * 3 + 2;
             if (modes[i] === 1) {
-                // Thermique : monte vite, spirale autour de l'axe de la flamme
+                // Thermique : spirale qui monte au-dessus de la flamme
                 const dx = arr[ix] - flameX;
                 const dz = arr[iz] - flameZ;
-                // Rotation 2D autour de la flamme (vortex doux)
                 const cosT = Math.cos(0.020), sinT = Math.sin(0.020);
                 const rx = dx * cosT - dz * sinT;
                 const rz = dx * sinT + dz * cosT;
-                // Petit drift radial vers l'extérieur en montant (cône qui s'évase)
                 const expand = 1.0 + 0.0008;
                 arr[ix] = flameX + rx * expand;
                 arr[iz] = flameZ + rz * expand;
                 arr[iy] += 0.030 + Math.sin(elapsed * 2.1 + s) * 0.006;
-                // Recyclage : retombe à la base de la flamme
                 if (arr[iy] > flameY + 5) {
                     const ang = Math.random() * Math.PI * 2;
                     const r = Math.random() * 0.6;
@@ -326,7 +300,7 @@ function addDustParticles(scene) {
                     arr[iz] = flameZ + Math.sin(ang) * r;
                 }
             } else {
-                // Ambiente : dérive Brownienne avec tournoiements horizontaux
+                // Ambiante : dérive aléatoire dans toute la pièce
                 arr[ix] += velocities[ix] * 0.08 + Math.sin(elapsed * 0.35 + s) * 0.0035;
                 arr[iy] += 0.0035 + Math.cos(elapsed * 0.42 + s) * 0.0018;
                 arr[iz] += velocities[iz] * 0.08 + Math.cos(elapsed * 0.30 + s * 1.3) * 0.0035;
@@ -345,18 +319,21 @@ function addDustParticles(scene) {
 function addMirror(scene) {
     mirrorGroup = new THREE.Group();
 
+    // Reflector — disque qui re-rend la scène. Texture cappée à 512²
+    // pour ne pas exploser le coût (un miroir plein écran = un second
+    // rendu complet de la scène à chaque frame).
     const mirrorGeom = new THREE.CircleGeometry(1.2, 64);
     const mirror = new Reflector(mirrorGeom, {
-        color: 0x6a7078,
-        textureWidth: 1024,
-        textureHeight: 1024
+        color: 0xb8b0a0,
+        textureWidth: 512,
+        textureHeight: 512,
+        clipBias: 0.003
     });
-    mirror.position.set(0, 0, 0.02);
+    mirror.position.set(0, 0, 0.04);
     mirrorGroup.add(mirror);
 
     const woodSet = makeWoodSet(256);
     const ringGeom = new THREE.TorusGeometry(1.25, 0.15, 24, 64);
-    // aoMap lit uv1 sur Three récent
     const ringUv = ringGeom.attributes.uv;
     ringGeom.setAttribute("uv1", new THREE.BufferAttribute(ringUv.array, 2));
     const ring = new THREE.Mesh(
@@ -377,36 +354,32 @@ function addMirror(scene) {
     ring.castShadow = true;
     mirrorGroup.add(ring);
 
-    // Patine du miroir : taches d'oxydation et taches de poussière
-    // procédurales en map (alpha + couleur) → vrai aspect de tain piqué
-    // plutôt qu'un disque uniformément assombri.
+    // Patine légère (opacité 0.20) — quelques taches d'oxydation pour
+    // casser l'aspect glace neuve sans masquer le reflet
     const patineCanvas = document.createElement("canvas");
     patineCanvas.width = patineCanvas.height = 256;
     const pCtx = patineCanvas.getContext("2d");
-    // Alpha de base très faible (miroir presque propre)
-    pCtx.fillStyle = "rgba(64, 52, 42, 0.05)";
-    pCtx.fillRect(0, 0, 256, 256);
-    // Taches d'oxydation (centre + bords) — tain piqué
-    for (let i = 0; i < 35; i++) {
+    pCtx.clearRect(0, 0, 256, 256);
+    for (let i = 0; i < 25; i++) {
         const x = Math.random() * 256, y = Math.random() * 256;
-        const r = 4 + Math.random() * 18;
+        const r = 3 + Math.random() * 14;
         const grd = pCtx.createRadialGradient(x, y, 0, x, y, r);
-        const oxidation = Math.random() > 0.6;
+        const oxidation = Math.random() > 0.5;
         if (oxidation) {
-            grd.addColorStop(0, "rgba(40, 30, 22, 0.6)");
-            grd.addColorStop(1, "rgba(40, 30, 22, 0)");
+            grd.addColorStop(0, "rgba(50, 35, 20, 0.55)");
+            grd.addColorStop(1, "rgba(50, 35, 20, 0)");
         } else {
-            grd.addColorStop(0, "rgba(180, 160, 120, 0.35)");
-            grd.addColorStop(1, "rgba(180, 160, 120, 0)");
+            grd.addColorStop(0, "rgba(190, 170, 130, 0.35)");
+            grd.addColorStop(1, "rgba(190, 170, 130, 0)");
         }
         pCtx.fillStyle = grd;
         pCtx.beginPath(); pCtx.arc(x, y, r, 0, Math.PI * 2); pCtx.fill();
     }
-    // Anneau d'oxydation près du cadre (humidité par la lisière)
-    const ringGrad = pCtx.createRadialGradient(128, 128, 80, 128, 128, 128);
+    // Anneau d'humidité sur la lisière
+    const ringGrad = pCtx.createRadialGradient(128, 128, 95, 128, 128, 128);
     ringGrad.addColorStop(0, "rgba(40, 30, 22, 0)");
-    ringGrad.addColorStop(0.85, "rgba(40, 30, 22, 0.25)");
-    ringGrad.addColorStop(1, "rgba(40, 30, 22, 0.45)");
+    ringGrad.addColorStop(0.9, "rgba(40, 30, 22, 0.20)");
+    ringGrad.addColorStop(1, "rgba(40, 30, 22, 0.35)");
     pCtx.fillStyle = ringGrad;
     pCtx.fillRect(0, 0, 256, 256);
 
@@ -418,13 +391,17 @@ function addMirror(scene) {
             map: patineTex,
             transparent: true,
             depthWrite: false,
-            opacity: 0.85
+            opacity: 0.20
         })
     );
-    dust.position.set(0, 0, 0.025);
+    dust.position.set(0, 0, 0.05);
     mirrorGroup.add(dust);
 
-    mirrorGroup.position.set(7.0, 9.0, -5.85);
+    // Orienté vers la scène. Mur arrière à z=-6 ; on s'éloigne de 0.6
+    // pour qu'avec la rotation Y l'anneau (rayon 1.25 + tube 0.15) ne
+    // clipe pas dans la pierre.
+    mirrorGroup.position.set(6.5, 8.0, -5.4);
+    mirrorGroup.rotation.y = -0.35;
     scene.add(mirrorGroup);
 }
 
@@ -472,22 +449,14 @@ function setupVignette() {
     vignetteScene.add(vignetteMesh);
 }
 
-// Effet peinture à l'huile : filtre de Kuwahara en post-process.
-// Pour chaque pixel on calcule la moyenne et la variance des 4
-// quadrants alentour ; on garde la moyenne du quadrant de plus
-// faible variance. Résultat : zones lissées séparées par des arêtes
-// nettes — exactement les « coups de pinceau » d'une peinture à l'huile.
+// Filtre de Kuwahara : pour chaque pixel, 4 quadrants → on garde la
+// moyenne du quadrant de plus faible variance. Zones lissées séparées
+// par des arêtes nettes = "coups de pinceau" d'une peinture à l'huile.
 function setupOilPaint() {
     const w = renderer.domElement.width;
     const h = renderer.domElement.height;
 
-    // Target en espace linéaire : le tone mapping est appliqué par
-    // Three.js au moment du rendu des matériaux ; on garde la sortie
-    // en linéaire pour pouvoir traiter dans cet espace, et on applique
-    // l'encoding sRGB nous-mêmes à la fin du fragment shader (sans ça,
-    // l'image apparaît délavée/trop sombre car le canvas attend du
-    // sRGB et Three.js ne re-encode pas la sortie d'un ShaderMaterial
-    // custom).
+    // Target linéaire — on ré-encode sRGB nous-mêmes dans le shader
     sceneTarget = new THREE.WebGLRenderTarget(w, h, {
         minFilter: THREE.LinearFilter,
         magFilter: THREE.LinearFilter,
@@ -523,9 +492,7 @@ function setupOilPaint() {
             uniform float uIntensity;
             uniform float uSaturation;
 
-            // Rayon des quadrants. 4 → fenêtre 5×5 par quadrant
-            // (100 samples / pixel total). Compromis qualité/perf
-            // pour une scène 846×494.
+            // 4 → 100 samples/pixel total. Compromis perf/qualité.
             #define KRADIUS 4
 
             void main() {
@@ -534,28 +501,28 @@ function setupOilPaint() {
                 vec3 m0 = vec3(0.0), m1 = vec3(0.0), m2 = vec3(0.0), m3 = vec3(0.0);
                 vec3 s0 = vec3(0.0), s1 = vec3(0.0), s2 = vec3(0.0), s3 = vec3(0.0);
 
-                // Q0 : NW (i,j ∈ [-KRADIUS, 0])
+                // NW
                 for (int j = -KRADIUS; j <= 0; j++) {
                     for (int i = -KRADIUS; i <= 0; i++) {
                         vec3 c = texture2D(uMap, vUv + vec2(float(i), float(j)) * px).rgb;
                         m0 += c; s0 += c * c;
                     }
                 }
-                // Q1 : NE
+                // NE
                 for (int j = -KRADIUS; j <= 0; j++) {
                     for (int i = 0; i <= KRADIUS; i++) {
                         vec3 c = texture2D(uMap, vUv + vec2(float(i), float(j)) * px).rgb;
                         m1 += c; s1 += c * c;
                     }
                 }
-                // Q2 : SW
+                // SW
                 for (int j = 0; j <= KRADIUS; j++) {
                     for (int i = -KRADIUS; i <= 0; i++) {
                         vec3 c = texture2D(uMap, vUv + vec2(float(i), float(j)) * px).rgb;
                         m2 += c; s2 += c * c;
                     }
                 }
-                // Q3 : SE
+                // SE
                 for (int j = 0; j <= KRADIUS; j++) {
                     for (int i = 0; i <= KRADIUS; i++) {
                         vec3 c = texture2D(uMap, vUv + vec2(float(i), float(j)) * px).rgb;
@@ -570,7 +537,7 @@ function setupOilPaint() {
                 vec3 v2 = abs(s2 / n - m2 * m2);
                 vec3 v3 = abs(s3 / n - m3 * m3);
 
-                // Quadrant gagnant (variance minimale, déroulé sans array)
+                // Quadrant à variance minimale
                 float k0 = v0.r + v0.g + v0.b;
                 float k1 = v1.r + v1.g + v1.b;
                 float k2 = v2.r + v2.g + v2.b;
@@ -582,17 +549,14 @@ function setupOilPaint() {
                 if (k2 < minK) { minK = k2; winner = m2; }
                 if (k3 < minK) { minK = k3; winner = m3; }
 
-                // Boost saturation pour évoquer la palette grasse de l'huile
+                // Boost saturation = palette grasse d'huile
                 float lum = dot(winner, vec3(0.299, 0.587, 0.114));
                 vec3 saturated = mix(vec3(lum), winner, uSaturation);
 
-                // Mix avec l'image originale selon uIntensity (0 = brut, 1 = full huile)
                 vec3 orig = texture2D(uMap, vUv).rgb;
                 vec3 outc = mix(orig, saturated, uIntensity);
 
-                // Encoding linéaire → sRGB (le target est linéaire, le canvas
-                // attend du sRGB, Three.js ne le fait pas automatiquement
-                // pour un ShaderMaterial custom).
+                // Encoding linéaire → sRGB (target linéaire, canvas attend sRGB)
                 outc = pow(clamp(outc, 0.0, 1.0), vec3(1.0 / 2.2));
 
                 gl_FragColor = vec4(outc, 1.0);
@@ -607,7 +571,7 @@ function setupOilPaint() {
     oilScene.add(oilMesh);
 }
 
-// Toggle partagé pour l'effet huile (bouton HUD ↔ checkbox GUI).
+// Sync bouton HUD ↔ checkbox GUI
 function setOilEnabled(enabled) {
     params.oilPaint = enabled;
     const btn = document.getElementById("oil-toggle");
@@ -624,7 +588,10 @@ function init() {
     const canvasHeight = 494;
 
     renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(window.devicePixelRatio);
+    // Cap à 1.5 : sur retina, devicePixelRatio = 2 ou 3 → on rend 4 à 9
+    // fois plus de pixels. Le Kuwahara à 100 samples/px et la CubeCamera
+    // tuent le framerate à pleine résolution. 1.5 reste net.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(canvasWidth, canvasHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
@@ -632,9 +599,7 @@ function init() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = params.exposure;
 
-    // Champ légèrement plus serré (35°) et caméra plus proche +
-    // remontée → cadrage portrait-friendly où le casque occupe le
-    // tiers central de l'image, comme dans la peinture de référence.
+    // Champ serré 35° → cadrage portrait sur le casque
     camera = new THREE.PerspectiveCamera(35, canvasWidth / canvasHeight, 0.1, 2000);
     camera.position.set(-0.4, 6.9, 4.6);
 
@@ -770,9 +735,7 @@ function render() {
     for (const fn of updaters) fn(elapsed);
 
     if (params.rotateScene) {
-        // Va-et-vient devant la scène : sin pur sur l'angle. Rayon
-        // augmenté à 11 pour reculer la caméra et embrasser tout le U,
-        // hauteur relevée pour mieux voir la table.
+        // Va-et-vient devant la scène (sin sur l'angle)
         const r = 11;
         const targetX = 0.2, targetY = 5.7, targetZ = -1.5;
         const amplitude = THREE.MathUtils.degToRad(55);
@@ -783,21 +746,22 @@ function render() {
         camera.lookAt(targetX, targetY, targetZ);
     }
 
+    updateHelmetReflection(renderer, scene);
+
     if (params.oilPaint && sceneTarget) {
-        // Pass 1 : scène → render target
+        // Scène → RT, puis Kuwahara → écran
         renderer.setRenderTarget(sceneTarget);
         renderer.autoClear = true;
         renderer.clear();
         renderer.render(scene, camera);
         renderer.setRenderTarget(null);
-        // Pass 2 : Kuwahara → écran
         renderer.autoClear = true;
         renderer.render(oilScene, oilCamera);
     } else {
         renderer.autoClear = true;
         renderer.render(scene, camera);
     }
-    // Pass 3 : vignette par-dessus dans tous les cas
+    // Vignette en dernière passe
     renderer.autoClear = false;
     renderer.clearDepth();
     renderer.render(vignetteScene, vignetteCamera);

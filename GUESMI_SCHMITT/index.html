@@ -24,7 +24,7 @@
                 </div>
             </div>
             <p class="caption">
-                Vue 3D temps réel — utilisez la souris pour orbiter, molette pour zoomer.
+                Vue 3D temps réel : utilisez la souris pour orbiter, molette pour zoomer.
             </p>
             <div id="gui-container"></div>
         </section>
@@ -38,85 +38,41 @@
     <section class="explanations">
         <h3>Explications techniques</h3>
         <p>
-            Cette scène est entièrement construite avec <strong>Three.js</strong>. La fenêtre
-            WebGL contient une nature morte médiévale composée d'un mur en pierre, d'une
-            table en bois sur laquelle reposent un casque (<em>great helm</em>), un parchemin
-            ouvert, un verre de vin et une bougie allumée. Un petit miroir circulaire est
-            accroché au mur à droite.
+            Scène <strong>Three.js</strong> : une nature morte médiévale posée sur
+            une table en bois avec un casque, parchemin, verre de vin, bougie, et un petit
+            miroir rond accroché au mur.
         </p>
         <p>
-            <strong>Géométrie&nbsp;:</strong> primitives <code>BoxGeometry</code>,
-            <code>PlaneGeometry</code>, <code>CylinderGeometry</code>, <code>SphereGeometry</code>,
-            <code>TorusGeometry</code>, <code>CircleGeometry</code> et <code>ConeGeometry</code>.
-            Le verre à pied utilise <code>LatheGeometry</code> (révolution d'un profil 2D).
-            La lame du gladius utilise <code>ExtrudeGeometry</code> (extrusion d'un contour
-            en forme de feuille). Seul le casque est chargé via <code>OBJLoader</code>.
+            <strong>Formes: </strong> Tout est construit à partir des géométries de
+            base (boîte, plan, cylindre, sphère, tore) afin d'économiser de la mémoire.
+            Le pied du verre est tourné
+            avec <code>LatheGeometry</code>, la lame de l'épée extrudée avec
+            <code>ExtrudeGeometry</code>. Seul le casque vient d'un fichier
+            <code>.obj en raisons de sa complexité</code>.
         </p>
         <p>
-            <strong>Textures procédurales&nbsp;:</strong> pour respecter la contrainte de
-            poids (&lt;&nbsp;2&nbsp;Mo), aucune image de texture n'est embarquée. La pierre
-            du mur, le bois de la table et du cadre miroir, le parchemin, l'<em>alphaMap</em>
-            (bords irréguliers du parchemin), la <em>specularMap</em> du casque, le sprite
-            de halo de la flamme et la <em>cubeTexture</em> de la skybox sont tous générés
-            au runtime par <code>THREE.CanvasTexture</code> (voir
-            <code>objectJS/proceduralTextures.js</code>).
+            <strong>Textures: </strong> Pour rester sous 2 Mo, aucune image n'est
+            chargée : la pierre, le bois, le parchemin, l'acier du casque, la
+            flamme, et même la skybox sont dessinés au démarrage sur des canvas
+            HTML5. Toutes les normales sont calculées à partir de ces mêmes
+            dessins, donc le relief tombe pile sur les motifs.
         </p>
         <p>
-            <strong>Éclairage&nbsp;:</strong> une <code>AmbientLight</code> faible, une
-            <code>DirectionalLight</code> chaude qui projette les ombres principales, une
-            <code>SpotLight</code> qui sculpte la nature morte façon clair-obscur, et la
-            <code>PointLight</code> de la bougie qui vacille via une animation procédurale
-            (somme de sinusoïdes). Toutes les lumières principales projettent des ombres
-            (<code>PCFSoftShadowMap</code>).
+            <strong>Casque: </strong> L'OBJ modélisé sur Blender
         </p>
         <p>
-            <strong>Matériaux&nbsp;:</strong> <code>MeshStandardMaterial</code> (PBR) pour
-            le mur, la table, le sol, le parchemin et la bougie. Toutes les normalMaps
-            sont dérivées par <em>gradient Sobel</em> sur un heightfield procédural
-            partagé avec la colorMap et la roughnessMap — le relief tombe ainsi
-            exactement aux pixels des veines du bois, des joints de pierre ou du grain
-            du cuir. Le mur, la table, le sol et le cadre du miroir disposent en plus
-            d'une <em>aoMap</em> dérivée du même heightfield (creux assombris).
-            Le casque utilise <code>MeshPhysicalMaterial</code> avec un jeu de
-            <em>six</em> cartes : colorMap (patine, rouille, salissures), normalMap
-            (martelage), roughnessMap, metalnessMap, displacementMap et
-            specularIntensityMap, plus l'envMap de la skybox pour les reflets.
-            Le fourreau combine cuir tanné (color + normal + roughness) et garnitures
-            bronze patiné (PBR avec martelage). Le verre passe en <em>transmission</em>
-            physique avec <em>attenuationColor</em> et une normalMap de bulles très
-            faible amplitude pour casser les reflets parfaits ; le vin combine
-            transmission et <em>clearcoat</em>. Le miroir porte une carte de patine
-            procédurale (taches d'oxydation et anneau d'humidité par la lisière) qui
-            simule un tain piqué.
+            <strong>Effets: </strong> Brouillard exponentiel, miroir physique
+            (<code>Reflector</code>), tone mapping ACES Filmic, vignette en
+            seconde passe, particules de poussière en <code>Points</code>, et
+            un filtre Kuwahara optionnel pour donner un rendu peinture à l'huile.
         </p>
         <p>
-            <strong>Lissage du casque&nbsp;:</strong> l'OBJ étant en <em>flat shading</em>
-            par défaut (chaque facette plate), on appelle <code>mergeVertices()</code> pour
-            fusionner les sommets coïncidents puis <code>computeVertexNormals()</code> pour
-            générer des normales lissées — le casque devient continu sans ajouter de
-            géométrie. Le relief micro-géométrique (rivets, griffures, martelage) est
-            ajouté virtuellement via la <em>normalMap</em>, dérivée par gradient depuis le
-            même heightfield qui sert de <em>displacementMap</em>.
-        </p>
-        <p>
-            <strong>Effets de scène&nbsp;:</strong> <code>FogExp2</code> pour le brouillard
-            atmosphérique ; <code>Reflector</code> (addon Three.js) pour le miroir physique
-            qui réfléchit la scène en temps réel ; <em>environment map</em> issue de la
-            skybox procédurale, qui produit les reflets sur le casque ; <em>tone mapping</em>
-            ACES Filmic ; <em>vignette</em> ajoutée en seconde passe (fullscreen quad +
-            ShaderMaterial) pour assombrir les coins ; particules de poussière en
-            <code>Points</code> à blending additif pour densifier l'air ; lumière
-            ambiante très basse, spot chaud étroit et rim light arrière pour reproduire
-            le clair-obscur du tableau.
-        </p>
-        <p>
-            <strong>Interaction&nbsp;:</strong> <code>OrbitControls</code> pour la caméra ;
-            interface <code>lil-gui</code> pour ajuster en direct intensité de la bougie,
-            lumière ambiante, intensité du spot, densité du brouillard, rotation
-            automatique de la caméra et visibilité du miroir.
+            <strong>Interaction: </strong> Caméra orbitale à la souris, panneau
+            <code>lil-gui</code> pour régler les lumières, le brouillard et les
+            effets en direct.
         </p>
 
-        <p> <strong> Textures Maps : </strong> Plusieurs textures maps ont été utilisers afin de rendre compte d'effets de profondeurs tout en gardant la taille de fichier bas (en n'important pas une mesh high res maisp plutot en usant de substitus afin de mettre en volum un objet low poly
+        <p> <strong> Textures Maps : </strong> Plusieurs textures maps ont été utilisers afin de rendre compte d'effets de profondeurs tout en gardant la taille de fichier bas (en n'important pas une mesh high resolution mais plutot en usant de substitus afin de mettre en volume un objet low poly).
         <br>
         Pour cela il existe différentes maps dont nous avons fait usage :
         <img src="Blog-TextureMaps.png" alt="différentes maps : normal, textures, etc">
