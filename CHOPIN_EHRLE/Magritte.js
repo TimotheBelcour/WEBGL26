@@ -23,6 +23,12 @@ var footheight;
 var footdepht;
 const table = new THREE.Group();
 
+// Variables pour les contrôles
+var spotLight;
+var ambientLight;
+var mirrorObject;
+var cloudsVisible = true;
+
 //charger l'item 3D green_apple.obj
 function drawApple() {
   const objLoader = new OBJLoader();
@@ -68,7 +74,7 @@ function drawApple() {
 
 //construire une table pour la poser sur la pomme
 function drawTable() {
-  //base de la table
+  //base de la table (pivot de rotation centré ici)
   tablewidth = 13;
   tableheight = 1;
   tabledepht = 20;
@@ -79,7 +85,7 @@ function drawTable() {
   );
   const materialtablebase = new THREE.MeshPhongMaterial({ color: 0x784700 });
   const tablebase = new THREE.Mesh(geotablebase, materialtablebase);
-  scene.add(tablebase);
+  tablebase.position.set(0, 0, 0); // Positionner la planche au centre (pivot)
 
   //pied de la table
   footwidht = 1;
@@ -90,19 +96,15 @@ function drawTable() {
 
   const foot1 = new THREE.Mesh(geotablefoot, materialtablefoot);
   foot1.position.set(tablewidth / 2 - 1, -footheight / 2, tabledepht / 2 - 1);
-  scene.add(foot1);
 
   const foot2 = new THREE.Mesh(geotablefoot, materialtablefoot);
   foot2.position.set(tablewidth / 2 - 1, -footheight / 2, -tabledepht / 2 + 1);
-  scene.add(foot2);
 
   const foot3 = new THREE.Mesh(geotablefoot, materialtablefoot);
   foot3.position.set(-tablewidth / 2 + 1, -footheight / 2, -tabledepht / 2 + 1);
-  scene.add(foot3);
 
   const foot4 = new THREE.Mesh(geotablefoot, materialtablefoot);
   foot4.position.set(-tablewidth / 2 + 1, -footheight / 2, tabledepht / 2 - 1);
-  scene.add(foot4);
 
   const loader = new OBJLoader();
 
@@ -131,10 +133,20 @@ function drawTable() {
 
   scene.add(table);
 
-  
+  // MIRROR REFLECTOR
+  const mirrorGeometry = new THREE.PlaneGeometry(30, 30);
+  mirrorObject = new Reflector(mirrorGeometry, {
+    clipBias: 0.003,
+    textureWidth: window.innerWidth * window.devicePixelRatio,
+    textureHeight: window.innerHeight * window.devicePixelRatio,
+    color: 0x889999,
+  });
+  mirrorObject.position.y = -15;
+  mirrorObject.rotation.x = -Math.PI / 2.2;
+  window.scene.add(mirrorObject);
 
   //position, scale et rotation
-  table.position.set(0, 25, 3);
+  table.position.set(0, 25, 5);
   table.rotation.y = (100 * Math.PI) / 180;
   table.rotation.z = (13 * Math.PI) / 180;
   table.traverse(function (child) {
@@ -184,25 +196,29 @@ function drawClouds() {
 
 function fillScene() {
   // LIGHTS
-  window.scene.add(new THREE.AmbientLight(0x666666));
+  ambientLight = new THREE.AmbientLight(0x666666);
+  window.scene.add(ambientLight);
 
-  var light = new THREE.SpotLight(0xffffff, 1e7);
-  light.position.set(-1300, 700, 1240);
-  light.target.position.set(0, 0, 0);
+  spotLight = new THREE.SpotLight(0xffffff, 1e7);
+  spotLight.position.set(-1300, 700, 1240);
+  spotLight.target.position.set(0, 0, 0);
 
-  window.scene.add(light);
+  window.scene.add(spotLight);
 
   //shadows
   renderer.shadowMap.enabled = true;
-  light.castShadow = true;
-  light.shadow.mapSize.width = 1024; //largeur de la map
-  light.shadow.mapSize.height = 1024; //hauteur de la map
-  light.shadow.camera.near = 0.5; // dimension near du Z-buffer
-  light.shadow.camera.far = 5000; // dimension far du Z-buffer
-  light.shadow.camera.fov = 120; // augmenter le champ de vue du shadow camera
+  spotLight.castShadow = true;
+  spotLight.shadow.mapSize.width = 1024; //largeur de la map
+  spotLight.shadow.mapSize.height = 1024; //hauteur de la map
+  spotLight.shadow.camera.near = 0.5; // dimension near du Z-buffer
+  spotLight.shadow.camera.far = 5000; // dimension far du Z-buffer
+  spotLight.shadow.camera.fov = 120; // augmenter le champ de vue du shadow camera
   //Create a helper for the shadow camera (optional)
-  var helper = new THREE.CameraHelper(light.shadow.camera);
-  scene.add(helper);
+  // var helper = new THREE.CameraHelper(light.shadow.camera);
+  // scene.add(helper);
+
+  // FOG
+  window.scene.fog = new THREE.Fog(0x1a1a1a, 800, 2500);
 
   // Skybox dans assets/skybox/ avec les 6 faces du cube
   var cubeLoader = new THREE.CubeTextureLoader().setPath("assets/skybox/");
@@ -228,15 +244,15 @@ function fillScene() {
 
 function init() {
   var canvasWidth = 846;
-  var canvasHeight = 494;
+  var canvasHeight = 600;
   var canvasRatio = canvasWidth / canvasHeight;
 
   // RENDERER
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.gammaInput = true;
   renderer.gammaOutput = true;
   renderer.setSize(canvasWidth, canvasHeight);
-  renderer.setClearColor(0xffffff, 1);
+  renderer.setClearColor(0x1a1a1a, 1);
 
   // CAMERA
   camera = new THREE.PerspectiveCamera(45, canvasRatio, 1, 4000);
@@ -301,6 +317,63 @@ function setupGUI() {
       if (table) {
         table.position.y = 25 + value;
       }
+    });
+
+  // Dossier pour les effets visuels
+  var effectsFolder = gui.addFolder("Effets");
+
+  // Contrôle du brouillard (fog)
+  effectsFolder
+    .add(
+      {
+        fogEnabled: true,
+      },
+      "fogEnabled",
+    )
+    .name("Brouillard")
+    .onChange(function (value) {
+      window.scene.fog = value ? new THREE.Fog(0x1a1a1a, 800, 2500) : null;
+    });
+
+  // Contrôle de la lumière ambiante
+  effectsFolder
+    .add(ambientLight, "intensity", 0, 2)
+    .name("Lumière ambiante")
+    .step(0.1);
+
+  // Contrôle de la lumière directionnelle (spotLight)
+  effectsFolder
+    .add(spotLight, "intensity", 0, 1e7)
+    .name("Intensité spot");
+
+  // Contrôle du miroir
+  effectsFolder
+    .add(
+      {
+        mirrorVisible: true,
+      },
+      "mirrorVisible",
+    )
+    .name("Miroir")
+    .onChange(function (value) {
+      mirrorObject.visible = value;
+    });
+
+  // Contrôle de la visibilité des nuages
+  effectsFolder
+    .add(
+      {
+        cloudsVisible: true,
+      },
+      "cloudsVisible",
+    )
+    .name("Nuages")
+    .onChange(function (value) {
+      window.scene.children.forEach(function (child) {
+        if (child instanceof THREE.Sprite) {
+          child.visible = value;
+        }
+      });
     });
 }
 
